@@ -71,6 +71,8 @@ import com.strmr.tv.ui.PageMargin
 
 private const val SPAN = 2 * 3_600_000L
 private const val STEP = LiveGuideData.HALF_HOUR
+/** Rows past the one composed whose guide data is fetched with it. */
+private const val PREFETCH_ROWS = 20
 private val CHANNEL_WIDTH = 150.dp
 private val ROW_HEIGHT = 40.dp
 private val INSET = PageMargin
@@ -118,7 +120,11 @@ fun LiveGuide(store: LiveStore, now: Long, entry: FocusRequester, modifier: Modi
                     modifier = Modifier.focusRestorer(entry),
                 ) {
                     itemsIndexed(channels, key = { _, c -> c.id }) { index, channel ->
-                        LaunchedEffect(channel.id, windowStart) { store.needSchedule(channel, windowStart, windowStart + SPAN) }
+                        // This row and the next few, so rows have their guide before scrolling reaches them.
+                        LaunchedEffect(channel.id, windowStart) {
+                            channels.subList(index, minOf(index + PREFETCH_ROWS, channels.size))
+                                .forEach { store.needSchedule(it, windowStart, windowStart + SPAN) }
+                        }
                         if (index >= channels.size - 20) LaunchedEffect(channels.size) { store.loadMore() }
                         val cells = GuideLayout.cells(store.schedules[channel.guideKey].orEmpty(), windowStart, windowStart + SPAN)
                         val recordings = store.recordings.active.filter { it.channelId == channel.id }
