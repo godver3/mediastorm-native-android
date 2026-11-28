@@ -19,6 +19,7 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.strmr.tv.api.ApiClient
+import com.strmr.tv.api.ApiError
 import com.strmr.tv.api.SourceResult
 import com.strmr.tv.api.StartPoint
 import com.strmr.tv.api.mediaHeaders
@@ -307,6 +308,7 @@ class PlayerController(
         audioLog?.let { player.addAnalyticsListener(it); it.start(scope) }
         progress = ProgressReporter(player, session, scope, onMigration = { autoSwitch.trigger(it) }, onStopped = {
             AppLog.i("Player", "stopped from the server dashboard")
+            PlaybackCoordinator.errorMessage.value = ApiError.STOPPED_BY_ADMIN
             ended.value = true
         })
         recordingHls = session.growingRestart?.let { RecordingHls(player, scope, session.liveSessionId, it) }
@@ -432,7 +434,8 @@ class PlayerController(
     private fun liveGaveUp(message: String) {
         // Surfing: a channel that won't play says so on its cover and the player stays, so the
         // next channel is a press away ([stepChannel]).
-        if (hasSteppedChannel) {
+        // A stop by the server admin closes the player even after a step.
+        if (hasSteppedChannel && message != ApiError.STOPPED_BY_ADMIN) {
             AppLog.w("Live", "channel failed after a step: $message")
             player.stop()
             liveRetune?.note?.value = message

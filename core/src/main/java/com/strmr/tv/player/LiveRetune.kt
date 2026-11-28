@@ -246,6 +246,11 @@ class LiveRetune(
                 throw e
             } catch (e: Exception) {
                 AppLog.e("Live", "$label failed: ${e.message}")
+                // Stopped by the server admin: final, no failover, and said as such.
+                if ((e as? ApiError)?.isPlaybackStopped == true) {
+                    if (!released) giveUp(ApiError.STOPPED_BY_ADMIN)
+                    return@launch
+                }
                 // The server's own reason; a network failure's message is a socket's, not the viewer's.
                 if (!released) failOverOrGiveUp("$label failed", (e as? ApiError)?.message ?: RETUNE_FAILED)
             }

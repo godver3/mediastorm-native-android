@@ -56,7 +56,10 @@ sealed class ApiError(message: String) : Exception(message) {
         const val PROFILE_LOCKED = "profile_locked"
         const val RATE_LIMITED = "rate_limited"
         const val DEFAULT_PASSWORD = "default_password"
+        /** The server admin stopped this playback from the dashboard. */
+        const val PLAYBACK_STOPPED = "playback_stopped"
     }
+
 
     val failure: HttpFailure? get() = (this as? Http)?.response
     val statusCode: Int? get() = failure?.status
@@ -85,6 +88,9 @@ sealed class ApiError(message: String) : Exception(message) {
 
     val isProfileLocked: Boolean get() = code == Code.PROFILE_LOCKED
 
+    /** The server admin stopped this playback; final, not a failure to retry. */
+    val isPlaybackStopped: Boolean get() = code == Code.PLAYBACK_STOPPED
+
     val isRateLimited: Boolean
         get() = failure?.let { f -> f.code?.let { it == Code.RATE_LIMITED } ?: (f.status == 429) } ?: false
 
@@ -93,6 +99,9 @@ sealed class ApiError(message: String) : Exception(message) {
         get() = failure?.let { f -> f.code?.let { it == Code.DEFAULT_PASSWORD } ?: (f.status == 428) } ?: false
 
     companion object {
+        /** What the viewer is told when the server admin stops their playback. */
+        const val STOPPED_BY_ADMIN = "The server admin stopped this playback."
+
         private fun describe(f: HttpFailure): String = when {
             f.code == Code.RATE_LIMITED || (f.code == null && f.status == 429) -> rateLimitMessage(f.retryAfter)
             f.code == Code.PROFILE_LOCKED -> "This profile is locked. Enter its PIN to continue."
