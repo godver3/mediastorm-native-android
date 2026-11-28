@@ -81,6 +81,8 @@ class LivePick(val title: String, val marked: LiveChannel?, val error: String?, 
 fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
     val scope = rememberCoroutineScope()
     val store = sharedStore ?: remember { LiveStore(scope) }
+    // Channel up / down in the player steps through this page's list (LiveLineup).
+    androidx.compose.runtime.LaunchedEffect(store) { com.strmr.tv.live.LiveLineup.register(store) }
     val navigator = LocalNavigator.current
     val prefs = LocalContext.current.getSharedPreferences("strmr", Context.MODE_PRIVATE)
     var guideMode by rememberSaveable { mutableStateOf(prefs.getBoolean("live.guide", true)) }

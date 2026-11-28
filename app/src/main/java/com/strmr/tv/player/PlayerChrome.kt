@@ -42,6 +42,7 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import com.strmr.tv.live.LiveLineup
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
@@ -89,6 +90,8 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
     /** One per menu button; a closed menu hands focus back to the button that opened it. */
     val buttons = remember { Menu.entries.associateWith { FocusRequester() } }
     var openedFrom by remember { mutableStateOf<FocusRequester?>(null) }
+    /** The row's first button (Channel − on a live channel): Up from the bar goes there. */
+    val rowStart = remember { FocusRequester() }
     val live = controller.session.isLive
     // A live channel with the server's timeshift window: a scrubber over the window and Go Live.
     val timeshift by controller.timeshift.collectAsState()
@@ -126,6 +129,9 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
             }
         }
     }
+
+    fun focusRowStart(): Boolean =
+        runCatching { rowStart.requestFocus() }.isSuccess || runCatching { buttons.getValue(Menu.INFO).requestFocus() }.isSuccess
 
     fun open(m: Menu, from: FocusRequester) {
         openedFrom = from
@@ -178,6 +184,8 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                 e.key == Key.MediaPause -> { player.pause(); show(); true }
                 e.key == Key.MediaFastForward -> { controller.skip(30_000); show(); true }
                 e.key == Key.MediaRewind -> { controller.skip(-10_000); show(); true }
+                live && (e.key == Key.ChannelUp || e.key == Key.PageUp) -> { controller.stepChannel(1); true }
+                live && (e.key == Key.ChannelDown || e.key == Key.PageDown) -> { controller.stepChannel(-1); true }
                 else -> false
             }
         },
@@ -231,6 +239,11 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                                 val requester = buttons.getValue(m)
                                 TransportButton(icon, label, transportFocusable.focusRequester(requester)) { open(m, requester) }
                             }
+                            // Channel − / + first, as the Expo TV HUD has them; focus stays on them across steps.
+                            if (live && LiveLineup.available) {
+                                TransportButton(AppIcons.ChannelDown, "Channel −", transportFocusable.focusRequester(rowStart)) { controller.stepChannel(-1) }
+                                TransportButton(AppIcons.ChannelUp, "Channel +", transportFocusable) { controller.stepChannel(1) }
+                            }
                             MenuButton(Menu.INFO, Icons.Filled.Info, "Info")
                             MenuButton(Menu.AUDIO, AppIcons.Audio, "Audio")
                             MenuButton(Menu.SUBTITLES, AppIcons.Subtitles, "Subtitles")
@@ -254,7 +267,12 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                     Box(Modifier.padding(top = 20.dp)) {
                         if (live && !timeshift && programme == null) {
                             LiveBadge(transportFocusable.focusRequester(scrubber).onKeyEvent { e ->
-                                if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown) { open(Menu.INFO, scrubber); true } else false
+                                when {
+                                    e.type != KeyEventType.KeyDown -> false
+                                    e.key == Key.DirectionDown -> { open(Menu.INFO, scrubber); true }
+                                    e.key == Key.DirectionUp -> focusRowStart()
+                                    else -> false
+                                }
                             })
                         } else {
                             ScrubBar(
@@ -265,6 +283,8 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                                     when (e.key) {
                                         Key.DirectionCenter, Key.Enter -> { if (scrub.active) scrub.commit() else togglePlay(); true }
                                         Key.DirectionDown -> { open(Menu.INFO, scrubber); true }
+                                        // The row from wherever the playhead is, not the button above it.
+                                        Key.DirectionUp -> focusRowStart()
                                         else -> false
                                     }
                                 },

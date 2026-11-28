@@ -51,7 +51,7 @@ class LiveRetune(
     private var sessionId: String?,
     channel: LiveChannel?,
     /** Opens the channel; `true` asks for an HLS session (`format=hls`), an index that Stremio stream. */
-    private val tune: suspend (forceHls: Boolean, stremioStreamIndex: Int?) -> LiveStream,
+    private var tune: suspend (forceHls: Boolean, stremioStreamIndex: Int?) -> LiveStream,
     private val giveUp: (String) -> Unit,
     first: LiveStream? = null,
     /** Each fresh stream a retune or failover opens (it may keep a timeshift window, or not). */
@@ -65,18 +65,44 @@ class LiveRetune(
     /** What the cover says instead of "Reconnecting…" (Stremio failover). */
     val note = MutableStateFlow<String?>(null)
     private var policy = LiveRetunePolicy().apply { tuned(now()) }
-    private val stremio = StremioFailover().apply { first?.let { tuned(it.stremioStreamIndex ?: channel?.stremioStreamIndex, it.stremioStreamIndexes) } }
+    private var stremio = StremioFailover().apply { first?.let { tuned(it.stremioStreamIndex ?: channel?.stremioStreamIndex, it.stremioStreamIndexes) } }
     private var failoverJob: Job? = null
     private var retuneJob: Job? = null
     private var released = false
-    private val hls = LiveHlsFallback(direct = sessionId == null)
+    private var hls = LiveHlsFallback(direct = sessionId == null)
     private var hlsProof: Job? = null
 
     init {
-        // Whether direct has played for this source before, which rules the fallback out.
-        if (hls.forcesHls.not() && sessionId == null && channel != null) scope.launch {
-            LiveHlsPreference.scope(channel, wait = true)?.let { hls.directWorked = LiveHlsPreference.directWorked(it) }
+        if (sessionId == null) channel?.let(::learnDirectWorked)
+    }
+
+    /** Whether direct has played for this source before, which rules the fallback out. */
+    private fun learnDirectWorked(channel: LiveChannel) {
+        val fallback = hls
+        if (fallback.forcesHls) return
+        scope.launch {
+            LiveHlsPreference.scope(channel, wait = true)?.let { fallback.directWorked = LiveHlsPreference.directWorked(it) }
         }
+    }
+
+    /**
+     * Channel up / down: the player stays and [next] is tuned in place of the channel, after
+     * [settleMs] so a run of presses opens only the channel it ends on, with its own retune
+     * budget, Stremio streams and direct → HLS fallback.
+     */
+    fun switchChannel(next: LiveChannel, tuner: suspend (forceHls: Boolean, stremioStreamIndex: Int?) -> LiveStream, settleMs: Long) {
+        if (released) return
+        parked = false
+        failoverJob?.cancel()
+        retuneJob?.cancel()
+        channel = next
+        tune = tuner
+        policy = LiveRetunePolicy()
+        stremio = StremioFailover()
+        hls = LiveHlsFallback(direct = true)
+        learnDirectWorked(next)
+        restart("channel ${next.name}", settleMs)
+        note.value = TUNING
     }
 
     private val keepalive = scope.launch {
@@ -320,6 +346,7 @@ class LiveRetune(
         const val NEVER_PLAYED = "The channel stopped before it started playing. Try it again in a moment."
         const val BACK_TO_LIVE = "Back to live…"
         const val TRYING_ANOTHER = "Trying another stream source…"
+        const val TUNING = "Tuning…"
         const val RETUNE_FAILED = "The channel dropped out and couldn't be tuned again. Try it again in a moment."
     }
 }

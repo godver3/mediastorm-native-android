@@ -63,6 +63,8 @@ import kotlinx.coroutines.launch
 fun LiveScreen(asPage: Boolean) {
     val scope = rememberCoroutineScope()
     val store = remember { LiveStore(scope) }
+    // Channel up / down in the player steps through this page's list (LiveLineup).
+    androidx.compose.runtime.LaunchedEffect(store) { com.strmr.tv.live.LiveLineup.register(store) }
     val navigator = LocalNavigator.current
     val prefs = LocalContext.current.getSharedPreferences("strmr", Context.MODE_PRIVATE)
     var guideMode by rememberSaveable { mutableStateOf(prefs.getBoolean("live.mobile.guide", false)) }

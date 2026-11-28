@@ -22,6 +22,9 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.SourceResult
 import com.strmr.tv.api.StartPoint
 import com.strmr.tv.api.mediaHeaders
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.strmr.tv.app.AppLog
 import com.strmr.tv.live.LiveCatchups
 import com.strmr.tv.player.dv7.Dv7Playback
@@ -51,7 +54,9 @@ class PlayerController(
     startGate: ((start: () -> Unit) -> Unit)? = null,
     private val onVideoFormat: (Format) -> Unit,
 ) {
-    val request = session.request
+    /** What plays; channel up / down moves it on to the next channel ([stepChannel]). */
+    var request by mutableStateOf(session.request)
+        private set
     val player: ExoPlayer
     val isPlaying = MutableStateFlow(false)
     val buffering = MutableStateFlow(true)
@@ -350,6 +355,27 @@ class PlayerController(
     /** Seeking is possible: anything but live, or live with a timeshift window or catch-up. */
     val seekable: Boolean get() = !session.isLive || timeshift.value || catchup?.timeline?.value != null
 
+    /**
+     * Channel up (+1) / down (−1) through the Live page's list ([LiveLineup]): the player stays
+     * and the next channel is tuned in place ([LiveRetune.switchChannel]), its title and
+     * catch-up bar with it.
+     */
+    /** Channel up / down has been used: a failing channel no longer closes the player. */
+    private var hasSteppedChannel = false
+
+    fun stepChannel(offset: Int) {
+        val retune = liveRetune ?: return
+        val current = retune.channel ?: session.liveChannel ?: return
+        val (next, program) = com.strmr.tv.live.LiveLineup.neighbour(current, offset) ?: return
+        AppLog.i("Live", "channel ${if (offset > 0) "up" else "down"}: ${next.name}")
+        hasSteppedChannel = true
+        request = request.copy(title = request.title.copy(titleId = next.id, name = program?.title ?: next.name, logoUrl = next.logoUrl))
+        catchup?.release()
+        catchup = next.takeIf { LiveCatchups.window(it) > 0 }?.let { CatchupJoin(this, it) }
+        behindLive.value = 0
+        retune.switchChannel(next, PlaybackCoordinator.liveTuner(next, program?.title), CHANNEL_STEP_SETTLE_MS)
+    }
+
     /** The bar's programme on a catch-up channel; scrubbing then works in ms from its start. */
     private val programme: ProgrammeTimeline? get() = catchup?.timeline?.value
 
@@ -394,6 +420,15 @@ class PlayerController(
 
     /** A live channel that couldn't be kept on air closes, its message over the page beneath (as on tvOS). */
     private fun liveGaveUp(message: String) {
+        // Surfing: a channel that won't play says so on its cover and the player stays, so the
+        // next channel is a press away ([stepChannel]).
+        if (hasSteppedChannel) {
+            AppLog.w("Live", "channel failed after a step: $message")
+            player.stop()
+            liveRetune?.note?.value = message
+            liveRetune?.reconnecting?.value = true
+            return
+        }
         PlaybackCoordinator.errorMessage.value = message
         ended.value = true
     }
@@ -447,3 +482,6 @@ private val Format.isDolbyVision: Boolean
 
 private val Format.isHdr: Boolean
     get() = colorInfo?.colorTransfer.let { it == C.COLOR_TRANSFER_ST2084 || it == C.COLOR_TRANSFER_HLG }
+
+/** Channel up / down: a run of presses tunes only the channel it ends on. */
+private const val CHANNEL_STEP_SETTLE_MS = 600L

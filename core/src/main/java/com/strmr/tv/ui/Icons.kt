@@ -29,6 +29,9 @@ object AppIcons {
     )
     val Pause = icon("Pause","M6 19h4V5H6v14zm8-14v14h4V5h-4z")
     val SkipNext = icon("SkipNext", "M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z")
+    // Material "expand_more" / "expand_less": channel − / + in the live player.
+    val ChannelDown = icon("ChannelDown", "M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z")
+    val ChannelUp = icon("ChannelUp", "M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z")
     val Speed = icon(
         "Speed",
         "M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z",

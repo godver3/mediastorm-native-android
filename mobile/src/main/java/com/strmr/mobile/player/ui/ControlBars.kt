@@ -73,6 +73,11 @@ fun TopBar(
         // A recording still recording: its playlist grows as it plays.
         if (controller.session.growingRestart != null) LiveBadge("REC", Modifier.padding(horizontal = 8.dp))
         onCast?.let { IconButton(onClick = it, colors = OnVideo) { Icon(Icons.Filled.Cast, "Cast") } }
+        // A live channel: channel − / + through the Live page's list, the player staying put.
+        if (controller.session.isLive && com.strmr.tv.live.LiveLineup.available) {
+            IconButton(onClick = { controller.stepChannel(-1) }, colors = OnVideo) { Icon(com.strmr.tv.ui.AppIcons.ChannelDown, "Previous channel") }
+            IconButton(onClick = { controller.stepChannel(1) }, colors = OnVideo) { Icon(com.strmr.tv.ui.AppIcons.ChannelUp, "Next channel") }
+        }
         onPictureInPicture?.let { IconButton(onClick = it, colors = OnVideo) { Icon(Icons.Filled.PictureInPictureAlt, "Picture in picture") } }
         IconButton(onClick = onAudio, colors = OnVideo) { Icon(Icons.Filled.Audiotrack, "Audio") }
         IconButton(onClick = onSubtitles, colors = OnVideo) { Icon(Icons.Filled.ClosedCaption, "Subtitles") }

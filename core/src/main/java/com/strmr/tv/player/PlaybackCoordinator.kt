@@ -139,14 +139,18 @@ object PlaybackCoordinator {
     fun playLive(channel: LiveChannel, programTitle: String?) {
         if (_resolving.value != null) return
         val request = PlaybackRequest(DetailsTarget(channel.id, programTitle ?: channel.name, isMovie = true, backdropUrl = null, logoUrl = channel.logoUrl))
-        // A source remembered as needing HLS asks for it from the first tune (LiveHlsPreference).
-        // Stremio failover tunes another of the channel's streams ([LiveRetune]).
-        val live: suspend (Boolean, Int?) -> LiveStream = { force, stremioIndex ->
-            val tuned = stremioIndex?.let { channel.copy(stremioStreamIndex = it) } ?: channel
-            ApiClient.startLive(tuned, programTitle, forceHls = force || LiveHlsPreference.prefersHls(channel), timeshift = true)
-        }
-        begin(request, "Tuning…", live = live, liveChannel = channel,
+        begin(request, "Tuning…", live = liveTuner(channel, programTitle), liveChannel = channel,
               liveLabel = StreamInfo.live(channel.name))
+    }
+
+    /**
+     * Opens [channel] on the server. A source remembered as needing HLS asks for it from the
+     * first tune (LiveHlsPreference); Stremio failover tunes another of the channel's streams
+     * ([LiveRetune]).
+     */
+    fun liveTuner(channel: LiveChannel, programTitle: String?): suspend (Boolean, Int?) -> LiveStream = { force, stremioIndex ->
+        val tuned = stremioIndex?.let { channel.copy(stremioStreamIndex = it) } ?: channel
+        ApiClient.startLive(tuned, programTitle, forceHls = force || LiveHlsPreference.prefersHls(channel), timeshift = true)
     }
 
     /**
