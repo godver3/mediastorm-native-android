@@ -122,6 +122,8 @@ class LiveRetune(
     /** The stream is playing. */
     fun playing() {
         if (parked) return
+        // The guide's preview held the channel's provider connection for this tune; let it go.
+        com.strmr.tv.live.LiveGuidePreview.handedOffActive()
         policy.playing(now())
         if (hls.playing()) rememberDirectWorked()
         reconnecting.value = false

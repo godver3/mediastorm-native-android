@@ -20,9 +20,11 @@ import java.lang.ref.WeakReference
 /**
  * The guide's preview, as on tvOS ([LivePrefs.guidePreview], off by default): the focused
  * channel plays in the info panel once focus has rested on it a moment. It plays a server HLS
- * session through a multiscreen [TilePlayer], never the full-screen player; it stops when a
- * channel opens full screen ([PlaybackCoordinator.playLive]) and picks up again once the player
- * closes.
+ * session through a multiscreen [TilePlayer], never the full-screen player. When its channel
+ * opens full screen ([PlaybackCoordinator.playLive]) it goes quiet but keeps its server session
+ * until the player's first frame ([handOff] / [handedOff]): the server lets the full-screen tune
+ * ride the preview's provider connection, so the channel starts at once instead of re-tuning. It
+ * picks up again once the player closes.
  */
 class LiveGuidePreview(private val context: Context, private val scope: CoroutineScope) {
     var channel by mutableStateOf<LiveChannel?>(null)
@@ -36,6 +38,9 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
     private var sessionId: String? = null
     private var tuneJob: Job? = null
     private var paused = false
+    /** Quiet behind the full-screen player, holding the provider connection until its first frame. */
+    private var handingOff = false
+    private var handOffTimeout: Job? = null
     private val resumeJob = scope.launch {
         // Back from the full-screen player: the guide's focused channel plays again.
         PlaybackCoordinator.sessionsEnded.drop(1).collect { resume() }
@@ -57,7 +62,33 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
     }
 
     /** A channel is opening full screen (or the guide went away): stop and free the source. */
+    /**
+     * [next] is opening full screen: mute and stop tuning, but keep the session (and so the
+     * server's provider connection) until [handedOff]. Another channel has nothing to share.
+     */
+    fun handOff(next: LiveChannel) {
+        if (channel?.id != next.id || sessionId == null || failed || tile == null) { stop(); return }
+        paused = true
+        handingOff = true
+        tuneJob?.cancel()
+        tile?.setAudible(false)
+        handOffTimeout?.cancel()
+        handOffTimeout = scope.launch {
+            delay(HAND_OFF_LIMIT_MS)
+            handedOff()
+        }
+        AppLog.i("Live", "guide preview: handing ${next.name} to the player")
+    }
+
+    /** The full-screen player shows its first frame: let the source go. */
+    fun handedOff() {
+        if (handingOff) stop()
+    }
+
     fun stop(pausing: Boolean = true) {
+        handingOff = false
+        handOffTimeout?.cancel()
+        handOffTimeout = null
         paused = pausing
         tuneJob?.cancel()
         releaseTile()
@@ -75,6 +106,13 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
     private fun resume() {
         if (!paused || active.get() !== this) return
         paused = false
+        if (handingOff) {
+            // The player closed before its first frame: the preview never stopped, so just unmute.
+            handingOff = false
+            handOffTimeout?.cancel()
+            tile?.setAudible(true)
+            return
+        }
         val target = wanted
         wanted = null
         focus(target)
@@ -117,9 +155,17 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
     companion object {
         /** Focus resting this long tunes: scrolling past channels opens nothing. */
         const val SETTLE_MS = 900L
+        /** The player gets this long to show a frame before the preview lets go anyway. */
+        const val HAND_OFF_LIMIT_MS = 10_000L
         private var active = WeakReference<LiveGuidePreview>(null)
 
         /** Stops the guide's preview, if one is playing, before a channel opens. */
         fun stopActive() = active.get()?.stop()
+
+        /** [channel] opens full screen: the preview hands its source over ([handOff]). */
+        fun handOffActive(channel: LiveChannel) = active.get()?.handOff(channel)
+
+        /** The full-screen player's first frame ([handedOff]). */
+        fun handedOffActive() = active.get()?.handedOff()
     }
 }

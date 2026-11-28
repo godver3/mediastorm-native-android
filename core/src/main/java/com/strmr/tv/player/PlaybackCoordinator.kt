@@ -138,8 +138,8 @@ object PlaybackCoordinator {
      */
     fun playLive(channel: LiveChannel, programTitle: String?) {
         if (_resolving.value != null) return
-        // The guide's preview gives up its source first.
-        com.strmr.tv.live.LiveGuidePreview.stopActive()
+        // The guide's preview goes quiet; it lets its source go at the player's first frame.
+        com.strmr.tv.live.LiveGuidePreview.handOffActive(channel)
         val request = PlaybackRequest(DetailsTarget(channel.id, programTitle ?: channel.name, isMovie = true, backdropUrl = null, logoUrl = channel.logoUrl))
         begin(request, "Tuning…", live = liveTuner(channel, programTitle), liveChannel = channel,
               liveLabel = StreamInfo.live(channel.name))
