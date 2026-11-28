@@ -68,6 +68,8 @@ data class PlayerSession(
     val progressSink: ProgressSink? = null,
     /** The stream its audio offset is saved under ([AudioOffsetKeys]); null derives it. */
     val audioOffsetKey: String? = null,
+    /** The guide preview's player, already playing this live channel: adopted, not tuned again. */
+    val adoptedPlayer: androidx.media3.exoplayer.ExoPlayer? = null,
 )
 
 /** A resolved stream: its path, the server's track choice and what online subtitles match against. */

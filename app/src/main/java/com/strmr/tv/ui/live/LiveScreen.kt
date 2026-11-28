@@ -234,8 +234,12 @@ fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
                         com.strmr.tv.live.LivePrefs.guidePreview = !com.strmr.tv.live.LivePrefs.guidePreview
                     },
                     if (com.strmr.tv.live.LivePrefs.guidePreview) {
-                        DialogChoice(if (com.strmr.tv.live.LivePrefs.guidePreviewLarge) "Guide Preview Size: Large" else "Guide Preview Size: Small") {
-                            com.strmr.tv.live.LivePrefs.guidePreviewLarge = !com.strmr.tv.live.LivePrefs.guidePreviewLarge
+                        // Standard → Large → Largest → Standard.
+                        val prefs = com.strmr.tv.live.LivePrefs
+                        DialogChoice("Guide Preview Size: " + when { prefs.guidePreviewLargest -> "Largest"; prefs.guidePreviewLarge -> "Large"; else -> "Standard" }) {
+                            val next = when { prefs.guidePreviewLargest -> 0; prefs.guidePreviewLarge -> 2; else -> 1 }
+                            prefs.guidePreviewLarge = next == 1
+                            prefs.guidePreviewLargest = next == 2
                         }
                     } else null,
                     DialogChoice(if (store.epgEnabled == true) "Refresh Guide & Channels" else "Refresh Channels") { scope.launch { store.refresh() } },

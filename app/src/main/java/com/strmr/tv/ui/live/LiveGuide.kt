@@ -264,9 +264,13 @@ private fun NowLine(now: Long, windowStart: Long, dpPerMs: Float) {
 /** The focused programme: title, LIVE, times, time left, episode and description, with its channel. */
 @Composable
 private fun InfoPanel(channel: LiveChannel?, program: EpgProgram?, now: Long, preview: LiveGuidePreview? = null) {
+    val largest = preview != null && LivePrefs.guidePreviewLargest
     val large = preview != null && LivePrefs.guidePreviewLarge
-    Row(Modifier.fillMaxWidth().height(if (large) 150.dp else 92.dp).padding(horizontal = INSET), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(Modifier.fillMaxWidth().height(if (largest) 216.dp else if (large) 150.dp else 92.dp).padding(horizontal = INSET), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        // A Large or Largest preview's taller panel: more of the description, and the channel
+        // (which the picture took the place of) along the bottom.
+        val tall = large || largest
+        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(program?.title ?: channel?.name ?: "", fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (program != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -282,10 +286,20 @@ private fun InfoPanel(channel: LiveChannel?, program: EpgProgram?, now: Long, pr
                     Text(details(program, now), fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f), maxLines = 1)
                 }
                 program.description?.takeIf { it.isNotEmpty() }?.let {
-                    Text(it, fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(it, fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f), maxLines = if (largest) 8 else if (large) 5 else 3, overflow = TextOverflow.Ellipsis)
                 }
-            } else {
+            } else if (!tall) {
                 channel?.group?.let { Text(it, fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f)) }
+            }
+            if (tall && channel != null) {
+                Spacer(Modifier.weight(1f))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ChannelLogo(channel, 60.dp, 30.dp, 12.sp, namesChannel = false)
+                    Column {
+                        Text(channel.name, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        channel.group?.let { Text(it, fontSize = 10.sp, color = Color.White.copy(alpha = 0.6f), maxLines = 1) }
+                    }
+                }
             }
         }
         if (preview != null) {
@@ -319,18 +333,18 @@ private fun details(p: EpgProgram, now: Long): String {
 /** The preview's picture in place of the logo: the channel's logo until the first frame, and again if it won't play. */
 @Composable
 private fun GuidePreviewPicture(preview: LiveGuidePreview, channel: LiveChannel?) {
-    val tile = preview.tile
-    val buffering by (tile?.buffering ?: remember { kotlinx.coroutines.flow.MutableStateFlow(true) }).collectAsState()
+    val player = preview.player
+    val largest = LivePrefs.guidePreviewLargest
     val large = LivePrefs.guidePreviewLarge
-    Box(Modifier.size(if (large) 256.dp else 160.dp, if (large) 144.dp else 90.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF141414)), contentAlignment = Alignment.Center) {
-        if (tile != null && !preview.failed) {
-            androidx.compose.runtime.key(tile) {
+    Box(Modifier.size(if (largest) 368.dp else if (large) 256.dp else 160.dp, if (largest) 207.dp else if (large) 144.dp else 90.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF141414)), contentAlignment = Alignment.Center) {
+        if (player != null && !preview.failed) {
+            androidx.compose.runtime.key(player) {
                 androidx.compose.ui.viewinterop.AndroidView(
                     factory = { c ->
                         androidx.media3.ui.PlayerView(c).apply {
                             useController = false
                             isFocusable = false
-                            player = tile.player
+                            this.player = player
                             setShutterBackgroundColor(android.graphics.Color.BLACK)
                             subtitleView?.visibility = android.view.View.GONE
                         }
@@ -340,7 +354,8 @@ private fun GuidePreviewPicture(preview: LiveGuidePreview, channel: LiveChannel?
                 )
             }
         }
-        if (channel != null && (tile == null || buffering || preview.failed || preview.channel?.id != channel.id)) {
+        // The channel playing stays up while focus settles on another; the logo only until a frame is up.
+        if (channel != null && (player == null || !preview.rendered || preview.failed)) {
             ChannelLogo(channel, 110.dp, 50.dp, 18.sp, namesChannel = false)
         }
     }

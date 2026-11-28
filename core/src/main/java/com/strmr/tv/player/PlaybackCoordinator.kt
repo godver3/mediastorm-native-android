@@ -138,9 +138,16 @@ object PlaybackCoordinator {
      */
     fun playLive(channel: LiveChannel, programTitle: String?) {
         if (_resolving.value != null) return
-        // The guide's preview goes quiet; it lets its source go at the player's first frame.
-        com.strmr.tv.live.LiveGuidePreview.handOffActive(channel)
         val request = PlaybackRequest(DetailsTarget(channel.id, programTitle ?: channel.name, isMovie = true, backdropUrl = null, logoUrl = channel.logoUrl))
+        // The guide's preview of this channel goes full screen as it plays: no tune, no loading screen.
+        com.strmr.tv.live.LiveGuidePreview.handOffActive(channel)?.let { adopted ->
+            pending = PlayerSession(request, adopted.stream.url, null, reportsProgress = false,
+                                    liveSessionId = adopted.stream.sessionId, liveStream = adopted.stream, isLive = true,
+                                    retuneLive = liveTuner(channel, programTitle), liveChannel = channel,
+                                    sourceLabel = StreamInfo.live(channel.name), adoptedPlayer = adopted.player)
+            launchPlayer()
+            return
+        }
         begin(request, "Tuning…", live = liveTuner(channel, programTitle), liveChannel = channel,
               liveLabel = StreamInfo.live(channel.name))
     }

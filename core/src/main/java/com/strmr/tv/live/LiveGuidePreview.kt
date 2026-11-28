@@ -1,49 +1,71 @@
 package com.strmr.tv.live
 
 import android.content.Context
+import androidx.annotation.OptIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.app.AppLog
 import com.strmr.tv.player.PlaybackCoordinator
-import com.strmr.tv.ui.live.multiscreen.TilePlayer
+import com.strmr.tv.player.PlayerFactory
+import com.strmr.tv.player.Timeshift
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
 
+/** The guide preview's channel, playing: what the full-screen player adopts on Select. */
+data class AdoptedLive(val player: ExoPlayer, val stream: LiveStream, val channel: LiveChannel)
+
 /**
  * The guide's preview, as on tvOS ([LivePrefs.guidePreview], off by default): the focused
- * channel plays in the info panel once focus has rested on it a moment. It plays a server HLS
- * session through a multiscreen [TilePlayer], never the full-screen player. When its channel
- * opens full screen ([PlaybackCoordinator.playLive]) it goes quiet but keeps its server session
- * until the player's first frame ([handOff] / [handedOff]): the server lets the full-screen tune
- * ride the preview's provider connection, so the channel starts at once instead of re-tuning. It
- * picks up again once the player closes.
+ * channel plays in the info panel once focus has rested on it a moment. It is the full-screen
+ * player's own stream: tuned as the player tunes ([PlaybackCoordinator.liveTuner]: timeshift,
+ * remembered HLS) on a player built as the player screen builds one ([PlayerFactory]). Select hands
+ * player and session to the player screen, which adopts them without tuning ([handOff]); closing
+ * hands them back still playing ([takeBack]), so neither way reloads. Match Frame Rate switches
+ * the display when the player screen adopts the stream, and the guide's window keeps its own mode.
  */
+@OptIn(UnstableApi::class)
 class LiveGuidePreview(private val context: Context, private val scope: CoroutineScope) {
     var channel by mutableStateOf<LiveChannel?>(null)
         private set
-    var tile by mutableStateOf<TilePlayer?>(null)
+    /** The preview's player while it holds one (not while the player screen has it). */
+    var player by mutableStateOf<ExoPlayer?>(null)
+        private set
+    /** The player has drawn a frame of [channel]. */
+    var rendered by mutableStateOf(false)
         private set
     var failed by mutableStateOf(false)
         private set
 
+    private var stream: LiveStream? = null
     private var wanted: LiveChannel? = null
-    private var sessionId: String? = null
     private var tuneJob: Job? = null
+    private var keepAlive: Job? = null
+    /** The player screen has the engine (or a channel is opening): nothing tunes here. */
     private var paused = false
-    /** Quiet behind the full-screen player, holding the provider connection until its first frame. */
-    private var handingOff = false
-    private var handOffTimeout: Job? = null
     private val resumeJob = scope.launch {
-        // Back from the full-screen player: the guide's focused channel plays again.
+        // Back from the full-screen player: the focused channel plays again, unless it was handed back.
         PlaybackCoordinator.sessionsEnded.drop(1).collect { resume() }
+    }
+    private val listener = object : Player.Listener {
+        override fun onRenderedFirstFrame() { rendered = true }
+        override fun onPlayerError(error: PlaybackException) {
+            AppLog.e("Live", "guide preview failed: ${error.errorCodeName}")
+            release()
+            failed = true
+        }
     }
 
     /** The guide is on screen with the preview on. */
@@ -61,39 +83,45 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
         }
     }
 
-    /** A channel is opening full screen (or the guide went away): stop and free the source. */
-    /**
-     * [next] is opening full screen: mute and stop tuning, but keep the session (and so the
-     * server's provider connection) until [handedOff]. Another channel has nothing to share.
-     */
-    fun handOff(next: LiveChannel) {
-        if (channel?.id != next.id || sessionId == null || failed || tile == null) { stop(); return }
-        paused = true
-        handingOff = true
+    /** [next] opens full screen: the preview's own channel, playing, goes to the player screen as is. */
+    fun handOff(next: LiveChannel): AdoptedLive? {
         tuneJob?.cancel()
-        tile?.setAudible(false)
-        handOffTimeout?.cancel()
-        handOffTimeout = scope.launch {
-            delay(HAND_OFF_LIMIT_MS)
-            handedOff()
+        val p = player
+        val s = stream
+        if (p == null || s == null || channel?.id != next.id || !rendered || failed) {
+            stop()
+            return null
         }
-        AppLog.i("Live", "guide preview: handing ${next.name} to the player")
+        paused = true
+        keepAlive?.cancel()
+        p.removeListener(listener)
+        player = null
+        stream = null
+        AppLog.i("Live", "guide preview: ${next.name} goes full screen as it plays")
+        return AdoptedLive(p, s, next)
     }
 
-    /** The full-screen player shows its first frame: let the source go. */
-    fun handedOff() {
-        if (handingOff) stop()
+    /** The guide still has [channelId] focused, so the closing player screen can hand it back. */
+    fun wantsBack(channelId: String) = active.get() === this && paused && wanted?.id == channelId
+
+    /** The player screen closed on [next], still playing: the preview carries on with it. */
+    fun takeBack(next: ExoPlayer, back: LiveStream, on: LiveChannel) {
+        paused = false
+        stream = back
+        channel = on
+        failed = false
+        rendered = true
+        next.addListener(listener)
+        player = next
+        startKeepAlive(back.sessionId)
+        AppLog.i("Live", "guide preview: ${on.name} back from full screen as it plays")
     }
 
+    /** A channel opens some other way (or the guide went away): stop and free the source. */
     fun stop(pausing: Boolean = true) {
-        handingOff = false
-        handOffTimeout?.cancel()
-        handOffTimeout = null
         paused = pausing
         tuneJob?.cancel()
-        releaseTile()
-        channel = null
-        endSession()
+        release()
     }
 
     /** The guide is gone for good. */
@@ -106,32 +134,30 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
     private fun resume() {
         if (!paused || active.get() !== this) return
         paused = false
-        if (handingOff) {
-            // The player closed before its first frame: the preview never stopped, so just unmute.
-            handingOff = false
-            handOffTimeout?.cancel()
-            tile?.setAudible(true)
-            return
-        }
         val target = wanted
         wanted = null
         focus(target)
     }
 
     private suspend fun tune(next: LiveChannel) {
-        endSession()
-        releaseTile()
+        release()
         channel = next
         failed = false
         AppLog.i("Live", "guide preview: ${next.name}")
         try {
-            val stream = ApiClient.startLive(next, next.name, forceHls = true)
+            val tuned = PlaybackCoordinator.liveTuner(next, null)(false, null)
             if (wanted?.id != next.id || paused) {
-                stream.sessionId?.let { ApiClient.stopLiveSession(it) }
+                tuned.sessionId?.let { ApiClient.stopLiveSession(it) }
                 return
             }
-            sessionId = stream.sessionId
-            tile = TilePlayer(context, stream.url) { failed = true }.also { it.setAudible(true) }
+            stream = tuned
+            startKeepAlive(tuned.sessionId)
+            player = PlayerFactory.build(context).also {
+                it.addListener(listener)
+                it.setMediaItem(Timeshift.mediaItem(tuned.url, tuned.timeshift))
+                it.playWhenReady = true
+                it.prepare()
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -141,31 +167,41 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
         }
     }
 
-    private fun releaseTile() {
-        tile?.release()
-        tile = null
+    /** Releases the player and stops the server session, if the preview holds them. */
+    private fun release() {
+        keepAlive?.cancel()
+        rendered = false
+        channel = null
+        player?.let { it.removeListener(listener); it.release() }
+        player = null
+        val id = stream?.sessionId
+        stream = null
+        if (id != null) MainScope().launch { ApiClient.stopLiveSession(id) }
     }
 
-    private fun endSession() {
-        val id = sessionId ?: return
-        sessionId = null
-        MainScope().launch { ApiClient.stopLiveSession(id) }
+    private fun startKeepAlive(sessionId: String?) {
+        keepAlive?.cancel()
+        if (sessionId == null) return
+        keepAlive = scope.launch {
+            while (isActive) {
+                delay(KEEPALIVE_MS)
+                runCatching { ApiClient.keepLiveSessionAlive(sessionId) }
+            }
+        }
     }
 
     companion object {
         /** Focus resting this long tunes: scrolling past channels opens nothing. */
         const val SETTLE_MS = 900L
-        /** The player gets this long to show a frame before the preview lets go anyway. */
-        const val HAND_OFF_LIMIT_MS = 10_000L
+        private const val KEEPALIVE_MS = 30_000L
         private var active = WeakReference<LiveGuidePreview>(null)
 
-        /** Stops the guide's preview, if one is playing, before a channel opens. */
+        fun activePreview(): LiveGuidePreview? = active.get()
+
+        /** Stops the guide's preview, if one is playing, before something else opens. */
         fun stopActive() = active.get()?.stop()
 
-        /** [channel] opens full screen: the preview hands its source over ([handOff]). */
+        /** [channel] opens full screen: the preview's stream when it is that channel's ([handOff]). */
         fun handOffActive(channel: LiveChannel) = active.get()?.handOff(channel)
-
-        /** The full-screen player's first frame ([handedOff]). */
-        fun handedOffActive() = active.get()?.handedOff()
     }
 }

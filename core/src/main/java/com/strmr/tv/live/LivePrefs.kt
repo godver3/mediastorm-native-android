@@ -16,6 +16,16 @@ object LivePrefs {
 
     private val guidePreviewLargeState by lazy { androidx.compose.runtime.mutableStateOf(prefs.getBoolean("guidePreviewLarge", false)) }
 
+    private val guidePreviewLargestState by lazy { androidx.compose.runtime.mutableStateOf(prefs.getBoolean("guidePreviewLargest", false)) }
+
+    /** Largest: bigger again than Large (wins over it), with the info panel taller still. */
+    var guidePreviewLargest: Boolean
+        get() = guidePreviewLargestState.value
+        set(value) {
+            guidePreviewLargestState.value = value
+            prefs.edit().putBoolean("guidePreviewLargest", value).apply()
+        }
+
     /** Large: a bigger guide preview, with a taller info panel to hold it. */
     var guidePreviewLarge: Boolean
         get() = guidePreviewLargeState.value

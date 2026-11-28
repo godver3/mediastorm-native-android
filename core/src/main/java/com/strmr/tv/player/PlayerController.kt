@@ -145,6 +145,8 @@ class PlayerController(
         private set
 
     private val stallLog by lazy { StallLog(player) }
+    /** Debug builds' player event log; removed on release, as a handed-back player plays on. */
+    private val eventLogger = androidx.media3.exoplayer.util.EventLogger()
     /** Null when switched off (Settings › Playback Debugging). */
     private val healthLog: HealthLog?
     private val audioLog: AudioHealthLog?
@@ -276,30 +278,8 @@ class PlayerController(
     init {
         // The audio offset is per stream: this one's saved value, 0 when it has none.
         AudioOffsetStore.activate(AudioOffsetKeys.of(session))
-        // Passthrough only where the output takes it (not Bluetooth); PCM otherwise.
-        val renderers = PassthroughGuard.renderersFactory(context)
-            // Platform decoders first; the FFmpeg extension (TrueHD, DTS…) when none can.
-            .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
-            .setEnableDecoderFallback(true)
-            .setMediaCodecSelector(AudioDecoderFallback.selector)
-        val http = OkHttpDataSource.Factory(ApiClient.http).setDefaultRequestProperties(ApiClient.mediaHeaders)
-        // HTTP(S) through OkHttp as before; `file://` (a phone's downloaded copy) from disk.
-        val dataSource = DefaultDataSource.Factory(context, http)
-        player = ExoPlayer.Builder(context, renderers)
-            // Dolby Vision Profile 7 rewritten for this box's decoders (player/dv7).
-            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSource, Dv7Playback.extractorsFactory()))
-            .setAudioAttributes(
-                AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
-                true,
-            )
-            .setHandleAudioBecomingNoisy(true)
-            .setSeekBackIncrementMs(10_000)
-            .setSeekForwardIncrementMs(10_000)
-            .setVideoChangeFrameRateStrategy(
-                if (PlaybackDebugFlags.on(PlaybackDebugFlag.SURFACE_FRAME_RATE)) C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
-                else C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF,
-            )
-            .build()
+        // The guide preview's player when this is its channel, already playing (LiveGuidePreview).
+        player = session.adoptedPlayer ?: PlayerFactory.build(context)
         player.addListener(listener)
         if (PlaybackDebugFlags.on(PlaybackDebugFlag.STALL_LOG)) player.addListener(stallLog)
         healthLog = if (PlaybackDebugFlags.on(PlaybackDebugFlag.HEALTH_LOG)) HealthLog(context, player) else null
@@ -324,17 +304,26 @@ class PlayerController(
         }
         catchup = session.liveChannel?.takeIf { session.isLive && LiveCatchups.window(it) > 0 }?.let { CatchupJoin(this, it) }
         // Debug builds log every player event under the EventLogger tag.
-        if (AppBuild.DEBUG) player.addAnalyticsListener(androidx.media3.exoplayer.util.EventLogger())
-        // A growing recording's playlist plays from its start (0), not its live edge.
-        recordingHls?.let { player.setMediaItem(it.mediaItem(session.url), 0) }
-            ?: player.setMediaItem(Timeshift.mediaItem(session.url, timeshift.value))
-        request.startPosition?.let { player.seekTo((it * 1000).toLong()) }
-        // Up Next / Switch Source: the previous playback's speed (live always plays at 1x).
-        if (request.speed != 1f && !session.isLive) setSpeed(request.speed)
-        // Buffering goes ahead while the gate holds; only the start waits for it.
-        player.playWhenReady = startGate == null
-        player.prepare()
-        startGate?.invoke { if (!released) player.play() }
+        if (AppBuild.DEBUG) player.addAnalyticsListener(eventLogger)
+        if (session.adoptedPlayer != null) {
+            // Already playing: take up its state, and let Match Frame Rate see its format now.
+            isPlaying.value = player.isPlaying
+            buffering.value = player.playbackState != Player.STATE_READY
+            listener.onTracksChanged(player.currentTracks)
+            player.videoFormat?.let(onVideoFormat)
+            player.play()
+        } else {
+            // A growing recording's playlist plays from its start (0), not its live edge.
+            recordingHls?.let { player.setMediaItem(it.mediaItem(session.url), 0) }
+                ?: player.setMediaItem(Timeshift.mediaItem(session.url, timeshift.value))
+            request.startPosition?.let { player.seekTo((it * 1000).toLong()) }
+            // Up Next / Switch Source: the previous playback's speed (live always plays at 1x).
+            if (request.speed != 1f && !session.isLive) setSpeed(request.speed)
+            // Buffering goes ahead while the gate holds; only the start waits for it.
+            player.playWhenReady = startGate == null
+            player.prepare()
+            startGate?.invoke { if (!released) player.play() }
+        }
         autoSwitch.start()
         watchRoom = com.strmr.tv.watchtogether.WatchRoomSync.attach(this)
         AppLog.i("Player", "play ${request.displayTitle} start=${request.start?.label ?: "0"}")
@@ -473,20 +462,23 @@ class PlayerController(
         upNext?.cancel()
         autoSwitch.cancel()
         progress.stop()
-        // Each stops its server session.
+        // The guide's preview carries on with the channel, or each stops its server session.
+        val back = GuidePreviewHandBack.offer(this)
         recordingHls?.release()
         catchup?.release()
-        liveRetune?.release()
+        if (back == null) liveRetune?.release()
         stallLog.summary()
         healthLog?.let { it.stop(); player.removeAnalyticsListener(it) }
         audioLog?.let { it.stop(); player.removeAnalyticsListener(it) }
         player.removeListener(listener)
         player.removeListener(stallLog)
-        player.release()
+        player.removeAnalyticsListener(eventLogger)
+        if (back == null) player.release() else back()
         // Let the last report finish on its own.
         MainScope().launch { delay(5_000); scope.cancel() }
         return progress.lastReport
     }
+
 }
 
 private val Format.isDolbyVision: Boolean
