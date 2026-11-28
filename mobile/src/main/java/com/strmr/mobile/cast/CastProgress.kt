@@ -93,7 +93,9 @@ internal fun CastController.reportProgress(ended: Boolean) {
                                       sourcePath = path)
     scope.launch {
         withContext(NonCancellable) {
-            runCatching { ApiClient.reportProgress(body) }.onFailure { AppLog.w(CastController.TAG, "progress failed: ${it.message}") }
+            runCatching { ApiClient.reportProgress(body) }
+                .onSuccess { if (!ended && !it.allowedToContinue) finish("stopped from the server dashboard", stopReceiver = true) }
+                .onFailure { AppLog.w(CastController.TAG, "progress failed: ${it.message}") }
         }
     }
 }

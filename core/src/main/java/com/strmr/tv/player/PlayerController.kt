@@ -305,7 +305,10 @@ class PlayerController(
         healthLog?.let { player.addAnalyticsListener(it); it.start(scope) }
         audioLog = if (PlaybackDebugFlags.on(PlaybackDebugFlag.AUDIO_LOG)) AudioHealthLog(context, player) else null
         audioLog?.let { player.addAnalyticsListener(it); it.start(scope) }
-        progress = ProgressReporter(player, session, scope) { autoSwitch.trigger(it) }
+        progress = ProgressReporter(player, session, scope, onMigration = { autoSwitch.trigger(it) }, onStopped = {
+            AppLog.i("Player", "stopped from the server dashboard")
+            ended.value = true
+        })
         recordingHls = session.growingRestart?.let { RecordingHls(player, scope, session.liveSessionId, it) }
         liveRetune = session.retuneLive?.let {
             LiveRetune(player, scope, session.liveSessionId, session.liveChannel, it, ::liveGaveUp, session.liveStream) { next ->

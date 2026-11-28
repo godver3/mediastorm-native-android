@@ -18,9 +18,13 @@ suspend fun ApiClient.startPrequeue(body: JsonObject): PrequeueStartResponse =
 suspend fun ApiClient.prequeueStatus(id: String): PrequeueStatus =
     send("GET", "/api/playback/prequeue/${segment(id)}")
 
-/** What the server stored for a progress report, its resume decision, and whether it wants the player off this source. */
+/**
+ * What the server stored for a progress report, its resume decision, whether it wants the player
+ * off this source, and whether playback may go on at all (false: stopped from the dashboard).
+ */
 @Serializable
 data class ProgressReply(
+    val allowedToContinue: Boolean = true,
     val percentWatched: Double = 0.0,
     val resume: ResumeState? = null,
     val migrationRequested: Boolean = false,

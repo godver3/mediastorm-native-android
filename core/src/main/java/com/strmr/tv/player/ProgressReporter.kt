@@ -6,6 +6,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.reportProgress
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -15,13 +16,15 @@ import kotlinx.coroutines.withContext
 
 /**
  * A playback's progress reports to the server: every 10 s while playing, and on pause, end and
- * close, with the stream's health. A reply asking for a migration calls [onMigration].
+ * close, with the stream's health. A reply asking for a migration calls [onMigration]; one saying
+ * playback was stopped from the server dashboard calls [onStopped].
  */
 class ProgressReporter(
     private val player: ExoPlayer,
     private val session: PlayerSession,
     private val scope: CoroutineScope,
     private val onMigration: (reason: String) -> Unit,
+    private val onStopped: () -> Unit,
 ) {
     private val request = session.request
     private var periodic: Job? = null
@@ -67,7 +70,9 @@ class ProgressReporter(
                 try {
                     val reply = ApiClient.reportProgress(body)
                     log.saved(kind, position, duration, reply)
-                    if (reply.migrationRequested && !ended && !closing) {
+                    if (!reply.allowedToContinue && !ended && !closing) {
+                        withContext(Dispatchers.Main) { onStopped() }
+                    } else if (reply.migrationRequested && !ended && !closing) {
                         onMigration("server: ${reply.migrationReason ?: "migration requested"}")
                     }
                 } catch (e: Exception) {
