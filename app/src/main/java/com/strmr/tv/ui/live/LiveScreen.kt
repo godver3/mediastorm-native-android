@@ -229,6 +229,15 @@ fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
                 title = "Live TV",
                 choices = listOfNotNull(
                     DialogChoice(if (store.showHidden) "Hide Hidden Channels" else "Show Hidden Channels") { store.showHidden = !store.showHidden },
+                    // The guide plays the focused channel in its info panel (off by default, this device).
+                    DialogChoice(if (com.strmr.tv.live.LivePrefs.guidePreview) "Turn Off Guide Preview" else "Turn On Guide Preview") {
+                        com.strmr.tv.live.LivePrefs.guidePreview = !com.strmr.tv.live.LivePrefs.guidePreview
+                    },
+                    if (com.strmr.tv.live.LivePrefs.guidePreview) {
+                        DialogChoice(if (com.strmr.tv.live.LivePrefs.guidePreviewLarge) "Guide Preview Size: Large" else "Guide Preview Size: Small") {
+                            com.strmr.tv.live.LivePrefs.guidePreviewLarge = !com.strmr.tv.live.LivePrefs.guidePreviewLarge
+                        }
+                    } else null,
                     DialogChoice(if (store.epgEnabled == true) "Refresh Guide & Channels" else "Refresh Channels") { scope.launch { store.refresh() } },
                     DialogChoice("Recordings") { navigator.open(Page.Recordings) },
                     saved?.let { DialogChoice("Resume multiscreen") { MultiscreenLauncher.resume(it) } },

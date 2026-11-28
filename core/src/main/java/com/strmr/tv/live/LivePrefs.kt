@@ -11,4 +11,24 @@ object LivePrefs {
 
     fun saveCategories(profileId: String, names: Set<String>) =
         prefs.edit().putStringSet("categories.$profileId", names).apply()
+
+    private val guidePreviewState by lazy { androidx.compose.runtime.mutableStateOf(prefs.getBoolean("guidePreview", false)) }
+
+    private val guidePreviewLargeState by lazy { androidx.compose.runtime.mutableStateOf(prefs.getBoolean("guidePreviewLarge", false)) }
+
+    /** Large: a bigger guide preview, with a taller info panel to hold it. */
+    var guidePreviewLarge: Boolean
+        get() = guidePreviewLargeState.value
+        set(value) {
+            guidePreviewLargeState.value = value
+            prefs.edit().putBoolean("guidePreviewLarge", value).apply()
+        }
+
+    /** The guide plays the focused channel in its info panel ([LiveGuidePreview]); off by default, this device only. */
+    var guidePreview: Boolean
+        get() = guidePreviewState.value
+        set(value) {
+            guidePreviewState.value = value
+            prefs.edit().putBoolean("guidePreview", value).apply()
+        }
 }

@@ -138,6 +138,8 @@ object PlaybackCoordinator {
      */
     fun playLive(channel: LiveChannel, programTitle: String?) {
         if (_resolving.value != null) return
+        // The guide's preview gives up its source first.
+        com.strmr.tv.live.LiveGuidePreview.stopActive()
         val request = PlaybackRequest(DetailsTarget(channel.id, programTitle ?: channel.name, isMovie = true, backdropUrl = null, logoUrl = channel.logoUrl))
         begin(request, "Tuning…", live = liveTuner(channel, programTitle), liveChannel = channel,
               liveLabel = StreamInfo.live(channel.name))
@@ -181,6 +183,8 @@ object PlaybackCoordinator {
      */
     fun playCatchup(channel: LiveChannel, program: EpgProgram) {
         if (_resolving.value != null) return
+        // The guide's preview gives up its source first.
+        com.strmr.tv.live.LiveGuidePreview.stopActive()
         val request = PlaybackRequest(DetailsTarget("catchup:${channel.id}:${program.start}", program.title, isMovie = true))
         AppLog.i("Catchup", "play ${channel.id} ${program.start} ${program.title}")
         _resolving.value = request

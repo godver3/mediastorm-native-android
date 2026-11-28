@@ -23,6 +23,7 @@ object MultiscreenLauncher {
     @Volatile private var pendingResume: SavedMultiscreen? = null
 
     fun open(handover: MultiscreenHandover? = null) {
+        com.strmr.tv.live.LiveGuidePreview.stopActive()
         pending = handover
         pendingResume = null
         start()

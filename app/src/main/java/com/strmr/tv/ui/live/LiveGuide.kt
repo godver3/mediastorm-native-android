@@ -1,5 +1,12 @@
 package com.strmr.tv.ui.live
 
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
+import com.strmr.tv.live.LivePrefs
+import com.strmr.tv.live.LiveGuidePreview
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -89,8 +96,17 @@ fun LiveGuide(store: LiveStore, now: Long, entry: FocusRequester, modifier: Modi
     val earliest = LiveGuideData.halfHour(now) - LiveCatchups.guideHistory(channels)
     val latest = LiveGuideData.halfHour(now) + 24 * 3_600_000L
 
+    // The guide's preview (off by default; not in the multiscreen picker, whose screens hold the connections).
+    val previewOn = LivePrefs.guidePreview && pick == null
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val previewScope = rememberCoroutineScope()
+    val preview = remember { LiveGuidePreview(context.applicationContext, previewScope) }
+    DisposableEffect(Unit) { onDispose { preview.close() } }
+    LaunchedEffect(previewOn) { if (previewOn) preview.activate() else preview.stop(pausing = false) }
+    LaunchedEffect(focused?.first?.id, previewOn) { if (previewOn) preview.focus(focused?.first) }
+
     Column(modifier) {
-        InfoPanel(focused?.first ?: channels.firstOrNull(), focused?.second?.program, now)
+        InfoPanel(focused?.first ?: channels.firstOrNull(), focused?.second?.program, now, preview.takeIf { previewOn })
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val cellsWidth = maxWidth - INSET * 2 - CHANNEL_WIDTH
             val dpPerMs = cellsWidth.value / SPAN
@@ -247,8 +263,9 @@ private fun NowLine(now: Long, windowStart: Long, dpPerMs: Float) {
 
 /** The focused programme: title, LIVE, times, time left, episode and description, with its channel. */
 @Composable
-private fun InfoPanel(channel: LiveChannel?, program: EpgProgram?, now: Long) {
-    Row(Modifier.fillMaxWidth().height(92.dp).padding(horizontal = INSET), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+private fun InfoPanel(channel: LiveChannel?, program: EpgProgram?, now: Long, preview: LiveGuidePreview? = null) {
+    val large = preview != null && LivePrefs.guidePreviewLarge
+    Row(Modifier.fillMaxWidth().height(if (large) 150.dp else 92.dp).padding(horizontal = INSET), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(program?.title ?: channel?.name ?: "", fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (program != null) {
@@ -271,7 +288,9 @@ private fun InfoPanel(channel: LiveChannel?, program: EpgProgram?, now: Long) {
                 channel?.group?.let { Text(it, fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f)) }
             }
         }
-        if (channel != null) {
+        if (preview != null) {
+            GuidePreviewPicture(preview, channel)
+        } else if (channel != null) {
             Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(160.dp)) {
                 ChannelLogo(channel, 110.dp, 50.dp, 18.sp, namesChannel = false)
                 Spacer(Modifier.height(4.dp))
@@ -295,4 +314,34 @@ private fun details(p: EpgProgram, now: Long): String {
     if (p.isRerun && !p.isNew) parts += "Rerun"
     p.categories?.firstOrNull()?.let { parts += it }
     return parts.joinToString(" · ")
+}
+
+/** The preview's picture in place of the logo: the channel's logo until the first frame, and again if it won't play. */
+@Composable
+private fun GuidePreviewPicture(preview: LiveGuidePreview, channel: LiveChannel?) {
+    val tile = preview.tile
+    val buffering by (tile?.buffering ?: remember { kotlinx.coroutines.flow.MutableStateFlow(true) }).collectAsState()
+    val large = LivePrefs.guidePreviewLarge
+    Box(Modifier.size(if (large) 256.dp else 160.dp, if (large) 144.dp else 90.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF141414)), contentAlignment = Alignment.Center) {
+        if (tile != null && !preview.failed) {
+            androidx.compose.runtime.key(tile) {
+                androidx.compose.ui.viewinterop.AndroidView(
+                    factory = { c ->
+                        androidx.media3.ui.PlayerView(c).apply {
+                            useController = false
+                            isFocusable = false
+                            player = tile.player
+                            setShutterBackgroundColor(android.graphics.Color.BLACK)
+                            subtitleView?.visibility = android.view.View.GONE
+                        }
+                    },
+                    onRelease = { it.player = null },
+                    modifier = Modifier.fillMaxSize().focusProperties { canFocus = false },
+                )
+            }
+        }
+        if (channel != null && (tile == null || buffering || preview.failed || preview.channel?.id != channel.id)) {
+            ChannelLogo(channel, 110.dp, 50.dp, 18.sp, namesChannel = false)
+        }
+    }
 }
