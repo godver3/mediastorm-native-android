@@ -130,6 +130,7 @@ data class PlannedShelf(
             )
             is HomeSource.Hub -> HomeShelf(id, config.title, cap = cap, cards = HubCards.cards(s.links, cap))
             HomeSource.LiveFavorites -> HomeShelf(id, config.title, api.favoriteChannelCards(cap), cap)
+            HomeSource.Recordings -> HomeShelf(id, config.title, api.recordingCards(cap), cap)
             HomeSource.WatchTogether -> {
                 val invitations = com.strmr.tv.watchtogether.WatchInvitations
                 if (!invitations.loaded) runCatching { invitations.refresh() }

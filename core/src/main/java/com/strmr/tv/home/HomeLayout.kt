@@ -76,7 +76,7 @@ enum class ShelfStyle(val label: String, val cardSizeLabel: String) {
 
         private val landscapeIds = setOf(
             "continue-watching", "my-upcoming", "watch-something", "dashboard", "streaming-services",
-            "recently-watched", "watch-together", "tonight", "live-favorites",
+            "recently-watched", "watch-together", "tonight", "live-favorites", "recordings",
         )
     }
 }

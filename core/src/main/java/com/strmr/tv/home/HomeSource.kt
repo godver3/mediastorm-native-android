@@ -19,6 +19,8 @@ sealed interface HomeSource {
     data class Hub(val links: kotlin.collections.List<HubLink>) : HomeSource
     /** The profile's favorite live channels. */
     data object LiveFavorites : HomeSource
+    /** The profile's Live TV recordings. */
+    data object Recordings : HomeSource
     /** A local, Plex or Jellyfin library's newest titles. */
     data class Library(val library: com.strmr.tv.api.LibraryRef) : HomeSource
     /** Watch Together invitations and the profile's room ([com.strmr.tv.watchtogether.WatchInvitations]). */
@@ -28,7 +30,7 @@ sealed interface HomeSource {
 
     /** Rows that change after playback or a Continue Watching hide. */
     val followsPlayback: Boolean
-        get() = this == ContinueWatching || this == Upcoming || this == SetAside || this == Dashboard ||
+        get() = this == ContinueWatching || this == Upcoming || this == SetAside || this == Dashboard || this == Recordings ||
             (this is List && list == BrowseList.PermanentPrequeue)
 
     companion object {
@@ -43,6 +45,7 @@ sealed interface HomeSource {
             "my-recently-aired" -> RecentlyAired(config.calendarSources)
             "dashboard" -> Dashboard
             "live-favorites" -> LiveFavorites
+            "recordings" -> Recordings
             "watch-together" -> WatchTogether
             "watch-something" -> WatchSomething(settings.hasAI)
             "streaming-services" -> Services(StreamingService.resolved(config.streamingServices))

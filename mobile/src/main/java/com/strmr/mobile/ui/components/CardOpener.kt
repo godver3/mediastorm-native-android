@@ -23,6 +23,7 @@ fun rememberCardOpener(onAction: (HomeAction) -> Unit = {}): (HomeCard) -> Unit 
             is HomeLink.OpenList -> navigator.openList(link.list)
             is HomeLink.Person -> navigator.push(Route.Person(link.person))
             is HomeLink.Channel -> PlaybackCoordinator.playLive(link.channel, link.program?.title)
+            is HomeLink.Recording -> PlaybackCoordinator.playRecording(link.recording)
             is HomeLink.Library -> openLibrary(link.entry)
             is HomeLink.Action -> onAction(link.action)
             is HomeLink.WatchRoom -> navigator.push(Route.WatchRoom(link.roomId, link.accountInviteId))

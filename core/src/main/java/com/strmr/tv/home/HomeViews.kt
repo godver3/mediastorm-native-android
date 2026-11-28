@@ -117,7 +117,7 @@ private val shelfMediaSuffix = Regex("(?:genre-\\d+|decade-\\d+)-(movie|tv)$")
  */
 fun homeViewShelfAllowed(shelf: ShelfConfig, filter: HomeMediaFilter): Boolean {
     if (filter == HomeMediaFilter.ALL) return true
-    if (shelf.id in setOf("live-favorites", "dashboard", "tonight")) return false
+    if (shelf.id in setOf("live-favorites", "recordings", "dashboard", "tonight")) return false
     if (filter == HomeMediaFilter.MOVIES && shelf.id in setOf("trending-tv", "my-upcoming", "my-recently-aired")) return false
     if (filter == HomeMediaFilter.SHOWS && shelf.id == "trending-movies") return false
     val type = shelf.addonCatalogType?.ifEmpty { null }

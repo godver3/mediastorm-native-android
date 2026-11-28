@@ -18,6 +18,8 @@ sealed interface HomeLink {
     data class Action(val action: HomeAction) : HomeLink
     /** A favorite channel (and what it airs now): tunes it in the player. */
     data class Channel(val channel: LiveChannel, val program: EpgProgram?) : HomeLink
+    /** A Live TV recording: plays it in the recording player. */
+    data class Recording(val recording: com.strmr.tv.live.Recording) : HomeLink
     /** A person (a Search result): opens their page. */
     data class Person(val person: PersonRef) : HomeLink
     /**

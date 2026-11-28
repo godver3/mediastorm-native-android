@@ -69,6 +69,7 @@ fun rememberCardHandler(settings: () -> HomeSettings? = { null }): (HomeCard) ->
             is HomeLink.Details -> navigator.openDetails(link.target)
             is HomeLink.OpenList -> navigator.openList(link.list, settings()?.viewQuery)
             is HomeLink.Channel -> PlaybackCoordinator.playLive(link.channel, link.program?.title)
+            is HomeLink.Recording -> PlaybackCoordinator.playRecording(link.recording)
             is HomeLink.Person -> navigator.open(Page.Person(link.person))
             is HomeLink.Library -> openLibrary(link.entry)
             is HomeLink.WatchRoom -> navigator.open(Page.WatchRoom(link.roomId, link.accountInviteId))
