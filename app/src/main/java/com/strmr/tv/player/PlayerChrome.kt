@@ -54,7 +54,7 @@ import com.strmr.tv.ui.AppIcons
 import com.strmr.tv.ui.ClockText
 import kotlinx.coroutines.delay
 
-private enum class Menu { INFO, AUDIO, SUBTITLES, SUBTITLE_STYLE, SUBTITLE_SEARCH, SUBTITLE_TRANSLATE, SPEED, SOURCES, AUDIO_OFFSET }
+private enum class Menu { INFO, AUDIO, SUBTITLES, SUBTITLE_STYLE, SUBTITLE_SEARCH, SUBTITLE_TRANSLATE, SPEED, SOURCES, AUDIO_OFFSET, CHANNELS }
 
 /**
  * Media3 has no TV transport UI, so this is the player's chrome in Compose for TV, laid out
@@ -218,7 +218,7 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                      .background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(50)).padding(horizontal = 20.dp, vertical = 8.dp))
         }
 
-        AnimatedVisibility(visible && error == null, enter = fadeIn(), exit = fadeOut()) {
+        AnimatedVisibility(visible && error == null && menu != Menu.CHANNELS, enter = fadeIn(), exit = fadeOut()) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.9f)))) {
                 // The time, top right, coming and going with the chrome (Settings › Appearance › Show Clock).
                 ClockText(Modifier.align(Alignment.TopEnd).padding(top = 40.dp, end = 64.dp))
@@ -243,6 +243,7 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                             if (live && LiveLineup.available) {
                                 TransportButton(AppIcons.ChannelDown, "Channel −", transportFocusable.focusRequester(rowStart)) { controller.stepChannel(-1) }
                                 TransportButton(AppIcons.ChannelUp, "Channel +", transportFocusable) { controller.stepChannel(1) }
+                                TransportButton(AppIcons.ChannelList, "Channels", transportFocusable) { menu = Menu.CHANNELS }
                             }
                             MenuButton(Menu.INFO, Icons.Filled.Info, "Info")
                             MenuButton(Menu.AUDIO, AppIcons.Audio, "Audio")
@@ -328,6 +329,12 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
             Menu.SUBTITLE_STYLE -> SubtitleStyleMenu(popover)
             Menu.SPEED -> SpeedMenu(controller, onDone = { menu = null }, modifier = popover)
             Menu.SOURCES -> SourceSwitchMenu(controller, onDone = { menu = null }, modifier = popover)
+            // The channel drawer: categories and channels over the playing channel.
+            Menu.CHANNELS -> LiveLineup.store?.let { store ->
+                LiveChannelDrawer(store, controller.liveRetune?.channel?.id,
+                                  onPick = { menu = null; visible = false; controller.switchChannel(it, store.current(it)) },
+                                  onClose = { menu = null })
+            }
             else -> Unit
         }
     }

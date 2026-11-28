@@ -14,6 +14,9 @@ object LiveLineup {
 
     fun register(store: LiveStore) { active = WeakReference(store) }
 
+    /** The Live page's store (the player's channel drawer lists it). */
+    val store: LiveStore? get() = active.get()
+
     /** There is a list to step through. */
     val available: Boolean get() = active.get()?.visibleChannels?.isNotEmpty() == true
 

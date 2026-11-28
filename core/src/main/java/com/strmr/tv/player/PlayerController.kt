@@ -368,6 +368,13 @@ class PlayerController(
         val current = retune.channel ?: session.liveChannel ?: return
         val (next, program) = com.strmr.tv.live.LiveLineup.neighbour(current, offset) ?: return
         AppLog.i("Live", "channel ${if (offset > 0) "up" else "down"}: ${next.name}")
+        switchChannel(next, program)
+    }
+
+    /** Tunes [next] in place (channel up / down, the channel drawer). */
+    fun switchChannel(next: com.strmr.tv.live.LiveChannel, program: com.strmr.tv.live.EpgProgram?) {
+        val retune = liveRetune ?: return
+        if (next.id == retune.channel?.id && catchup?.inArchive?.value != true) return
         hasSteppedChannel = true
         request = request.copy(title = request.title.copy(titleId = next.id, name = program?.title ?: next.name, logoUrl = next.logoUrl))
         catchup?.release()
