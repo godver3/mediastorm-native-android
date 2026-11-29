@@ -153,7 +153,9 @@ suspend fun ApiClient.homeCalendar(limit: Int): List<CalendarItem> {
 
 /** Streams playing on the server right now, for the Dashboard row. */
 suspend fun ApiClient.dashboardStreams(): List<DashboardStream> =
-    send<DashboardResponse>("GET", "/api/dashboard/shelf", promptOnLock = false, timeoutMs = 15_000).streams
+    send<DashboardResponse>(
+        "GET", "/api/dashboard/shelf", mapOf("userId" to profileId), promptOnLock = false, timeoutMs = 15_000,
+    ).streams
 
 /** A random title for Watch Something's Surprise Me card (needs an AI key on the server), of the view's kind. */
 suspend fun ApiClient.surprise(filter: HomeMediaFilter = HomeMediaFilter.ALL): Title = send<SurprisePick>(
