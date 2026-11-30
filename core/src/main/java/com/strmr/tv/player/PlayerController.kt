@@ -117,9 +117,16 @@ class PlayerController(
     /** Match Frame Rate switched the display mode: the resync's hitch isn't counted as a stall. */
     fun displayModeSwitched() = autoSwitch.resettle()
 
-    /** Seek previews, for a resolved stream (not trailers, live or a downloaded file). */
-    val thumbnails: PlaybackThumbnails? =
-        session.streamPath?.takeIf { !session.isLive && session.reportsProgress && !session.localFile }?.let { PlaybackThumbnails(it, request) }
+    /**
+     * Seek previews, for a resolved stream or a finished recording (`recording:{id}`); not
+     * trailers, live, a recording still being written, or a downloaded file.
+     */
+    val thumbnails: PlaybackThumbnails? = when {
+        session.isLive || session.localFile -> null
+        session.reportsProgress -> session.streamPath
+        request.recordingId != null && session.growingRestart == null -> "recording:${request.recordingId}"
+        else -> null
+    }?.let { PlaybackThumbnails(it, request) }
     /** The video surface, set by the player screen's PlayerView: credits detection reads frames from it. */
     var videoSurface: android.view.SurfaceView? = null
     /** A recording still recording, over its growing HLS session (set as the player is built). */
