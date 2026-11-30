@@ -50,6 +50,7 @@ import com.strmr.tv.home.HomeCard
 import com.strmr.tv.home.HomeLink
 import com.strmr.tv.search.SearchRanking
 import com.strmr.tv.search.SearchState
+import com.strmr.tv.search.AiSearchState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
@@ -76,13 +77,19 @@ fun SearchScreen() {
     }
     var query by rememberSaveable { mutableStateOf("") }
     val state = remember { SearchState() }
+    val ai = remember { AiSearchState() }
     val normalized = query.trim()
-    val hasQuery = normalized.isNotEmpty()
+    // AI search: offered when the server has AI, never on kids profiles; runs only on submit.
+    val aiOffered = ai.available && profile?.isKidsProfile != true
+    val aiMode = aiOffered && ai.enabled
+    val hasQuery = normalized.isNotEmpty() && !aiMode
     // Suggestions while there is a query; Expo's `canProfileAccessSearchGroupings`: none on kids profiles.
     val showsRail = hasQuery && profile?.isKidsProfile != true
 
-    LaunchedEffect(normalized, state.retryToken) { state.search(normalized) }
+    LaunchedEffect(normalized, state.retryToken, aiMode) { state.search(if (aiMode) "" else normalized) }
     LaunchedEffect(Unit) { state.loadTopTen() }
+    LaunchedEffect(Unit) { ai.loadAvailability() }
+    LaunchedEffect(aiMode, ai.submitToken) { if (aiMode) ai.run() }
 
     // A list can name a title twice; the grid needs unique IDs.
     val titles = state.titles(normalized).distinctBy { it.id }
@@ -100,12 +107,25 @@ fun SearchScreen() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.widthIn(max = 640.dp).weight(1f, fill = false)) {
-                TvSearchField(query, { query = SearchRanking.clamp(it) }, placeholder = "Search movies, shows, genres, people…")
+                TvSearchField(
+                    query, { query = SearchRanking.clamp(it) },
+                    placeholder = if (aiMode) AiSearchState.PLACEHOLDER else "Search movies, shows, genres, people…",
+                    onSubmit = { if (aiMode) ai.submit(query) },
+                )
             }
-            // Spoken queries land in the field like typed ones.
-            VoiceSearchButton(onResult = { query = SearchRanking.clamp(it) }, modifier = Modifier.size(SearchFieldHeight))
+            // Spoken queries land in the field like typed ones (and ask the AI at once in AI mode).
+            VoiceSearchButton(
+                onResult = { query = SearchRanking.clamp(it); if (aiMode) ai.submit(query) },
+                modifier = Modifier.size(SearchFieldHeight),
+            )
+            if (aiOffered) AiToggleButton(on = aiMode, onClick = { query = ""; ai.toggle() })
+            if (aiMode) SearchPillButton("Ask AI", Icons.Default.Search, onClick = { ai.submit(query) })
         }
         Spacer(Modifier.height(8.dp))
+        if (aiMode) {
+            AiResultsGrid(ai, Modifier.fillMaxSize())
+            return@Column
+        }
         Row(Modifier.fillMaxSize()) {
             if (showsRail) {
                 SearchRail(

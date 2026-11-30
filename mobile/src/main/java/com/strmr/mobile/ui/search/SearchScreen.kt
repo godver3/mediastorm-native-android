@@ -52,6 +52,10 @@ import com.strmr.mobile.ui.components.TitleMenu
 import androidx.compose.ui.unit.Dp
 import com.strmr.tv.search.SearchRanking
 import com.strmr.tv.search.SearchState
+import com.strmr.tv.search.AiSearchState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconToggleButton
+import com.strmr.tv.ui.AppIcons
 
 /**
  * Search on a phone, a port of the Expo mobile search on the shared [SearchState] (as the
@@ -80,14 +84,21 @@ private fun SearchContent(modifier: Modifier) {
     var query by rememberSaveable { mutableStateOf("") }
     var scope by rememberSaveable { mutableStateOf(SearchScope.ALL) }
     val state = remember { SearchState() }
+    val ai = remember { AiSearchState() }
+    val profile by AppSession.profile.collectAsState()
+    // AI search: offered when the server has AI, never on kids profiles; runs only on submit.
+    val aiOffered = ai.available && profile?.isKidsProfile != true
+    val aiMode = aiOffered && ai.enabled
     val recents = remember(ApiClient.profileId) { RecentSearches() }
     val normalized = query.trim()
-    val hasQuery = normalized.isNotEmpty()
+    val hasQuery = normalized.isNotEmpty() && !aiMode
     val open = rememberCardOpener()
     val navigator = LocalNavigator.current
 
-    LaunchedEffect(normalized, state.retryToken) { state.search(normalized) }
+    LaunchedEffect(normalized, state.retryToken, aiMode) { state.search(if (aiMode) "" else normalized) }
     LaunchedEffect(Unit) { state.loadTopTen() }
+    LaunchedEffect(Unit) { ai.loadAvailability() }
+    LaunchedEffect(aiMode, ai.submitToken) { if (aiMode) ai.run() }
 
     // A list can name a title twice; the grid needs unique IDs.
     val titles = state.titles(normalized).distinctBy { it.id }.filter { scope.includes(it.mediaType) }
@@ -112,12 +123,27 @@ private fun SearchContent(modifier: Modifier) {
     Column(modifier) {
         SearchField(
             query, { query = SearchRanking.clamp(it) },
-            recents = recents.items,
-            onSubmit = { recents.add(it) },
+            recents = if (aiMode) emptyList() else recents.items,
+            onSubmit = { if (aiMode) ai.submit(it) else recents.add(it) },
             onClearRecents = recents::clear,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             focusRequester = fieldFocus,
+            placeholder = if (aiMode) AiSearchState.PLACEHOLDER else "Movies, shows and people",
+            extraAction = if (!aiOffered) null else {
+                {
+                    IconToggleButton(checked = aiMode, onCheckedChange = { query = ""; ai.toggle() }) {
+                        Icon(
+                            AppIcons.Sparkles, if (aiMode) "Turn off AI search" else "AI search",
+                            tint = if (aiMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            },
         )
+        if (aiMode) {
+            AiResults(ai, open, gridState)
+            return@Column
+        }
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SearchScope.entries.forEach { s ->
                 FilterChip(selected = scope == s, onClick = { scope = s }, label = { Text(s.label) })
@@ -184,4 +210,42 @@ private fun searchCard(title: Title): HomeCard {
         subtitle = "Person",
         posterUrl = title.poster?.url,
     )
+}
+
+/** AI mode's grid: the picks for the submitted prompt, or its loading, error or empty state. */
+@Composable
+private fun AiResults(ai: AiSearchState, open: (HomeCard) -> Unit, gridState: androidx.compose.foundation.lazy.grid.LazyGridState) {
+    val cards = ai.results.map { HomeCard.from(it) }
+    LazyVerticalGrid(
+        PosterColumns, state = gridState, contentPadding = gridPadding(top = 8.dp),
+        horizontalArrangement = GridSpacing, verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        val error = ai.error
+        when {
+            ai.loading -> fullWidth("ai-loading") {
+                Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CircularProgressIndicator()
+                    Text("Asking AI…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            error != null -> fullWidth("ai-error") {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Filled.Warning, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(error, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = ai::retry) { Text("Retry") }
+                }
+            }
+            cards.isEmpty() && ai.prompt != null ->
+                fullWidth("ai-none") { GridStatus("No AI picks", "Try describing it differently.", Icons.Filled.Search) }
+            cards.isEmpty() ->
+                fullWidth("ai-start") { GridStatus("AI search", "Describe a mood, theme or era, e.g. “80s sci-fi with robots”.", AppIcons.Sparkles) }
+            else -> {
+                fullWidth("ai-prompt") { Text("AI picks for “${ai.prompt}”", style = MaterialTheme.typography.titleMedium) }
+                items(cards.size, key = { cards[it].id }) { i ->
+                    val card = cards[i]
+                    PosterCard(card, Dp.Unspecified, onClick = { open(card) }, onLongClick = { TitleMenu.show(card) }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
+    }
 }
