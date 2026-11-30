@@ -23,7 +23,8 @@ import kotlinx.coroutines.launch
  * player do: read the status straight away (cached sets come back at once), ask for a
  * Seekr-only start, and only if Seekr misses ask the server to generate them, which reads the
  * source; on a WebDAV (usenet) path that waits until playback has run 15 s and isn't
- * buffering. Polls every 2 s while pending.
+ * buffering. Polls every 2 s while pending; stops for playback under 2 minutes or with no known
+ * length. Titles without an IMDb / TMDB ID (recordings) skip Seekr.
  */
 class PlaybackThumbnails(private val path: String, private val request: PlaybackRequest) {
     data class Thumbnail(val timeMs: Long, val url: String)
@@ -72,9 +73,11 @@ class PlaybackThumbnails(private val path: String, private val request: Playback
     }
 
     private suspend fun run(context: () -> Context) {
-        var seekrRequested = false
+        // Seekr looks titles up by IMDb / TMDB ID; without one (a recording) go straight to generation.
+        var seekrRequested = request.title.imdbId == null && request.title.tmdbId == null
         var generationRequested = false
         var lastStatus = ""
+        var pollsWithoutDuration = 0
         val pressureSensitive = path.startsWith("/webdav/") || path.startsWith("webdav/")
 
         while (kotlinx.coroutines.currentCoroutineContext().isActive) {
@@ -100,8 +103,17 @@ class PlaybackThumbnails(private val path: String, private val request: Playback
             if (status.status == "ready" && count > 0) return
             // Generation was asked for and settled without a usable set (failed).
             if (generationRequested && status.status != "generating" && status.status != "pending") return
+            if (status.status != "generating" && !generationRequested) {
+                // Too short to generate for, or a length that never became known: nothing will come.
+                if (ctx.durationMs in 1 until MIN_DURATION_MS) return
+                pollsWithoutDuration = if (ctx.durationMs > 0) 0 else pollsWithoutDuration + 1
+                if (pollsWithoutDuration >= MAX_POLLS_WITHOUT_DURATION) {
+                    AppLog.i(TAG, "no duration after $pollsWithoutDuration polls; giving up")
+                    return
+                }
+            }
             val canGenerate = !pressureSensitive || (ctx.positionMs >= 15_000 && !ctx.buffering)
-            if (status.status != "generating" && !generationRequested && ctx.durationMs >= 120_000 &&
+            if (status.status != "generating" && !generationRequested && ctx.durationMs >= MIN_DURATION_MS &&
                 (!seekrRequested || canGenerate)
             ) {
                 val seekrOnly = !seekrRequested
@@ -142,5 +154,9 @@ class PlaybackThumbnails(private val path: String, private val request: Playback
 
     private companion object {
         const val TAG = "Thumbnails"
+        /** The shortest playback the server generates thumbnails for. */
+        const val MIN_DURATION_MS = 120_000L
+        /** About a minute of 2 s polls for the length to become known before giving up. */
+        const val MAX_POLLS_WITHOUT_DURATION = 30
     }
 }

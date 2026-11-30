@@ -26,7 +26,10 @@ data class PlayerSession(
     val liveSessionId: String? = null,
     /** A live channel: no scrubber or seeking, closed captions offered. */
     val isLive: Boolean = false,
-    /** The backend stream path (seek-preview thumbnails are keyed by it); null for trailers and live. */
+    /**
+     * The backend stream path (seek-preview thumbnails are keyed by it); null for trailers, live
+     * and recordings (whose previews use `recording:{id}`, see PlayerController.thumbnails).
+     */
     val streamPath: String? = null,
     /** The release playing (prequeue display name or the picked source's title), for subtitle matching. */
     val releaseName: String? = null,
