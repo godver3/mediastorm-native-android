@@ -58,6 +58,9 @@ fun SearchField(
     onClearRecents: () -> Unit,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
+    placeholder: String = "Movies, shows and people",
+    /** An extra trailing action (the AI search toggle). */
+    extraAction: (@Composable () -> Unit)? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
@@ -73,10 +76,13 @@ fun SearchField(
                 },
                 expanded = expanded,
                 onExpandedChange = { focused = it },
-                placeholder = { Text("Movies, shows and people") },
+                placeholder = { Text(placeholder) },
                 leadingIcon = { Icon(Icons.Filled.Search, null) },
                 trailingIcon = {
-                    if (query.isNotEmpty()) IconButton(onClick = { onQuery("") }) { Icon(Icons.Filled.Close, "Clear") }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (query.isNotEmpty()) IconButton(onClick = { onQuery("") }) { Icon(Icons.Filled.Close, "Clear") }
+                        extraAction?.invoke()
+                    }
                 },
                 modifier = if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier,
             )
