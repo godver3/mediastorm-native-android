@@ -10,6 +10,7 @@ import com.strmr.tv.launcher.DeepLinkRouter
 import com.strmr.tv.ui.RootScreen
 import com.strmr.tv.ui.StrmrTheme
 import com.strmr.tv.ui.home.RemotePresses
+import com.strmr.tv.ui.search.RemoteMic
 import com.strmr.tv.update.AppUpdater
 
 class MainActivity : ComponentActivity() {
@@ -26,8 +27,16 @@ class MainActivity : ComponentActivity() {
     /** Every remote press restarts the Top Carousel's 8 s. */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) RemotePresses.count++
+        // Remote mic on the Search page: our voice prompt, not a dead key.
+        if (RemoteMic.isMicKey(event.keyCode) && RemoteMic.handler != null) {
+            if (event.action == KeyEvent.ACTION_UP) RemoteMic.trigger()
+            return true
+        }
         return super.dispatchKeyEvent(event)
     }
+
+    /** Search key that got past dispatchKeyEvent (e.g. delivered as a search request). */
+    override fun onSearchRequested(): Boolean = RemoteMic.trigger() || super.onSearchRequested()
 
     /** Already running (singleTask): a home screen row opened over whatever was showing. */
     override fun onNewIntent(intent: Intent) {

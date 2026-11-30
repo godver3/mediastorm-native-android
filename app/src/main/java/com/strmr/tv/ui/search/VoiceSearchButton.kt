@@ -8,6 +8,8 @@ import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -32,8 +34,17 @@ fun VoiceSearchButton(onResult: (String) -> Unit, modifier: Modifier = Modifier)
             ?.let { onResult(it.trim()) }
     }
     if (!available) return
+    val listen = rememberUpdatedState {
+        runCatching { launcher.launch(speechIntent(context)) }.onFailure { if (it !is ActivityNotFoundException) throw it }
+    }
+    // The remote's mic key opens the same prompt, even while the keyboard is up.
+    DisposableEffect(Unit) {
+        val h: () -> Unit = { listen.value() }
+        RemoteMic.handler = h
+        onDispose { if (RemoteMic.handler === h) RemoteMic.handler = null }
+    }
     IconButton(
-        onClick = { runCatching { launcher.launch(speechIntent(context)) }.onFailure { if (it !is ActivityNotFoundException) throw it } },
+        onClick = { listen.value() },
         modifier = modifier,
     ) {
         Icon(AppIcons.Mic, contentDescription = "Search by voice")
