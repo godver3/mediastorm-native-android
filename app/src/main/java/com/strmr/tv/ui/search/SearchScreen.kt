@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -93,20 +94,18 @@ fun SearchScreen() {
     // Below the tab bar, clipped there.
     Column(Modifier.fillMaxSize().padding(top = 76.dp).clipToBounds()) {
         Row(
-            Modifier.padding(horizontal = PageMargin),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.Bottom,
+            // Vertical room so the focused pill's lift isn't clipped by the column.
+            Modifier.padding(horizontal = PageMargin, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.widthIn(max = 640.dp).weight(1f, fill = false)) {
-                FormField(
-                    query, { query = SearchRanking.clamp(it) },
-                    label = "Search", placeholder = "Search movies, shows, genres, people...", imeAction = ImeAction.Search,
-                )
+                TvSearchField(query, { query = SearchRanking.clamp(it) }, placeholder = "Search movies, shows, genres, people…")
             }
             // Spoken queries land in the field like typed ones.
-            VoiceSearchButton(onResult = { query = SearchRanking.clamp(it) }, modifier = Modifier.padding(bottom = 4.dp))
+            VoiceSearchButton(onResult = { query = SearchRanking.clamp(it) }, modifier = Modifier.size(SearchFieldHeight))
         }
-        Box(Modifier.padding(start = PageMargin, end = PageMargin, top = 14.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.12f)))
+        Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxSize()) {
             if (showsRail) {
                 SearchRail(

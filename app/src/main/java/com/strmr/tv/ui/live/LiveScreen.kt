@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.live
 
+import com.strmr.tv.ui.search.TvSearchField
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -131,7 +132,7 @@ fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
         }
         // Entering the row (up from the guide or grid, or Back) returns to the control focus left from.
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = PageMargin).focusRequester(controlsFocus).focusRestorer(filterFocus),
+            Modifier.fillMaxWidth().padding(horizontal = PageMargin).padding(top = 4.dp, bottom = 16.dp).focusRequester(controlsFocus).focusRestorer(filterFocus),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -158,8 +159,8 @@ fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
                     Text(store.sources.firstOrNull { it.id == store.sourceId }?.name ?: "All Sources", maxLines = 1)
                 }
             }
-            Box(Modifier.width(220.dp)) {
-                FormField(search, { search = it; store.setSearchText(it) }, label = "Search Channels", imeAction = ImeAction.Search)
+            Box(Modifier.width(260.dp)) {
+                TvSearchField(search, { search = it; store.setSearchText(it) }, placeholder = "Search channels")
             }
             Spacer(Modifier.weight(1f))
             store.total?.let { Text("$it channels", color = Color.White.copy(alpha = 0.6f), maxLines = 1) }
