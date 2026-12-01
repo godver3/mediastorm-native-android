@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.DownloadForOffline
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.Subtitles
@@ -33,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.strmr.mobile.ui.onboarding.ProfileAvatar
+import com.strmr.tv.api.ApiClient
+import com.strmr.tv.api.deviceNickname
 import com.strmr.tv.app.AppSession
 import com.strmr.tv.auth.ServerAddress
 import com.strmr.tv.ui.settings.BadgeSettings
@@ -57,6 +60,9 @@ fun SettingsScreen(asPage: Boolean) {
     LaunchedEffect(Unit) { runCatching { loadTrackDefaults() } }
     LaunchedEffect(Unit) { runCatching { SpoilerSettings.refresh() } }
     LaunchedEffect(Unit) { runCatching { BadgeSettings.refresh() } }
+    var nickname by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { nickname = ApiClient.deviceNickname() }
+    var editingName by remember { mutableStateOf(false) }
 
     SettingsPage("Settings", showBack = asPage, large = !asPage) {
         profile?.let { p ->
@@ -76,6 +82,11 @@ fun SettingsScreen(asPage: Boolean) {
                 SettingsRow("Switch Profile") { scope.launch { session.switchProfile() } }
                 RowDivider()
                 PageRow("Hidden Items", SettingsKeys.HIDDEN, "Hidden from Continue Watching or this profile", Icons.Filled.VisibilityOff)
+            }
+        }
+        SettingsSection("This Device") {
+            ValueRow("Device Name", nickname ?: "Not Set", "How this device appears in the server's device list", Icons.Filled.PhoneAndroid) {
+                editingName = true
             }
         }
         SettingsSection("Preferences", "Stored on this device. Choices left at Default follow the server's settings for this profile.") {
@@ -101,6 +112,8 @@ fun SettingsScreen(asPage: Boolean) {
             SettingsRow("Sign Out", session.username, Icons.AutoMirrored.Filled.Logout) { confirmingSignOut = true }
         }
     }
+
+    if (editingName) DeviceNameDialog(nickname, onSaved = { nickname = it }, onDismiss = { editingName = false })
 
     if (confirmingSignOut) {
         AlertDialog(

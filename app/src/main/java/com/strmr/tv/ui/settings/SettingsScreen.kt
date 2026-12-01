@@ -27,6 +27,7 @@ import androidx.tv.material3.Text
 import com.strmr.tv.ui.details.DetailsInfo
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.checkHealth
+import com.strmr.tv.api.deviceNickname
 import com.strmr.tv.api.playbackSettings
 import com.strmr.tv.app.AppSession
 import com.strmr.tv.app.Config
@@ -122,6 +123,10 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
         PickerDialog("Details Title Logo Size", options.map { it.label }, LogoSettings.detailsScale.ordinal,
                      onPick = { LogoSettings.setDetails(options[it]) }, onDismiss = { pickingDetailsLogoScale = false })
     }
+    var nickname by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { nickname = ApiClient.deviceNickname() }
+    var editingName by remember { mutableStateOf(false) }
+    if (editingName) DeviceNameDialog(nickname, onSaved = { nickname = it }, onDismiss = { editingName = false })
     var debugOpen by remember { mutableStateOf(false) }
     LazyColumn(
         // Clipped below the tab bar, so rows never scroll under it.
@@ -162,6 +167,15 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
             ListItem(
                 selected = false, onClick = { session.changeServer() },
                 headlineContent = { Text("Change Server…") },
+            )
+        }
+        item { Header("This Device") }
+        item {
+            ListItem(
+                selected = false, onClick = { editingName = true },
+                headlineContent = { Text("Device Name") },
+                supportingContent = { Text("How this device appears in the server's device list and Active Streams") },
+                trailingContent = { Text(nickname ?: "Not Set") },
             )
         }
         item { Header("Profile") }
