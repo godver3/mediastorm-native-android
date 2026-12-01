@@ -147,6 +147,10 @@ fun ProfilePickerScreen() {
         if (session.canCancelProfilePick) {
             Spacer(Modifier.height(16.dp))
             OutlinedButton(onClick = { session.cancelProfilePick() }) { Text("Cancel") }
+        } else {
+            // Escape hatch when every profile needs a PIN nobody here knows.
+            Spacer(Modifier.height(16.dp))
+            OutlinedButton(onClick = { session.changeServer() }) { Text("Change Server") }
         }
     }
 

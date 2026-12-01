@@ -118,7 +118,12 @@ fun ProfilePickerScreen() {
             else -> CircularProgressIndicator()
         }
         actionError?.let { ErrorText(it) }
-        if (session.canCancelProfilePick) TextButton(onClick = { session.cancelProfilePick() }) { Text("Cancel") }
+        if (session.canCancelProfilePick) {
+            TextButton(onClick = { session.cancelProfilePick() }) { Text("Cancel") }
+        } else {
+            // Escape hatch when every profile needs a PIN nobody here knows.
+            TextButton(onClick = { session.changeServer() }) { Text("Change Server") }
+        }
     }
 
     pinTarget?.let { profile ->

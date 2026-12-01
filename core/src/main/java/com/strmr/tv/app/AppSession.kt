@@ -176,7 +176,7 @@ object AppSession {
             return
         }
         _phase.value = when {
-            profile.value != null -> Phase.Ready
+            canCancelProfilePick -> Phase.Ready
             api.session != null -> Phase.Profiles
             else -> Phase.Login
         }
