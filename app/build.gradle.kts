@@ -64,6 +64,7 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // Text fields only: Compose for TV has none, and the IME handles input on TV.
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.tv:tv-material:1.0.1")
     // Applies the baseline profiles Compose and the other AndroidX libraries ship, so their
     // code is compiled ahead of time on a sideloaded install instead of interpreted at first.

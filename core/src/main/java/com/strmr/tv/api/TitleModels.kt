@@ -7,7 +7,13 @@ data class ImageRef(val url: String)
 
 /** A dated release window (theatrical / digital / physical). */
 @Serializable
-data class Release(val date: String? = null)
+data class Release(
+    val date: String? = null,
+    /** theatrical | theatricalLimited | digital | physical | premiere | tv */
+    val type: String? = null,
+    /** ISO 3166-1 alpha-2. */
+    val country: String? = null,
+)
 
 /**
  * Server-computed resume decision (seconds; `percent` is 0–100). Offer resume only when

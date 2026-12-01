@@ -46,6 +46,7 @@ import com.strmr.tv.api.Artwork
 import com.strmr.tv.api.Rating
 import com.strmr.tv.api.ServerArtwork
 import com.strmr.tv.ui.details.DetailsModel
+import com.strmr.tv.ui.details.ReleaseDates
 import com.strmr.tv.ui.details.RatingStyle
 
 /**
@@ -113,6 +114,7 @@ fun DetailsInfo(model: DetailsModel, error: String?) {
                 textAlign = if (compact) TextAlign.Center else TextAlign.Start,
             )
         }
+        ReleaseDatesRow(ReleaseDates.entries(model.title))
         model.title?.ratings?.takeIf { it.isNotEmpty() }?.let { RatingsRow(it) }
         (model.title?.overview ?: model.target.overview)?.takeIf { it.isNotBlank() }?.let { overview ->
             Text(
