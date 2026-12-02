@@ -40,15 +40,29 @@ class RecordingsState(private val scope: CoroutineScope) {
     var busyId by mutableStateOf<String?>(null)
         private set
     var filter by mutableStateOf(RecordingFilter.ALL)
+    /** Search text: narrows by title, channel and description (see [RecordingSearch]). */
+    var search by mutableStateOf("")
+    /** One channel's recordings only (its name), or every channel. */
+    var channel by mutableStateOf<String?>(null)
     var selectedId by mutableStateOf<String?>(null)
     /** Bumped after a delete: the deleted row had focus, so the page puts it on the new selection. */
     var deletions by mutableIntStateOf(0)
         private set
 
-    val visible: List<Recording> get() = recordings.filter { filter.matches(it) }
+    /** The recordings the search and channel leave, before the status filter. */
+    val narrowed: List<Recording> get() = RecordingSearch.narrow(recordings, search, channel)
+    val visible: List<Recording> get() = narrowed.filter { filter.matches(it) }
+    val channels: List<String> get() = RecordingSearch.channels(recordings)
+    val isNarrowed: Boolean get() = channel != null || RecordingSearch.terms(search).isNotEmpty()
+
+    fun clearNarrowing() {
+        search = ""
+        channel = null
+        selectedId = null
+    }
     val selected: Recording? get() = visible.firstOrNull { it.id == selectedId } ?: visible.firstOrNull()
 
-    fun count(f: RecordingFilter) = recordings.count { f.matches(it) }
+    fun count(f: RecordingFilter) = narrowed.count { f.matches(it) }
 
     /** `quiet`: a poll or a reload after an action, without the Refresh button's spinner. */
     suspend fun load(quiet: Boolean = false) {

@@ -11,7 +11,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -19,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -71,10 +78,23 @@ fun RecordingsScreen(asPage: Boolean) {
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
+            // Styled as the Live tab's search field.
+            OutlinedTextField(
+                value = state.search,
+                onValueChange = { state.search = it; state.selectedId = null },
+                placeholder = { Text("Search Recordings") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                trailingIcon = if (state.search.isNotEmpty()) {
+                    { IconButton(onClick = { state.search = "" }) { Icon(Icons.Filled.Close, "Clear") } }
+                } else null,
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            )
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(RecordingFilter.entries) { f ->
                     FilterChip(selected = state.filter == f, onClick = { state.filter = f }, label = { Text("${f.label}  ${state.count(f)}") })
                 }
+                if (state.channels.size > 1) item { ChannelChip(state) }
             }
             state.error?.let {
                 Text("Unable to refresh recordings: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
@@ -85,7 +105,7 @@ fun RecordingsScreen(asPage: Boolean) {
                     state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     state.visible.isEmpty() -> Empty(state)
                     else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-                        RecordingActions.sections(state.recordings, state.filter).forEach { (filter, list) ->
+                        RecordingActions.sections(state.narrowed, state.filter).forEach { (filter, list) ->
                             if (state.filter == RecordingFilter.ALL) {
                                 item(key = "h-${filter.name}") {
                                     Text(filter.label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
@@ -116,9 +136,40 @@ fun RecordingsScreen(asPage: Boolean) {
     RecordingConfirmationDialog(confirmations)
 }
 
+/** One channel's recordings, or every channel's, picked from a dropdown. */
+@Composable
+private fun ChannelChip(state: RecordingsState) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FilterChip(
+            selected = state.channel != null, onClick = { open = true },
+            label = { Text(state.channel ?: "All Channels") },
+            trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text("All Channels") }, onClick = { state.channel = null; open = false })
+            state.channels.forEach { name ->
+                DropdownMenuItem(text = { Text(name) }, onClick = { state.channel = name; state.selectedId = null; open = false })
+            }
+        }
+    }
+}
+
 @Composable
 private fun Empty(state: RecordingsState) {
     val any = state.recordings.isNotEmpty()
+    if (any && state.isNarrowed) {
+        LazyColumn(Modifier.fillMaxSize()) {
+            item {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 64.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                       verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("No recordings match", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                    TextButton(onClick = { state.clearNarrowing() }) { Text("Clear search and channel") }
+                }
+            }
+        }
+        return
+    }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 64.dp), horizontalAlignment = Alignment.CenterHorizontally,

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -48,12 +49,15 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.IconButton
 import androidx.tv.material3.ListItem
 import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Text
 import com.strmr.tv.live.Recording
 import com.strmr.tv.live.RecordingFilter
 import com.strmr.tv.live.RecordingRules
 import com.strmr.tv.player.PlaybackCoordinator
 import com.strmr.tv.ui.PageMargin
+import com.strmr.tv.ui.PickerDialog
+import com.strmr.tv.ui.search.TvSearchField
 import com.strmr.tv.ui.pageBackground
 import kotlinx.coroutines.delay
 
@@ -61,7 +65,8 @@ private val Muted = Color.White.copy(alpha = 0.6f)
 val RecordingRed = Color(0xFFFF453A)
 
 /**
- * Live TV recordings (Expo's TV `TVRecordings`): filters (All, Upcoming, Recording, Completed,
+ * Live TV recordings (Expo's TV `TVRecordings`): a channel picker and search (the Live tab's
+ * control row), filters (All, Upcoming, Recording, Completed,
  * History) with counts, the list on the left, the selected recording's details and actions on
  * the right (Right from the list, or Select). Long press on a row opens the same actions.
  * Refreshes every 10 s, and after playback. [asPage]: opened from Live's More menu, over the
@@ -78,6 +83,7 @@ fun RecordingsScreen(asPage: Boolean = false) {
     var menuFor by remember { mutableStateOf<Recording?>(null) }
     var confirm by remember { mutableStateOf<Pair<Recording, Boolean>?>(null) }
     var cancelSeriesFor by remember { mutableStateOf<Recording?>(null) }
+    var pickingChannel by remember { mutableStateOf(false) }
     val sessionsEnded by PlaybackCoordinator.sessionsEnded.collectAsState()
 
     LaunchedEffect(sessionsEnded) {
@@ -102,6 +108,18 @@ fun RecordingsScreen(asPage: Boolean = false) {
             Text("Recordings", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             Text("${state.recordings.size} saved & scheduled", color = Muted)
+        }
+        // Channel and search, styled as the Live tab's control row.
+        Row(
+            Modifier.padding(top = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedButton(onClick = { pickingChannel = true }) { Text(state.channel ?: "All Channels", maxLines = 1) }
+            Box(Modifier.width(260.dp)) {
+                TvSearchField(state.search, { state.search = it; state.selectedId = null }, placeholder = "Search recordings")
+            }
+            if (state.isNarrowed) OutlinedButton(onClick = { state.clearNarrowing() }) { Text("Clear") }
         }
         Row(
             Modifier.padding(vertical = 14.dp).focusRestorer(firstFilter),
@@ -159,6 +177,11 @@ fun RecordingsScreen(asPage: Boolean = false) {
         }
     }
 
+    if (pickingChannel) {
+        val names = listOf<String?>(null) + state.channels
+        PickerDialog("Channel", names.map { it ?: "All Channels" }, names.indexOf(state.channel),
+                     onPick = { state.channel = names[it]; state.selectedId = null }, onDismiss = { pickingChannel = false })
+    }
     menuFor?.let { r ->
         RecordingMenu(r, state.ruleFor(r), onPlay = { PlaybackCoordinator.playRecording(r) }, onCancel = { confirm = r to false },
                       onCancelSeries = { cancelSeriesFor = r }, onDelete = { confirm = r to true }, onDismiss = { menuFor = null })
@@ -222,9 +245,11 @@ private fun Empty(state: RecordingsState) {
     val any = state.recordings.isNotEmpty()
     Column(Modifier.fillMaxWidth().padding(top = 60.dp), horizontalAlignment = Alignment.CenterHorizontally,
            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(if (any) "No ${state.filter.label.lowercase()} recordings" else "Your recordings will appear here",
+        Text(if (!any) "Your recordings will appear here" else if (state.isNarrowed) "No recordings match"
+             else "No ${state.filter.label.lowercase()} recordings",
              style = MaterialTheme.typography.titleLarge)
-        Text(if (any) "Choose another filter to browse your library." else "Record a program from the Live TV guide to get started.",
+        Text(if (any && state.isNarrowed) "Change the search or channel, or clear them."
+             else if (any) "Choose another filter to browse your library." else "Record a program from the Live TV guide to get started.",
              color = Muted)
     }
 }
