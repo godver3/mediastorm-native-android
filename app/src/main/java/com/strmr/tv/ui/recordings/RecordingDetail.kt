@@ -1,6 +1,8 @@
 package com.strmr.tv.ui.recordings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -15,7 +17,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -30,6 +34,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Text
 import com.strmr.tv.live.Recording
+import com.strmr.tv.live.RecordingPadding
 import com.strmr.tv.live.RecordingRules
 import com.strmr.tv.live.SeriesRule
 import com.strmr.tv.ui.ChoiceDialog
@@ -57,10 +62,14 @@ fun RecordingDetail(
     onCancel: (Recording) -> Unit,
     onCancelSeries: (Recording) -> Unit,
     onDelete: (Recording) -> Unit,
+    onPadding: (Recording) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier.background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(16.dp)).padding(24.dp),
+        modifier.background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(16.dp)).padding(24.dp)
+            // Scrolls when a long title, the padding line and the action row outgrow the panel, so the
+            // focused action is brought into view rather than clipped below it.
+            .verticalScroll(remember(r.id) { ScrollState(0) }),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         val label = RecordingRules.statusLabel(r.status).uppercase()
@@ -72,6 +81,8 @@ fun RecordingDetail(
         Text("${RecordingRules.dateTime(r.startAt)} — ${RecordingRules.dateTime(r.endAt)}", color = Muted)
         val facts = listOfNotNull(RecordingRules.duration(r.startAt, r.endAt).ifEmpty { null }, RecordingRules.size(r.outputSizeBytes))
         if (facts.isNotEmpty()) Text(facts.joinToString(" · "), color = Muted)
+        Text("Padding: " + RecordingPadding.summary(r.paddingBeforeSeconds, r.paddingAfterSeconds) + if (r.paddingCustom) " (custom)" else "",
+             color = Muted)
         Text(r.description?.ifBlank { null } ?: "No program description available.", color = Color.White.copy(alpha = 0.8f),
              maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
         RecordingRules.visibleError(r.error)?.let { Text(it, color = RecordingRed, maxLines = 3, overflow = TextOverflow.Ellipsis) }
@@ -83,7 +94,7 @@ fun RecordingDetail(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             actions(r, rule).forEach { a ->
-                OutlinedButton(onClick = { if (!busy) a.run(r, onPlay, onCancel, onCancelSeries, onDelete) }, enabled = !busy) {
+                OutlinedButton(onClick = { if (!busy) a.run(r, onPlay, onCancel, onCancelSeries, onDelete, onPadding) }, enabled = !busy) {
                     Icon(a.icon, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(8.dp))
                     Text(a.label)
@@ -93,14 +104,15 @@ fun RecordingDetail(
     }
 }
 
-private enum class Kind { PLAY, CANCEL, CANCEL_SERIES, DELETE }
+private enum class Kind { PLAY, PADDING, CANCEL, CANCEL_SERIES, DELETE }
 
 private data class Action(val kind: Kind, val label: String, val icon: ImageVector) {
     fun run(
         r: Recording, onPlay: (Recording) -> Unit, onCancel: (Recording) -> Unit, onCancelSeries: (Recording) -> Unit,
-        onDelete: (Recording) -> Unit,
+        onDelete: (Recording) -> Unit, onPadding: (Recording) -> Unit,
     ) = when (kind) {
         Kind.PLAY -> onPlay(r)
+        Kind.PADDING -> onPadding(r)
         Kind.CANCEL -> onCancel(r)
         Kind.CANCEL_SERIES -> onCancelSeries(r)
         Kind.DELETE -> onDelete(r)
@@ -114,6 +126,7 @@ private data class Action(val kind: Kind, val label: String, val icon: ImageVect
 private fun actions(r: Recording, rule: SeriesRule?): List<Action> = buildList {
     val recording = RecordingRules.isRecording(r)
     if (RecordingRules.canPlay(r)) add(Action(Kind.PLAY, if (recording) "Play In Progress" else "Play Recording", Icons.Filled.PlayArrow))
+    if (RecordingPadding.canAdjust(r)) add(Action(Kind.PADDING, "Adjust Padding", Icons.Filled.Schedule))
     if (RecordingRules.canCancel(r)) add(Action(Kind.CANCEL, if (recording) "Stop Recording" else "Cancel Scheduled Recording", Icons.Filled.Close))
     if (rule != null) add(Action(Kind.CANCEL_SERIES, "Cancel Series Recording", Icons.Filled.DateRange))
     if (RecordingRules.canDelete(r)) add(Action(Kind.DELETE, "Delete Recording", Icons.Filled.Delete))
@@ -123,13 +136,13 @@ private fun actions(r: Recording, rule: SeriesRule?): List<Action> = buildList {
 @Composable
 fun RecordingMenu(
     r: Recording, rule: SeriesRule?, onPlay: () -> Unit, onCancel: () -> Unit, onCancelSeries: () -> Unit, onDelete: () -> Unit,
-    onDismiss: () -> Unit,
+    onPadding: () -> Unit, onDismiss: () -> Unit,
 ) {
     ChoiceDialog(
         title = RecordingRules.title(r),
         message = "${r.channelName} · ${RecordingRules.statusLabel(r.status)}",
         choices = actions(r, rule).map { a ->
-            DialogChoice(a.label) { a.run(r, { onPlay() }, { onCancel() }, { onCancelSeries() }, { onDelete() }) }
+            DialogChoice(a.label) { a.run(r, { onPlay() }, { onCancel() }, { onCancelSeries() }, { onDelete() }, { onPadding() }) }
         } +
             DialogChoice("Cancel") {},
         onDismiss = onDismiss,

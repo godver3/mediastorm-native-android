@@ -111,6 +111,7 @@ fun RecordingRow(r: Recording, busy: Boolean, onOpen: () -> Unit, onPlay: () -> 
 
 fun actionIcon(kind: RecordingActionKind): ImageVector = when (kind) {
     RecordingActionKind.PLAY -> Icons.Filled.PlayArrow
+    RecordingActionKind.PADDING -> Icons.Filled.Schedule
     RecordingActionKind.CANCEL -> Icons.Filled.StopCircle
     RecordingActionKind.CANCEL_SERIES -> Icons.Filled.Block
     RecordingActionKind.DELETE -> Icons.Filled.Delete

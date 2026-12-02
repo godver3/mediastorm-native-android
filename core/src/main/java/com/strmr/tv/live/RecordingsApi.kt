@@ -26,6 +26,10 @@ data class Recording(
     val actualStartAt: String? = null,
     val actualEndAt: String? = null,
     val error: String? = null,
+    val paddingBeforeSeconds: Int = 0,
+    val paddingAfterSeconds: Int = 0,
+    /** The padding was changed after scheduling (the rule no longer rewrites it). */
+    val paddingCustom: Boolean = false,
 )
 
 @Serializable
@@ -90,7 +94,9 @@ suspend fun ApiClient.activeRecordings(): List<Recording> =
                              mapOf("profileId" to profileId, "status" to "pending,starting,running"),
                              promptOnLock = false).recordings.orEmpty()
 
-private fun ApiClient.recordingBody(channel: LiveChannel, title: String, description: String?, start: String, stop: String) =
+private fun ApiClient.recordingBody(
+    channel: LiveChannel, title: String, description: String?, start: String, stop: String, padding: RecordingSettings? = null,
+) =
     kotlinx.serialization.json.buildJsonObject {
         put("profileId", profileId)
         put("channelId", channel.id)
@@ -101,12 +107,31 @@ private fun ApiClient.recordingBody(channel: LiveChannel, title: String, descrip
         put("sourceUrl", channel.url)
         put("start", start)
         put("stop", stop)
+        padding?.let {
+            put("paddingBeforeSeconds", it.paddingBeforeSeconds)
+            put("paddingAfterSeconds", it.paddingAfterSeconds)
+        }
     }
 
-/** Records one programme (`POST /api/live/recordings/epg`); the server adds the profile's padding. */
-suspend fun ApiClient.recordProgram(program: EpgProgram, channel: LiveChannel) {
-    sendRaw("POST", "/api/live/recordings/epg", body = recordingBody(channel, program.title, program.description, program.start, program.stop))
+/**
+ * Records one programme (`POST /api/live/recordings/epg`). Without [padding] the server adds the
+ * profile's default padding; with it, that padding instead.
+ */
+suspend fun ApiClient.recordProgram(program: EpgProgram, channel: LiveChannel, padding: RecordingSettings? = null) {
+    sendRaw("POST", "/api/live/recordings/epg",
+            body = recordingBody(channel, program.title, program.description, program.start, program.stop, padding))
 }
+
+/**
+ * Changes a scheduled or in-progress recording's padding (`PATCH /api/live/recordings/{id}`);
+ * only the values given change. Once it has started only [after] may change (the server answers
+ * 409 otherwise, and for a finished one). Returns the updated recording.
+ */
+suspend fun ApiClient.updateRecordingPadding(id: String, before: Int? = null, after: Int? = null): Recording =
+    send("PATCH", "/api/live/recordings/${segment(id)}", body = kotlinx.serialization.json.buildJsonObject {
+        before?.let { put("paddingBeforeSeconds", it) }
+        after?.let { put("paddingAfterSeconds", it) }
+    })
 
 /** Records the channel from now for [durationMs] (`POST /api/live/recordings/time-block`). */
 suspend fun ApiClient.recordTimeBlock(channel: LiveChannel, durationMs: Long) {

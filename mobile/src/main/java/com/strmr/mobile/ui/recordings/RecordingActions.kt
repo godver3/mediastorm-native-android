@@ -2,22 +2,24 @@ package com.strmr.mobile.ui.recordings
 
 import com.strmr.tv.live.Recording
 import com.strmr.tv.live.RecordingFilter
+import com.strmr.tv.live.RecordingPadding
 import com.strmr.tv.live.RecordingRules
 import com.strmr.tv.live.SeriesRule
 
-enum class RecordingActionKind { PLAY, CANCEL, CANCEL_SERIES, DELETE }
+enum class RecordingActionKind { PLAY, PADDING, CANCEL, CANCEL_SERIES, DELETE }
 
 data class RecordingAction(val kind: RecordingActionKind, val label: String)
 
 /** What the Recordings pages offer for a recording and how the list is grouped. Pure. */
 object RecordingActions {
     /**
-     * The TV app's actions and labels: Play (in progress), Stop / Cancel, Cancel Series (an
+     * The TV app's actions and labels: Play (in progress), Adjust Padding (scheduled / recording), Stop / Cancel, Cancel Series (an
      * airing a rule scheduled), Delete, each only where it applies.
      */
     fun of(r: Recording, rule: SeriesRule?): List<RecordingAction> = buildList {
         val recording = RecordingRules.isRecording(r)
         if (RecordingRules.canPlay(r)) add(RecordingAction(RecordingActionKind.PLAY, if (recording) "Play In Progress" else "Play Recording"))
+        if (RecordingPadding.canAdjust(r)) add(RecordingAction(RecordingActionKind.PADDING, "Adjust Padding"))
         if (RecordingRules.canCancel(r)) {
             add(RecordingAction(RecordingActionKind.CANCEL, if (recording) "Stop Recording" else "Cancel Scheduled Recording"))
         }

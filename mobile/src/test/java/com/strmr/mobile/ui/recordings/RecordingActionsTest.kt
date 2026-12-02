@@ -11,9 +11,9 @@ class RecordingActionsTest {
         Recording(id = id, status = status, startAt = start, endAt = start, outputPath = path, ruleId = rule)
 
     @Test fun actionsPerStatus() {
-        assertEquals(listOf("Play In Progress", "Stop Recording", "Delete Recording"),
+        assertEquals(listOf("Play In Progress", "Adjust Padding", "Stop Recording", "Delete Recording"),
                      RecordingActions.of(rec("a", "running", "2026-11-02T20:00:00Z", "/r/a.ts"), null).map { it.label })
-        assertEquals(listOf("Cancel Scheduled Recording", "Cancel Series Recording"),
+        assertEquals(listOf("Adjust Padding", "Cancel Scheduled Recording", "Cancel Series Recording"),
                      RecordingActions.of(rec("b", "pending", "2026-11-02T20:00:00Z", rule = "s"), SeriesRule(id = "s")).map { it.label })
         assertEquals(listOf("Play Recording", "Delete Recording"),
                      RecordingActions.of(rec("c", "completed", "2026-11-02T20:00:00Z", "/r/c.ts"), null).map { it.label })

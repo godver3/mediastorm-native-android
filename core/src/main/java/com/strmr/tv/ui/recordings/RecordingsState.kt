@@ -15,6 +15,7 @@ import com.strmr.tv.live.deleteRecording
 import com.strmr.tv.live.deleteRecordingRule
 import com.strmr.tv.live.recordingRules
 import com.strmr.tv.live.recordings
+import com.strmr.tv.live.updateRecordingPadding
 import com.strmr.tv.ui.AppToast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -106,6 +107,19 @@ class RecordingsState(private val scope: CoroutineScope) {
         recordings = recordings.filter { it.id != r.id }
         deletions++
     }
+
+    /**
+     * Changes a scheduled or in-progress recording's padding; [before] is ignored once it has
+     * started (the server refuses it). Errors (e.g. a recording that finished meanwhile) toast.
+     */
+    fun adjustPadding(r: Recording, before: Int, after: Int) =
+        act(r, "padding", "Padding updated for", "Failed to change the padding.") {
+            val updated = ApiClient.updateRecordingPadding(
+                r.id, before = before.takeUnless { com.strmr.tv.live.RecordingPadding.beforeLocked(r) || it == r.paddingBeforeSeconds },
+                after = after,
+            )
+            recordings = recordings.map { if (it.id == updated.id) updated else it }
+        }
 
     private fun act(r: Recording, verb: String, done: String, failed: String, call: suspend () -> Unit) {
         if (busyId != null) return

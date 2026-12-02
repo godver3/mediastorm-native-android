@@ -14,6 +14,8 @@ sealed class LiveAction(val label: String) {
     class Catchup(label: String, val program: EpgProgram) : LiveAction(label)
     class CancelRecording(label: String, val recording: Recording) : LiveAction(label)
     class Record(label: String, val program: EpgProgram) : LiveAction(label)
+    /** Record once, choosing this recording's own padding first. */
+    class RecordWithPadding(val program: EpgProgram) : LiveAction("Record with Padding…")
     class RecordSeries(label: String, val program: EpgProgram, val newOnly: Boolean) : LiveAction(label)
     class SwitchSeries(label: String, val rule: SeriesRule, val newOnly: Boolean) : LiveAction(label)
     class CancelSeries(label: String, val rule: SeriesRule) : LiveAction(label)
@@ -58,9 +60,12 @@ object LiveActions {
         val p = target ?: return listOf(LiveAction.RecordBlock())
         val asProgram = program != null && program.stopMs > now
         val single = if (existing != null) {
-            LiveAction.CancelRecording(if (existing.status == "pending") "Cancel Scheduled Recording" else "Stop Recording", existing)
+            listOf(LiveAction.CancelRecording(if (existing.status == "pending") "Cancel Scheduled Recording" else "Stop Recording", existing))
         } else {
-            LiveAction.Record(if (!asProgram) "Record Current Program" else if (p.isAiring(now)) "Record" else "Record Once", p)
+            listOf(
+                LiveAction.Record(if (!asProgram) "Record Current Program" else if (p.isAiring(now)) "Record" else "Record Once", p),
+                LiveAction.RecordWithPadding(p),
+            )
         }
         val series = if (rule != null) {
             listOf(
@@ -74,7 +79,7 @@ object LiveActions {
                 LiveAction.RecordSeries("Record New Episodes Only", p, newOnly = true),
             )
         }
-        return listOf(single) + series + LiveAction.RecordBlock()
+        return single + series + LiveAction.RecordBlock()
     }
 
     /** The channel's own choices: Choose Source (Stremio channels), favorite and hide. */

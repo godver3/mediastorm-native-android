@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.strmr.mobile.ui.shell.LocalNavigator
 import com.strmr.mobile.ui.shell.PageScaffold
 import com.strmr.tv.live.Recording
+import com.strmr.tv.live.RecordingPadding
 import com.strmr.tv.live.RecordingRules
 import com.strmr.tv.player.PlaybackCoordinator
 import com.strmr.tv.ui.recordings.RecordingsState
@@ -87,6 +88,7 @@ private fun Detail(r: Recording, state: RecordingsState, confirmations: Recordin
         Fact("Ends", RecordingRules.dateTime(r.endAt))
         RecordingRules.duration(r.startAt, r.endAt).takeIf { it.isNotEmpty() }?.let { Fact("Duration", it) }
         RecordingRules.size(r.outputSizeBytes)?.let { Fact("Size", it) }
+        Fact("Padding", RecordingPadding.summary(r.paddingBeforeSeconds, r.paddingAfterSeconds) + if (r.paddingCustom) " (custom)" else "")
         if (!r.ruleId.isNullOrEmpty()) Fact("Scheduled by", "A recurring rule")
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         Text(r.description?.ifBlank { null } ?: "No program description available.", style = MaterialTheme.typography.bodyMedium)

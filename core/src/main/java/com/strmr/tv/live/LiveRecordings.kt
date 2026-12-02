@@ -23,6 +23,22 @@ class LiveRecordings(private val scope: CoroutineScope, private val notify: (Str
         private set
     private var job: Job? = null
 
+    /** A programme waiting on the "Record with Padding…" choice: the app shows a padding picker for it. */
+    var paddingRequest by mutableStateOf<PaddingRequest?>(null)
+        private set
+
+    data class PaddingRequest(val program: EpgProgram, val channel: LiveChannel, val defaults: RecordingSettings)
+
+    /** Opens the padding picker for [program], starting from the profile's default padding. */
+    fun askPadding(program: EpgProgram, channel: LiveChannel) {
+        scope.launch {
+            val defaults = runCatching { ApiClient.recordingSettings() }.getOrNull() ?: RecordingSettings()
+            paddingRequest = PaddingRequest(program, channel, defaults)
+        }
+    }
+
+    fun dismissPadding() { paddingRequest = null }
+
     /** Refreshes [active] until the caller's coroutine is cancelled. */
     suspend fun poll() {
         while (true) {
@@ -57,8 +73,9 @@ class LiveRecordings(private val scope: CoroutineScope, private val notify: (Str
     fun on(channel: LiveChannel, program: EpgProgram? = null, now: Long = System.currentTimeMillis()): Recording? =
         matching(active.filter { it.channelId == channel.id }, program, now)
 
-    fun record(program: EpgProgram, channel: LiveChannel) =
-        perform("Recording scheduled for ${program.title}.") { ApiClient.recordProgram(program, channel) }
+    /** [padding]: this recording's own padding; null takes the profile's default. */
+    fun record(program: EpgProgram, channel: LiveChannel, padding: RecordingSettings? = null) =
+        perform("Recording scheduled for ${program.title}.") { ApiClient.recordProgram(program, channel, padding) }
 
     /** [newOnly] skips airings the guide flags as reruns; re-recording with the other choice switches the rule. */
     fun recordSeries(program: EpgProgram, channel: LiveChannel, newOnly: Boolean = false) =

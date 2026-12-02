@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.recordings
 
+import com.strmr.tv.ui.recordings.RecordingRulesModel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.strmr.mobile.ui.shell.PageScaffold
+import com.strmr.tv.live.RecordingPadding
 import com.strmr.tv.live.RecordingSettings
 import com.strmr.tv.live.SeriesRule
 
@@ -124,14 +126,13 @@ private fun Footer(text: String) {
          modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
 }
 
-/** Whole minutes from 0 to 60, as the server takes them; reports seconds. */
+/** Minutes from 0 to 60 in the shared steps (RecordingPadding.STEPS); reports seconds. [enabled] false shows it read-only. */
 @Composable
-fun MinutesStepper(title: String, seconds: Int, onChange: (Int) -> Unit) {
-    val minutes = seconds / 60
+fun MinutesStepper(title: String, seconds: Int, enabled: Boolean = true, onChange: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, modifier = Modifier.weight(1f))
-        IconButton(onClick = { onChange((minutes - 1).coerceAtLeast(0) * 60) }, enabled = minutes > 0) { Icon(Icons.Filled.Remove, "Less") }
-        Text("$minutes min", style = MaterialTheme.typography.bodyLarge)
-        IconButton(onClick = { onChange((minutes + 1).coerceAtMost(60) * 60) }, enabled = minutes < 60) { Icon(Icons.Filled.Add, "More") }
+        IconButton(onClick = { onChange(RecordingPadding.down(seconds)) }, enabled = enabled && seconds > 0) { Icon(Icons.Filled.Remove, "Less") }
+        Text(RecordingPadding.minutes(seconds), style = MaterialTheme.typography.bodyLarge)
+        IconButton(onClick = { onChange(RecordingPadding.up(seconds)) }, enabled = enabled && seconds < 3600) { Icon(Icons.Filled.Add, "More") }
     }
 }

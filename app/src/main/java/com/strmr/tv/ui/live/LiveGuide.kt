@@ -188,6 +188,7 @@ fun LiveGuide(store: LiveStore, now: Long, entry: FocusRequester, modifier: Modi
         }
     }
     menuFor?.let { (channel, program) -> ChannelMenu(store, channel, program) { menuFor = null } }
+    RecordPaddingHost(store)
 }
 
 @Composable

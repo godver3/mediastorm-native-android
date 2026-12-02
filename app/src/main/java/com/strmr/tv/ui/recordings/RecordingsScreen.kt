@@ -79,11 +79,14 @@ fun RecordingsScreen(asPage: Boolean = false) {
     val state = remember { RecordingsState(scope) }
     val actionsFocus = remember { FocusRequester() }
     val firstFilter = remember { FocusRequester() }
+    val channelButton = remember { FocusRequester() }
     val selectedRow = remember { FocusRequester() }
     var menuFor by remember { mutableStateOf<Recording?>(null) }
     var confirm by remember { mutableStateOf<Pair<Recording, Boolean>?>(null) }
     var cancelSeriesFor by remember { mutableStateOf<Recording?>(null) }
     var pickingChannel by remember { mutableStateOf(false) }
+    var paddingFor by remember { mutableStateOf<Recording?>(null) }
+    var paddingSettings by remember { mutableStateOf(false) }
     val sessionsEnded by PlaybackCoordinator.sessionsEnded.collectAsState()
 
     LaunchedEffect(sessionsEnded) {
@@ -115,11 +118,13 @@ fun RecordingsScreen(asPage: Boolean = false) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedButton(onClick = { pickingChannel = true }) { Text(state.channel ?: "All Channels", maxLines = 1) }
+            OutlinedButton(onClick = { pickingChannel = true }, modifier = Modifier.focusRequester(channelButton)) { Text(state.channel ?: "All Channels", maxLines = 1) }
             Box(Modifier.width(260.dp)) {
                 TvSearchField(state.search, { state.search = it; state.selectedId = null }, placeholder = "Search recordings")
             }
-            if (state.isNarrowed) OutlinedButton(onClick = { state.clearNarrowing() }) { Text("Clear") }
+            // Clear disappears as it clears: hand focus to the channel button rather than the tab bar.
+            if (state.isNarrowed) OutlinedButton(onClick = { state.clearNarrowing(); runCatching { channelButton.requestFocus() } }) { Text("Clear") }
+            OutlinedButton(onClick = { paddingSettings = true }) { Text("Recording Padding") }
         }
         Row(
             Modifier.padding(vertical = 14.dp).focusRestorer(firstFilter),
@@ -171,6 +176,7 @@ fun RecordingsScreen(asPage: Boolean = false) {
                     onCancel = { confirm = it to false },
                     onCancelSeries = { cancelSeriesFor = it },
                     onDelete = { confirm = it to true },
+                    onPadding = { paddingFor = it },
                     modifier = Modifier.weight(0.58f).fillMaxHeight(),
                 )
             }
@@ -184,8 +190,18 @@ fun RecordingsScreen(asPage: Boolean = false) {
     }
     menuFor?.let { r ->
         RecordingMenu(r, state.ruleFor(r), onPlay = { PlaybackCoordinator.playRecording(r) }, onCancel = { confirm = r to false },
-                      onCancelSeries = { cancelSeriesFor = r }, onDelete = { confirm = r to true }, onDismiss = { menuFor = null })
+                      onCancelSeries = { cancelSeriesFor = r }, onDelete = { confirm = r to true }, onPadding = { paddingFor = r },
+                      onDismiss = { menuFor = null })
     }
+    paddingFor?.let { r ->
+        PaddingDialog(
+            title = "Recording Padding", message = RecordingRules.title(r),
+            before = r.paddingBeforeSeconds, after = r.paddingAfterSeconds, confirm = "Save",
+            beforeLocked = com.strmr.tv.live.RecordingPadding.beforeLocked(r),
+            onConfirm = { b, a -> state.adjustPadding(r, b, a) }, onDismiss = { paddingFor = null },
+        )
+    }
+    if (paddingSettings) RecordingPaddingSettingsDialog(onDismiss = { paddingSettings = false })
     confirm?.let { (r, delete) ->
         RecordingConfirmation(r, delete, onConfirm = { if (delete) state.delete(r) else state.cancel(r) }, onDismiss = { confirm = null })
     }

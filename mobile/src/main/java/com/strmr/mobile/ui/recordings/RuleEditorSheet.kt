@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.recordings
 
+import com.strmr.tv.ui.recordings.RecordingRulesModel
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding

@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.recordings
 
+import com.strmr.tv.ui.recordings.RecordingRulesModel
 import com.strmr.tv.live.SeriesRule
 import org.junit.Assert.assertEquals
 import org.junit.Test

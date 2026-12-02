@@ -1,4 +1,4 @@
-package com.strmr.mobile.ui.recordings
+package com.strmr.tv.ui.recordings
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

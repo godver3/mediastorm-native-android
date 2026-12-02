@@ -102,4 +102,5 @@ fun LiveChannelGrid(store: LiveStore, now: Long, entry: FocusRequester, modifier
         }
     }
     menuFor?.let { ChannelMenu(store, it) { menuFor = null } }
+    RecordPaddingHost(store)
 }

@@ -88,12 +88,13 @@ fun ChannelMenu(store: LiveStore, channel: LiveChannel, program: EpgProgram? = n
     val recordChoices = target?.let { p ->
         val existing = rec.on(channel, p, now)
         val asProgram = program != null && program.stopMs > now
-        listOf(
+        listOfNotNull(
             if (existing != null) {
                 DialogChoice(if (existing.status == "pending") "Cancel Scheduled Recording" else "Stop Recording") { rec.cancel(existing) }
             } else {
                 DialogChoice(if (!asProgram) "Record Current Program" else if (p.isAiring(now)) "Record" else "Record Once") { rec.record(p, channel) }
             },
+            if (existing == null) DialogChoice("Record with Padding…") { rec.askPadding(p, channel) } else null,
         ) + (rec.seriesRule(p, channel)?.let { rule ->
             // Already a series: switch it, or cancel it (the rule and the airings it scheduled).
             listOf(
@@ -122,6 +123,19 @@ fun ChannelMenu(store: LiveStore, channel: LiveChannel, program: EpgProgram? = n
             DialogChoice("Cancel") {},
         ),
         onDismiss = onDismiss,
+    )
+}
+
+/** The padding picker "Record with Padding…" opens; host it beside [ChannelMenu]. */
+@Composable
+fun RecordPaddingHost(store: LiveStore) {
+    val rec = store.recordings
+    val req = rec.paddingRequest ?: return
+    com.strmr.tv.ui.recordings.PaddingDialog(
+        title = "Record with Padding", message = "${req.program.title} · ${req.channel.name}",
+        before = req.defaults.paddingBeforeSeconds, after = req.defaults.paddingAfterSeconds, confirm = "Record",
+        onConfirm = { b, a -> rec.record(req.program, req.channel, com.strmr.tv.live.RecordingSettings(b, a)) },
+        onDismiss = { rec.dismissPadding() },
     )
 }
 

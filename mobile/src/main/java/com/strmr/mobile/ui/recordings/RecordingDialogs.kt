@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.live.Recording
+import com.strmr.tv.live.RecordingPadding
 import com.strmr.tv.live.RecordingRules
 import com.strmr.tv.player.PlaybackCoordinator
 import com.strmr.tv.ui.recordings.RecordingsState
@@ -24,9 +25,18 @@ class RecordingConfirmations(private val state: RecordingsState) {
     /** Called after a confirmed delete (the detail page closes). */
     var onDeleted: () -> Unit = {}
 
+    /** The recording whose padding is being changed (its own dialog, not a confirmation). */
+    var paddingFor by mutableStateOf<Recording?>(null)
+
     fun run(r: Recording, kind: RecordingActionKind) {
-        if (kind == RecordingActionKind.PLAY) PlaybackCoordinator.playRecording(r) else pending = r to kind
+        when (kind) {
+            RecordingActionKind.PLAY -> PlaybackCoordinator.playRecording(r)
+            RecordingActionKind.PADDING -> paddingFor = r
+            else -> pending = r to kind
+        }
     }
+
+    fun adjustPadding(r: Recording, before: Int, after: Int) = state.adjustPadding(r, before, after)
 
     fun ruleFor(r: Recording) = state.ruleFor(r)
 
@@ -44,13 +54,21 @@ class RecordingConfirmations(private val state: RecordingsState) {
                 state.delete(r)
                 onDeleted()
             }
-            RecordingActionKind.PLAY -> Unit
+            RecordingActionKind.PLAY, RecordingActionKind.PADDING -> Unit
         }
     }
 }
 
 @Composable
 fun RecordingConfirmationDialog(c: RecordingConfirmations) {
+    c.paddingFor?.let { r ->
+        PaddingDialog(
+            title = "Recording padding", message = RecordingRules.title(r),
+            before = r.paddingBeforeSeconds, after = r.paddingAfterSeconds, confirm = "Save",
+            beforeLocked = RecordingPadding.beforeLocked(r),
+            onConfirm = { b, a -> c.adjustPadding(r, b, a) }, onDismiss = { c.paddingFor = null },
+        )
+    }
     val (r, kind) = c.pending ?: return
     val title: String
     val message: String

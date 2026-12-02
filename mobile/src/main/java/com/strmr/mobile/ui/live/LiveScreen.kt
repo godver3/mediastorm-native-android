@@ -70,6 +70,8 @@ fun LiveScreen(asPage: Boolean) {
     var guideMode by rememberSaveable { mutableStateOf(prefs.getBoolean("live.mobile.guide", false)) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var search by rememberSaveable { mutableStateOf("") }
+    // The field's text outlives the store (back from Recordings): filter the new store by it too.
+    LaunchedEffect(store) { if (search.isNotEmpty()) store.setSearchText(search) }
     var sheet by remember { mutableStateOf<LiveSheetTarget?>(null) }
     var refreshing by remember { mutableStateOf(false) }
     val showsGuide = guideMode && store.epgEnabled == true
@@ -145,6 +147,14 @@ fun LiveScreen(asPage: Boolean) {
     }
 
     sheet?.let { LiveProgramSheet(store, it, now) { sheet = null } }
+    store.recordings.paddingRequest?.let { req ->
+        com.strmr.mobile.ui.recordings.PaddingDialog(
+            title = "Record with padding", message = "${req.program.title} · ${req.channel.name}",
+            before = req.defaults.paddingBeforeSeconds, after = req.defaults.paddingAfterSeconds, confirm = "Record",
+            onConfirm = { b, a -> store.recordings.record(req.program, req.channel, com.strmr.tv.live.RecordingSettings(b, a)) },
+            onDismiss = { store.recordings.dismissPadding() },
+        )
+    }
     store.sourceChoice?.let { choice ->
         LiveSourceSheet(choice, onDismiss = { store.sourceChoice = null }) { stream ->
             store.sourceChoice = null

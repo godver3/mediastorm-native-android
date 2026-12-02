@@ -64,7 +64,7 @@ fun LiveProgramSheet(store: LiveStore, target: LiveSheetTarget, now: Long, onDis
     val rule = recordTarget?.let { store.recordings.seriesRule(it, channel) }
     val run = { action: LiveAction ->
         // Actions that open a player or another sheet close this one first.
-        if (action is LiveAction.WatchLive || action is LiveAction.Catchup || action is LiveAction.ChooseSource) onDismiss()
+        if (action is LiveAction.WatchLive || action is LiveAction.Catchup || action is LiveAction.ChooseSource || action is LiveAction.RecordWithPadding) onDismiss()
         store.perform(action, channel)
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state) {
@@ -114,7 +114,7 @@ private fun icon(a: LiveAction): ImageVector = when (a) {
     is LiveAction.WatchLive -> Icons.Filled.PlayArrow
     is LiveAction.Catchup -> Icons.Filled.Replay
     is LiveAction.CancelRecording -> Icons.Filled.StopCircle
-    is LiveAction.Record -> Icons.Filled.FiberManualRecord
+    is LiveAction.Record, is LiveAction.RecordWithPadding -> Icons.Filled.FiberManualRecord
     is LiveAction.RecordSeries, is LiveAction.SwitchSeries -> Icons.Filled.Repeat
     is LiveAction.CancelSeries -> Icons.Filled.Block
     is LiveAction.RecordBlock -> Icons.Filled.Timer
@@ -174,6 +174,7 @@ fun LiveStore.perform(action: LiveAction, channel: LiveChannel) {
         is LiveAction.Catchup -> PlaybackCoordinator.playCatchup(channel, action.program)
         is LiveAction.CancelRecording -> rec.cancel(action.recording)
         is LiveAction.Record -> rec.record(action.program, channel)
+        is LiveAction.RecordWithPadding -> rec.askPadding(action.program, channel)
         is LiveAction.RecordSeries -> rec.recordSeries(action.program, channel, action.newOnly)
         is LiveAction.SwitchSeries -> rec.setSeries(action.rule, action.newOnly)
         is LiveAction.CancelSeries -> rec.cancelSeries(action.rule)

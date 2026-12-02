@@ -31,11 +31,11 @@ class LiveActionsTest {
 
     @Test fun recordWordingFollowsTheTvMenu() {
         assertEquals(
-            listOf("Record Current Program", "Record Every Airing", "Record New Episodes Only", "Record 2 Hour Block"),
+            listOf("Record Current Program", "Record with Padding…", "Record Every Airing", "Record New Episodes Only", "Record 2 Hour Block"),
             LiveActions.record(null, onNow, null, null, now).map { it.label },
         )
         assertEquals("Record", LiveActions.record(onNow, onNow, null, null, now).first().label)
-        assertEquals(listOf("Record Once", "Record Series"), LiveActions.record(later, later, null, null, now).take(2).map { it.label })
+        assertEquals(listOf("Record Once", "Record with Padding…", "Record Series"), LiveActions.record(later, later, null, null, now).take(3).map { it.label })
     }
 
     @Test fun anExistingRecordingAndRuleSwitchOrCancel() {
