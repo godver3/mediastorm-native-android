@@ -4,6 +4,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.SourceResult
+import com.strmr.tv.api.adoptMigration
 import com.strmr.tv.api.resolveSource
 import com.strmr.tv.api.searchSources
 import com.strmr.tv.app.AppLog
@@ -31,6 +32,8 @@ class AutoSwitch(private val controller: PlayerController) {
     /** Sources that failed to resolve on an earlier try from this player. */
     private val failed = mutableSetOf<String>()
     private var sources: List<SourceResult>? = null
+    /** The switched-to source was handed back to its prequeue (or that was tried). */
+    private var adopted = false
     private val session get() = controller.session
     private val request get() = controller.request
 
@@ -122,9 +125,34 @@ class AutoSwitch(private val controller: PlayerController) {
         val carried = CarriedTracks.capture(player.currentTracks, player.trackSelectionParameters, controller.external.selected.value)
         AppLog.i(TAG, "-> \"${source.title}\" (${source.serviceType}) at ${player.currentPosition / 1000}s carried=$carried")
         val next = SourceSwitchRules.resumeAt(request, player.currentPosition)
-            .copy(autoSwitchTried = tried, autoSwitchCount = request.autoSwitchCount + 1, speed = controller.speed.value)
+            .copy(autoSwitchTried = tried, autoSwitchCount = request.autoSwitchCount + 1, speed = controller.speed.value,
+                  migrationAdoption = (session.prequeueId ?: request.migrationAdoption?.prequeueId)
+                      ?.let { MigrationAdoption(it, source) })
         controller.online.setStatus(null)
         controller.switchTo.value = SourceSwitchRequest(next, source, carried, resolved)
+    }
+
+    /**
+     * Called on each healthy progress reply: once the source Auto Switch moved to has played a
+     * while, the prequeue it replaced takes it, so the next Play doesn't start on the broken
+     * release again. A source that fails before then is never adopted.
+     */
+    fun adoptIfSettled() {
+        val adoption = request.migrationAdoption ?: return
+        val path = session.streamPath ?: return
+        val player = controller.player
+        val startMs = ((request.startPosition ?: 0.0) * 1000).toLong()
+        if (adopted || switching || !player.isPlaying || player.playbackState != Player.STATE_READY ||
+            player.currentPosition - startMs < ADOPT_AFTER_MS) return
+        adopted = true
+        controller.scope.launch {
+            try {
+                ApiClient.adoptMigration(adoption.prequeueId, path, adoption.result)
+                AppLog.i(TAG, "prequeue ${adoption.prequeueId} now plays \"${adoption.result.title}\"")
+            } catch (e: Exception) {
+                AppLog.i(TAG, "adopting \"${adoption.result.title}\" into prequeue ${adoption.prequeueId} failed: ${e.message}")
+            }
+        }
     }
 
     private fun keys(r: SourceResult): Set<String> =
@@ -139,6 +167,8 @@ class AutoSwitch(private val controller: PlayerController) {
         const val CANDIDATES = 5
         /** Stalls this close to the end aren't worth a switch; the credits are rolling. */
         const val END_MARGIN_MS = 60_000L
+        /** How long the switched-to source must play before it replaces the prequeue's pick. */
+        const val ADOPT_AFTER_MS = 30_000L
 
         /**
          * Player errors that mean this source can't be played — reading it ([PlaybackException]

@@ -15,6 +15,18 @@ import kotlinx.serialization.json.JsonObject
 suspend fun ApiClient.startPrequeue(body: JsonObject): PrequeueStartResponse =
     send("POST", "/api/playback/prequeue", body = body, headers = ThroughputStore.headers())
 
+/**
+ * Auto Switch moved playback to [result] and it plays: the prequeue (and the server's prewarm
+ * entry for the title) now hand out that source instead of the one that failed.
+ */
+suspend fun ApiClient.adoptMigration(prequeueId: String, streamPath: String, result: SourceResult) {
+    sendRaw("POST", "/api/playback/prequeue/${segment(prequeueId)}/adopt-migration", body = kotlinx.serialization.json.buildJsonObject {
+        put("streamPath", kotlinx.serialization.json.JsonPrimitive(streamPath))
+        put("result", result.raw)
+        put("selectedResultIndex", kotlinx.serialization.json.JsonPrimitive(result.index))
+    })
+}
+
 suspend fun ApiClient.prequeueStatus(id: String): PrequeueStatus =
     send("GET", "/api/playback/prequeue/${segment(id)}")
 

@@ -86,13 +86,15 @@ object PlaybackCoordinator {
         }
         when {
             m == null || m.choice.isEmpty ->
-                ResolvedStream(status.streamPath!!, status.trackSelection, status.displayName, subtitles, source = source)
+                ResolvedStream(status.streamPath!!, status.trackSelection, status.displayName, subtitles, source = source,
+                              prequeueId = status.prequeueId)
             else -> {
                 val applied = ManualTracks.applied(status.trackSelection, m.choice, m.audio, m.subtitles)
                 AppLog.i("ManualTracks", "play prequeue with ${m.choice}: audio=${applied.audio?.streamIndex} " +
                     "subtitle=${applied.subtitle?.streamIndex} mode=${applied.subtitleMode} (server audio=" +
                     "${status.trackSelection?.audio?.streamIndex} subtitle=${status.trackSelection?.subtitle?.streamIndex})")
-                ResolvedStream(status.streamPath!!, applied, status.displayName, subtitles, manualTracks = true, source = source)
+                ResolvedStream(status.streamPath!!, applied, status.displayName, subtitles, manualTracks = true, source = source,
+                              prequeueId = status.prequeueId)
             }
         }
     })
@@ -277,7 +279,7 @@ object PlaybackCoordinator {
                                   pickTracksOnDevice = r.pickTracksOnDevice,
                                   sourceLabel = StreamInfo.source(r.path, r.source, request.libraryVersion?.origin),
                                   sourceDolbyVision = r.source?.dolbyVisionProfile, sourceHdr10 = r.source?.hdr10 == true,
-                                  sourceFrameRate = r.source?.frameRate)
+                                  sourceFrameRate = r.source?.frameRate, prequeueId = r.prequeueId)
                 }
                 stage.value = "Starting…"
                 detail.value = null

@@ -25,6 +25,8 @@ class ProgressReporter(
     private val scope: CoroutineScope,
     private val onMigration: (reason: String) -> Unit,
     private val onStopped: () -> Unit,
+    /** A periodic report came back with nothing to act on: the stream is healthy. */
+    private val onHealthy: () -> Unit = {},
 ) {
     private val request = session.request
     private var periodic: Job? = null
@@ -74,6 +76,8 @@ class ProgressReporter(
                         withContext(Dispatchers.Main) { onStopped() }
                     } else if (reply.migrationRequested && !ended && !closing) {
                         onMigration("server: ${reply.migrationReason ?: "migration requested"}")
+                    } else if (kind == ProgressLog.Kind.PERIODIC) {
+                        withContext(Dispatchers.Main) { onHealthy() }
                     }
                 } catch (e: Exception) {
                     log.failed(kind, position, duration, e)

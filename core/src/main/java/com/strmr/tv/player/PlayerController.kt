@@ -297,7 +297,7 @@ class PlayerController(
             AppLog.i("Player", "stopped from the server dashboard")
             PlaybackCoordinator.errorMessage.value = ApiError.STOPPED_BY_ADMIN
             ended.value = true
-        })
+        }, onHealthy = { autoSwitch.adoptIfSettled() })
         recordingHls = session.growingRestart?.let { RecordingHls(player, scope, session.liveSessionId, it) }
         liveRetune = session.retuneLive?.let {
             LiveRetune(player, scope, session.liveSessionId, session.liveChannel, it, ::liveGaveUp, session.liveStream) { next ->

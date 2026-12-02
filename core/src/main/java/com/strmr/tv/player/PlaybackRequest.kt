@@ -35,6 +35,11 @@ data class PlaybackRequest(
      */
     val autoSwitchTried: Set<String> = emptySet(),
     val autoSwitchCount: Int = 0,
+    /**
+     * Auto Switch: the prequeue the source this playback moved off came from, and the source it
+     * moved to. Once that source plays, it's adopted into the prequeue so the next Play starts there.
+     */
+    val migrationAdoption: MigrationAdoption? = null,
     /** The playback speed picked in the player, carried into Up Next and a source switch (a new playback starts at 1x). */
     val speed: Float = 1f,
     /** A Live TV recording (its server ID): its commercial breaks can be skipped. */
@@ -92,7 +97,7 @@ data class PlaybackRequest(
             // It plays its own library copy, if it has one. Auto Switch starts over: its tries and
             // its switch limit belong to one episode, not the run.
             return copy(episode = next, start = null, following = following.drop(1), backdrops = art, libraryVersion = null,
-                        autoSwitchTried = emptySet(), autoSwitchCount = 0)
+                        autoSwitchTried = emptySet(), autoSwitchCount = 0, migrationAdoption = null)
         }
 
     val displayTitle: String get() = episode?.let { "${title.name} · ${it.code}" } ?: title.name
@@ -196,3 +201,6 @@ data class StreamHealth(
     /** The bitrate the source needs to keep up. */
     val requiredMbps: Double? = null,
 )
+
+/** A source Auto Switch moved to, to hand back to the prequeue it replaced. */
+data class MigrationAdoption(val prequeueId: String, val result: com.strmr.tv.api.SourceResult)

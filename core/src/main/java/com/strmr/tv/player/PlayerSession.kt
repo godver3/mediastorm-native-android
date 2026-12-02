@@ -73,6 +73,8 @@ data class PlayerSession(
     val audioOffsetKey: String? = null,
     /** The guide preview's player, already playing this live channel: adopted, not tuned again. */
     val adoptedPlayer: androidx.media3.exoplayer.ExoPlayer? = null,
+    /** The prequeue that resolved this stream, when it came from one. */
+    val prequeueId: String? = null,
 )
 
 /** A resolved stream: its path, the server's track choice and what online subtitles match against. */
@@ -85,4 +87,6 @@ data class ResolvedStream(
     val pickTracksOnDevice: Boolean = false,
     /** The server's service type / provider / indexer for the source, for Info's Source row. */
     val source: SourceHints? = null,
+    /** The prequeue that resolved it (Auto Switch adopts its replacement into it). */
+    val prequeueId: String? = null,
 )
