@@ -6,6 +6,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.HighQuality
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
@@ -20,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.strmr.tv.ui.details.QualityPresetPicks
 import com.strmr.mobile.ui.components.ActionSheet
 import com.strmr.mobile.ui.components.SheetAction
 import com.strmr.mobile.ui.components.SheetHeader
@@ -54,7 +56,7 @@ fun DetailsMoreSheet(state: DetailsPageState, warm: WarmPrequeue?, scope: Corout
     val actions = buildList {
         if (state.prequeueTracks.visible(warm)?.tracks != null) add(SheetAction("Audio & Subtitles", AppIcons.Waveform) { state.prequeueTracks.open = true })
         if (target.isMovie || state.activeEpisode != null) add(SheetAction("Choose Source", Icons.Outlined.Search) { state.sourcesFor = EpisodeTarget(state.activeEpisode) })
-        if (model.quality.visible) add(SheetAction("${model.quality.label}…", Icons.Outlined.HighQuality) { state.quality = true })
+        if (model.quality.visible && !QualityPresetPicks.besidePlay()) add(SheetAction("${model.quality.label}…", Icons.Outlined.HighQuality) { state.quality = true })
         if (model.libraryVersions(state.activeEpisode).isNotEmpty()) {
             add(SheetAction("Versions", Icons.Outlined.Storage) { state.versionsFor = EpisodeTarget(state.activeEpisode) })
         }
@@ -135,8 +137,8 @@ fun EpisodeOrderSheet(state: DetailsPageState, scope: CoroutineScope) {
 
 /**
  * Quality: the presets the server offers for the title, in its order, the default marked and
- * the current one checked. The pick ranks Play and Choose Source; the server remembers it for
- * this title on this device (the default forgets it).
+ * the current one checked. The pick ranks Play and Choose Source for every title on this device
+ * until another is picked; the last action moves the dropdown between Play's side and More.
  */
 @Composable
 fun QualityPresetSheet(state: DetailsPageState) {
@@ -145,10 +147,14 @@ fun QualityPresetSheet(state: DetailsPageState) {
     val actions = quality.offered.map { preset ->
         val label = if (preset.id == quality.defaultId) "${preset.name} (default)" else preset.name
         SheetAction(label, if (preset.id == active) Icons.Outlined.CheckCircle else Icons.Outlined.HighQuality) { quality.pick(preset.id) }
+    } + if (QualityPresetPicks.besidePlay()) {
+        SheetAction("Move to More", Icons.Outlined.MoreHoriz) { QualityPresetPicks.setBesidePlay(false) }
+    } else {
+        SheetAction("Show Beside Play", Icons.Outlined.MoreHoriz) { QualityPresetPicks.setBesidePlay(true) }
     }
     ActionSheet(
         { state.quality = false },
-        header = { SheetHeader("Quality", "Remembered for this title on this device.", null) },
+        header = { SheetHeader("Quality", "Used for every title on this device.", null) },
         actions = actions,
     )
 }

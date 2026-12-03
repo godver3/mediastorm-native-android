@@ -16,19 +16,99 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Quality presets picked on details pages, per profile and title, until the app restarts, plus
- * the name of the preset that ranks each title (for the Play error when nothing matched it).
- * The server remembers a pick once a prequeue sends it; until then, and in case it still ranks
- * with the old preset, Play, the warm-up and Choose Source send the pick themselves (as the web
- * client does).
+ * The quality preset picked on this device, plus the name of the preset that ranks each title
+ * (for the Play error when nothing matched it).
+ *
+ * A preset picked on a details page is the device's choice for every title of that media type
+ * (per profile), kept across restarts until another is picked: Play, the warm-up and Choose
+ * Source send it with every title, so the server ranks with it. A title it isn't offered for
+ * (or the server refuses it for) falls back to the server's choice. "Library copy" is about one
+ * title's file, so it stays a pick for that title until the app restarts.
  */
 object QualityPresetPicks {
-    private val picked = ConcurrentHashMap<String, String>()
+    private val titlePicks = ConcurrentHashMap<String, String>()
+    private val refused = ConcurrentHashMap.newKeySet<String>()
     private val active = ConcurrentHashMap<String, String>()
+    /** Offered presets per title, so a device pick the title isn't offered is not sent. */
+    private val offeredIds = ConcurrentHashMap<String, Set<String>>()
     private fun key(profile: String, titleId: String) = "$profile|$titleId"
 
-    fun picked(titleId: String, profile: String = ApiClient.profileId): String? = picked[key(profile, titleId)]
-    fun pick(titleId: String, id: String, profile: String = ApiClient.profileId) { picked[key(profile, titleId)] = id }
+    /** Where the device picks are kept; swapped in tests. */
+    internal var store: PickStore = PrefsPickStore
+    private var revision by mutableStateOf(0)
+
+    interface PickStore {
+        fun get(key: String): String?
+        fun set(key: String, id: String)
+    }
+
+    private object PrefsPickStore : PickStore {
+        private val prefs by lazy {
+            com.strmr.tv.app.App.context.getSharedPreferences("strmr", android.content.Context.MODE_PRIVATE)
+        }
+        override fun get(key: String) = prefs.getString(key, null)
+        override fun set(key: String, id: String) { prefs.edit().putString(key, id).apply() }
+    }
+
+    private fun deviceKey(profile: String, isMovie: Boolean) =
+        "qualityPresets.devicePick.$profile.${if (isMovie) "movie" else "series"}"
+
+    /** The device's pick for a media type (null: none yet, the server chooses). */
+    fun devicePick(isMovie: Boolean, profile: String = ApiClient.profileId): String? {
+        revision
+        return store.get(deviceKey(profile, isMovie))
+    }
+
+    /**
+     * The preset sent with [target]'s prequeues and searches: its "Library copy" pick, else the
+     * device's pick for its media type when the title is offered it (null: the server chooses).
+     */
+    fun picked(target: DetailsTarget, profile: String = ApiClient.profileId): String? {
+        val k = key(profile, target.titleId)
+        titlePicks[k]?.let { return it }
+        if (k in refused) return null
+        val d = devicePick(target.isMovie, profile) ?: return null
+        val offered = offeredIds[k]
+        return if (offered != null && d !in offered) null else d
+    }
+
+    /** Picks [id] on [target]'s page: see the class comment. [both]: a preset for either media type. */
+    fun pick(target: DetailsTarget, id: String, both: Boolean = false, profile: String = ApiClient.profileId) {
+        val k = key(profile, target.titleId)
+        if (id == QualityPresetChoices.LIBRARY) {
+            titlePicks[k] = id
+        } else {
+            titlePicks.remove(k)
+            refused.remove(k)
+            (if (both) listOf(true, false) else listOf(target.isMovie)).forEach { store.set(deviceKey(profile, it), id) }
+        }
+        revision++
+    }
+
+    /**
+     * Phone page: whether the Quality dropdown sits beside Play (the default) or is listed in
+     * More, per profile. The TV page keeps this with its other buttons (Customize Buttons).
+     */
+    fun besidePlay(profile: String = ApiClient.profileId): Boolean {
+        revision
+        return store.get("qualityPresets.inMore.$profile") != "1"
+    }
+
+    fun setBesidePlay(shown: Boolean, profile: String = ApiClient.profileId) {
+        store.set("qualityPresets.inMore.$profile", if (shown) "0" else "1")
+        revision++
+    }
+
+    /** The server refused the pick for [target]: it falls back to the server's choice. */
+    fun reject(target: DetailsTarget, profile: String = ApiClient.profileId) {
+        val k = key(profile, target.titleId)
+        if (titlePicks.remove(k) == null) refused.add(k)
+        revision++
+    }
+
+    internal fun setOffered(target: DetailsTarget, ids: Set<String>?, profile: String = ApiClient.profileId) {
+        if (ids == null) offeredIds.remove(key(profile, target.titleId)) else offeredIds[key(profile, target.titleId)] = ids
+    }
 
     /** The preset (not the simple ranking) ranking `titleId`'s releases, by name; null: none. */
     fun activeName(titleId: String, profile: String = ApiClient.profileId): String? = active[key(profile, titleId)]
@@ -51,7 +131,8 @@ class QualityPresetState(private val target: DetailsTarget, private val episode:
     /** Bumped on a pick, so Choose Source searches again instead of reusing its results. */
     var revision by mutableStateOf(0)
         private set
-    private var pickedHere by mutableStateOf(QualityPresetPicks.picked(target.titleId))
+    /** Read through [QualityPresetPicks], whose state recomposes on a pick here or elsewhere. */
+    private val pickedHere: String? get() = QualityPresetPicks.picked(target)
     /** Completes once the presets have been asked for the first time (whatever the answer). */
     private val firstLoad = CompletableDeferred<Unit>()
 
@@ -59,6 +140,7 @@ class QualityPresetState(private val target: DetailsTarget, private val episode:
     suspend fun load() {
         try {
             choices = ApiClient.qualityPresets(target, episode())
+            QualityPresetPicks.setOffered(target, choices?.offeredFor(target.isMovie)?.map { it.id }?.toSet())
             publishActive()
         } finally {
             firstLoad.complete(Unit)
@@ -93,14 +175,14 @@ class QualityPresetState(private val target: DetailsTarget, private val episode:
         activeId != QualityPresetChoices.LIBRARY
 
     /**
-     * Picks [id] for the title: the warm prequeue is cancelled and restarted with it (the server
-     * remembers it for the profile, device and title; the default forgets it) and Choose Source
+     * Picks [id]: this device's preset for every title of the media type ("Library copy": for
+     * this title only). The warm prequeue is cancelled and restarted with it and Choose Source
      * searches again.
      */
     fun pick(id: String) {
         if (id == activeId) return
-        QualityPresetPicks.pick(target.titleId, id)
-        pickedHere = id
+        val both = choices?.offered?.firstOrNull { it.id == id }?.mediaType.isNullOrEmpty()
+        QualityPresetPicks.pick(target, id, both)
         revision++
         publishActive()
         PlaybackCoordinator.rewarm(target)

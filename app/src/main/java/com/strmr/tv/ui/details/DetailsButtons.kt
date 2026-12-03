@@ -24,11 +24,11 @@ import com.strmr.tv.ui.SidePanelDialog
 
 /** The details page's secondary actions that Customize Buttons can move to More, in row order. */
 enum class DetailsAction(val title: String) {
+    /** Quality presets, right of Play: only on servers that offer presets for the title. */
+    QUALITY("Quality"),
     START_OVER("Start Over"),
     VERSIONS("Versions"),
     CHOOSE_SOURCE("Choose Source"),
-    /** Quality presets: only on servers that offer presets for the title. */
-    QUALITY("Quality"),
     TRACKS("Audio & Subtitles"),
     TRAILER("Trailer"),
     WATCHLIST("Watchlist"),
@@ -40,17 +40,17 @@ enum class DetailsAction(val title: String) {
  * Which of the details page's secondary actions sit in the action row and which are listed in
  * More instead (Customize Buttons…, at the end of More). Play / Resume and More always stay in
  * the row, in a fixed order, so a hidden button only closes its gap. Kept on the device, per
- * profile; Manage Lists and Quality start in More (as on tvOS).
+ * profile; Manage Lists starts in More, Quality in the row right of Play (as on tvOS).
  */
 object DetailsButtons {
-    val defaultInMore = setOf(DetailsAction.LISTS, DetailsAction.QUALITY)
+    val defaultInMore = setOf(DetailsAction.LISTS)
 
     /**
-     * Actions added after layouts were already saved: in More unless moved to the row, which is
-     * stored as "row:<name>" (a saved set from before them doesn't name them at all).
+     * Quality used to start in More (stored as "QUALITY", or "row:QUALITY" once moved): it is now
+     * the device-wide preset dropdown beside Play, so those are ignored and only "more:QUALITY",
+     * a move made since, puts it in More.
      */
-    private val laterInMore = setOf(DetailsAction.QUALITY)
-    private const val ROW = "row:"
+    private const val QUALITY_IN_MORE = "more:QUALITY"
 
     private val prefs by lazy { App.context.getSharedPreferences("strmr", Context.MODE_PRIVATE) }
     private fun key(profileId: String) = "detailsButtons.inMore.$profileId"
@@ -74,12 +74,12 @@ object DetailsButtons {
     /** The stored names, else (nothing stored) the defaults; unknown names are dropped. */
     internal fun decode(stored: Set<String>?): Set<DetailsAction> {
         if (stored == null) return defaultInMore
-        val named = stored.mapNotNull { name -> DetailsAction.entries.firstOrNull { it.name == name } }.toSet()
-        return named + laterInMore.filter { ROW + it.name !in stored }
+        val named = stored.mapNotNull { name -> DetailsAction.entries.firstOrNull { it.name == name } }.toSet() - DetailsAction.QUALITY
+        return if (QUALITY_IN_MORE in stored) named + DetailsAction.QUALITY else named
     }
 
     internal fun encode(more: Set<DetailsAction>): Set<String> =
-        more.map { it.name }.toSet() + laterInMore.filter { it !in more }.map { ROW + it.name }
+        (more - DetailsAction.QUALITY).map { it.name }.toSet() + listOfNotNull(QUALITY_IN_MORE.takeIf { DetailsAction.QUALITY in more })
 }
 
 /**

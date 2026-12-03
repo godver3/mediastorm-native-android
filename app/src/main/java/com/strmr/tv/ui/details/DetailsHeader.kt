@@ -116,6 +116,8 @@ fun BoxScope.DetailsHeader(
         CompositionLocalProvider(LocalHidesFocusCaptions provides infoShown) {
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 PrimaryButton(primary, model, playFocus, onPlay)
+                // Quality: a dropdown naming the device's preset, right of Play.
+                if (model.quality.visible && DetailsButtons.inRow(DetailsAction.QUALITY)) QualityDropdown(model.quality, onQuality)
                 // Secondary actions are icon-only, as on the Expo details page. Those Customize Buttons
                 // moved to More ([DetailsButtons]) are left out here and listed there instead.
                 if (primary?.start != null && DetailsButtons.inRow(DetailsAction.START_OVER)) {
@@ -127,11 +129,6 @@ fun BoxScope.DetailsHeader(
                 if (DetailsButtons.inRow(DetailsAction.CHOOSE_SOURCE)) {
                     IconButton(onClick = onChooseSource, enabled = target.isMovie || model.primaryEpisode != null) {
                         Icon(Icons.Filled.Search, contentDescription = "Choose Source")
-                    }
-                }
-                if (model.quality.visible && DetailsButtons.inRow(DetailsAction.QUALITY)) {
-                    CaptionedIconButton(model.quality.label, onClick = onQuality) {
-                        Icon(AppIcons.HighQuality, contentDescription = model.quality.label)
                     }
                 }
                 if (DetailsButtons.inRow(DetailsAction.TRACKS)) PrequeueTracksButton(prequeueTracks, warm)

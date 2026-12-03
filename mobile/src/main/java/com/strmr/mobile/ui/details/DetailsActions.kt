@@ -1,6 +1,8 @@
 package com.strmr.mobile.ui.details
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.BookmarkBorder
@@ -43,11 +46,12 @@ import com.strmr.tv.library.CustomListsStore
 import com.strmr.tv.library.WatchlistStore
 import com.strmr.tv.ui.AppIcons
 import com.strmr.tv.ui.details.DetailsModel
+import com.strmr.tv.ui.details.QualityPresetPicks
 import com.strmr.tv.ui.details.TrailerController
 import kotlinx.coroutines.launch
 
 /**
- * Play / Resume (filling the width) and, with a resume point, Start Over beside it (the iPhone
+ * Play / Resume (filling the width), the Quality dropdown and, with a resume point, Start Over beside it (the iPhone
  * page's split) with the progress under the pair.
  */
 @Composable
@@ -64,6 +68,17 @@ fun PrimaryActions(state: DetailsPageState) {
             ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                 Text(primary?.label ?: "Play", Modifier.padding(start = ButtonDefaults.IconSpacing), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            // Quality: the device's preset, beside Play unless moved to More.
+            if (model.quality.visible && QualityPresetPicks.besidePlay()) {
+                FilledTonalButton(
+                    onClick = { state.quality = true },
+                    contentPadding = PaddingValues(start = 14.dp, end = 8.dp),
+                    modifier = Modifier.widthIn(max = 140.dp).height(48.dp),
+                ) {
+                    Text(model.quality.activeName ?: "Quality", maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = model.quality.label)
+                }
             }
             if (resuming) {
                 FilledTonalButton(onClick = state::startOver, modifier = Modifier.width(150.dp).height(48.dp)) {

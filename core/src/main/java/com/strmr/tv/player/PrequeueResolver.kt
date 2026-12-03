@@ -85,9 +85,9 @@ internal class PrequeueResolver(
         val task = scope.async {
             // "Library copy" picked: the prequeue tells the server (it plays the file, no search),
             // even with prequeue on open off, or the server would keep the old pick.
-            val libraryPicked = QualityPresetPicks.picked(target.titleId) == QualityPresetChoices.LIBRARY
+            val libraryPicked = QualityPresetPicks.picked(target) == QualityPresetChoices.LIBRARY
             val id = if (libraryPicked || runCatching { ApiClient.playbackSettings().prequeueOnOpen }.getOrDefault(false)) {
-                runCatching { ApiClient.startPrequeue(body).prequeueId }.getOrNull()
+                runCatching { start(body, target).prequeueId }.getOrNull()
             } else null
             if (gen != warmGen) return@async id
             if (id == null) settleWarm(target.titleId, profile, WarmPrequeue.Phase.UNAVAILABLE, null)
@@ -161,7 +161,7 @@ internal class PrequeueResolver(
         val body = body(request)
         val task = scope.async {
             if (!ApiClient.playbackSettings().prequeueOnOpen) return@async null
-            runCatching { ApiClient.startPrequeue(body).prequeueId }.getOrNull()
+            runCatching { start(body, request.title).prequeueId }.getOrNull()
         }
         warmed = Warmed(request.title.titleId, profile, System.currentTimeMillis(), task, request.noLibraryCopy)
     }
@@ -185,14 +185,27 @@ internal class PrequeueResolver(
         }
         val body = body(request)
         return try {
-            await(ApiClient.startPrequeue(body).prequeueId, request.title.titleId)
+            await(start(body, request.title).prequeueId, request.title.titleId)
         } catch (e: ApiError) {
             // Dropped on the server mid-resolve: ask once more; the server returns whichever
             // entry now holds this title (an in-flight one is reused, not restarted).
             if (!isGone(e)) throw e
             AppLog.w("Prequeue", "prequeue gone on the server; restarting once")
-            await(ApiClient.startPrequeue(body).prequeueId, request.title.titleId)
+            await(start(body, request.title).prequeueId, request.title.titleId)
         }
+    }
+
+    /**
+     * Starts a prequeue; a quality preset the server refuses for the title (400 / 403: the
+     * device's pick isn't offered or allowed for it) is dropped for the title and its own
+     * choice used instead.
+     */
+    private suspend fun start(body: JsonObject, title: DetailsTarget) = try {
+        ApiClient.startPrequeue(body)
+    } catch (e: ApiError) {
+        if ("qualityPreset" !in body || (e.statusCode != 400 && e.statusCode != 403)) throw e
+        QualityPresetPicks.reject(title)
+        ApiClient.startPrequeue(JsonObject(body - "qualityPreset"))
     }
 
     private fun body(request: PlaybackRequest): JsonObject = buildJsonObject {
@@ -220,8 +233,8 @@ internal class PrequeueResolver(
             }
         }
         request.startPosition?.let { put("startOffset", it) }
-        // A quality preset picked on details: the server ranks with it and remembers it.
-        QualityPresetPicks.picked(t.titleId)?.let { put("qualityPreset", it) }
+        // The device's quality preset (or a "Library copy" pick): the server ranks with it.
+        QualityPresetPicks.picked(t)?.let { put("qualityPreset", it) }
         if (request.noLibraryCopy) put("noLibraryCopy", true)
     }
 
