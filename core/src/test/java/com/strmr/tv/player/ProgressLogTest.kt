@@ -9,8 +9,8 @@ import org.junit.Test
 class ProgressLogTest {
     private val lines = mutableListOf<Pair<Boolean, String>>()
     private val log = ProgressLog("Masterplan") { warn, message -> lines += warn to message }
-    private val notOffered = ProgressReply(2.0, ResumeState(120.0, 6000.0, 2.0, eligible = false))
-    private val offered = ProgressReply(20.0, ResumeState(1200.0, 6000.0, 20.0, eligible = true))
+    private val notOffered = ProgressReply(percentWatched = 2.0, resume = ResumeState(120.0, 6000.0, 2.0, eligible = false))
+    private val offered = ProgressReply(percentWatched = 20.0, resume = ResumeState(1200.0, 6000.0, 20.0, eligible = true))
 
     @Test fun periodicReportsLogOnlyTheFirstSave() {
         log.saved(Kind.PERIODIC, 10.0, 6000.0, notOffered)
