@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ListItem
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.strmr.tv.app.DeviceOverride
 import com.strmr.tv.home.CardSize
 import com.strmr.tv.home.CardText
 import com.strmr.tv.home.FocusedCardPosition
@@ -57,13 +58,13 @@ fun HomeLayoutSettings() {
             item { Text("Home Layout", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
             item { Header("Home View") }
             item {
-                Choice("View Switcher on Home", onOff(s.viewSwitcher), Modifier.focusRequester(first)) { s.chooseViewSwitcher(!s.viewSwitcher) }
+                Choice("View Switcher on Home", onOff(s.viewSwitcherSetting), Modifier.focusRequester(first)) { s.chooseViewSwitcher(toggle(s.viewSwitcherSetting)) }
             }
             val options = HomeLayoutOptions(s.topCarousel, s.focusedInfo)
             item { Header("Carousel") }
             item {
                 // An independent carousel from one row, above the rows.
-                Choice("Top Carousel", onOff(s.topCarousel)) { s.chooseTopCarousel(!s.topCarousel) }
+                Choice("Top Carousel", onOff(s.topCarouselSetting)) { s.chooseTopCarousel(toggle(s.topCarouselSetting)) }
             }
             if (options.showsCarouselRow) {
                 item {
@@ -75,12 +76,12 @@ fun HomeLayoutSettings() {
                     }
                 }
                 // The top half of the first row under the carousel's buttons.
-                item { Choice("Peek Next Row", onOff(s.peekNextRow)) { s.choosePeekNextRow(!s.peekNextRow) } }
+                item { Choice("Peek Next Row", onOff(s.peekNextRowSetting)) { s.choosePeekNextRow(toggle(s.peekNextRowSetting)) } }
             }
             item { Header("Hero") }
             item {
                 // The Classic hero: backdrop, logo, line and synopsis following the focused card.
-                Choice("Focused Title Info", onOff(s.focusedInfo)) { s.chooseFocusedInfo(!s.focusedInfo) }
+                Choice("Focused Title Info", onOff(s.focusedInfoSetting)) { s.chooseFocusedInfo(toggle(s.focusedInfoSetting)) }
             }
             if (options.showsHeroSize) item {
                 Choice("Hero Size", label(s.heroSize?.label, profile.heroSize.label)) {
@@ -89,12 +90,12 @@ fun HomeLayoutSettings() {
             }
             // Hero text shows one shelf to a screen: Slide scrolls to the next, Swap fades to it.
             if (options.showsHeroSize && s.effectiveHeroSize.oneShelf) item {
-                Choice("Shelf Transition", s.shelfTransition.label) {
-                    s.chooseShelfTransition(cycle(s.shelfTransition, ShelfTransition.entries))
+                Choice("Shelf Transition", s.shelfTransitionSetting.label { it.label }) {
+                    s.chooseShelfTransition(nextOverride(s.shelfTransitionSetting.override, ShelfTransition.entries))
                 }
             }
             if (options.showsTextSize) item {
-                Choice(options.textSizeLabel, s.heroTextSize.label) { s.chooseHeroTextSize(cycle(s.heroTextSize, HeroTextSize.entries)) }
+                Choice(options.textSizeLabel, s.heroTextSizeSetting.label { it.label }) { s.chooseHeroTextSize(nextOverride(s.heroTextSizeSetting.override, HeroTextSize.entries)) }
             }
             item { Header("Cards") }
             item {
@@ -114,7 +115,7 @@ fun HomeLayoutSettings() {
                     s.chooseStyleCardSize(style, cycleNullable(chosen, CardSize.entries))
                 }
             }
-            item { Choice("Card Titles", s.cardText.label) { s.chooseCardText(cycle(s.cardText, CardText.entries)) } }
+            item { Choice("Card Titles", s.cardTextSetting.label { it.label }) { s.chooseCardText(nextOverride(s.cardTextSetting.override, CardText.entries)) } }
             item {
                 Choice("Posters Expand on Focus", label(s.expandPosters?.let(::onOff), onOff(profile.expandPosters))) {
                     s.chooseExpandPosters(when (s.expandPosters) { null -> true; true -> false; false -> null })
@@ -122,11 +123,11 @@ fun HomeLayoutSettings() {
             }
             // Opening and folding in motion, the row gliding with it; off, they snap.
             if (s.usesExpandingPosters) item {
-                Choice("Animate Expansion", onOff(s.animateExpansion)) { s.chooseAnimateExpansion(!s.animateExpansion) }
+                Choice("Animate Expansion", onOff(s.animateExpansionSetting)) { s.chooseAnimateExpansion(toggle(s.animateExpansionSetting)) }
             }
             // The title's logo, line and overview on the opened card.
             if (s.usesExpandingPosters) item {
-                Choice("Show Info When Expanded", onOff(s.expandedCardInfo)) { s.chooseExpandedCardInfo(!s.expandedCardInfo) }
+                Choice("Show Info When Expanded", onOff(s.expandedCardInfoSetting)) { s.chooseExpandedCardInfo(toggle(s.expandedCardInfoSetting)) }
             }
             item { Header("Continue Watching") }
             item {
@@ -189,7 +190,11 @@ private fun label(chosen: String?, profile: String) = chosen ?: "Default ($profi
 
 private fun onOff(value: Boolean) = if (value) "On" else "Off"
 
-private fun <T> cycle(current: T, all: List<T>): T = all[(all.indexOf(current) + 1) % all.size]
+/** A synced on / off choice's label: this device's, else "Default (the server's)". */
+private fun onOff(setting: DeviceOverride<Boolean>) = setting.label(::onOff)
+
+/** Default → On → Off → Default. */
+private fun toggle(setting: DeviceOverride<Boolean>) = nextOverride(setting.override, listOf(true, false))
 
 /** null (Default) → each value → null. */
 private fun <T> cycleNullable(current: T?, all: List<T>): T? {

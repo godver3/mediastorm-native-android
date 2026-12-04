@@ -48,13 +48,9 @@ fun TopMenuSettings() {
         ) {
             item { Text("Menu", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
             item(key = "style") {
-                ListItem(
-                    selected = false,
-                    onClick = { MenuStyle.chooseSide(!MenuStyle.side) },
-                    headlineContent = { Text("Menu Style") },
-                    supportingContent = { Text(if (MenuStyle.side) "Side Menu" else "Top Bar") },
-                    modifier = Modifier.focusRequester(first),
-                )
+                // Default (the profile's) → Side Menu → Top Bar → Default.
+                OverrideToggleRow("Menu Style", null, MenuStyle.setting, Modifier.focusRequester(first),
+                                  name = { if (it) "Side Menu" else "Top Bar" }, set = MenuStyle::chooseSide)
             }
             if (MenuStyle.side) item(key = "rail") { RailChoice() }
             item {

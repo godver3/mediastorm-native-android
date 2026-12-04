@@ -37,7 +37,6 @@ import com.strmr.tv.remote.IrohRoute
 import com.strmr.tv.ui.LocalNavigator
 import com.strmr.tv.ui.Page
 import com.strmr.tv.ui.PageMargin
-import com.strmr.tv.ui.PickerDialog
 import com.strmr.tv.ui.clipVertically
 import com.strmr.tv.ui.onboarding.BrandMark
 import com.strmr.tv.ui.onboarding.ProfileAvatar
@@ -104,24 +103,6 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
             route = IrohRoute.current()
             delay(IrohRoute.POLL_MS)
         }
-    }
-    var pickingBackground by remember { mutableStateOf(false) }
-    if (pickingBackground) {
-        val options = AppearanceSettings.Background.entries
-        PickerDialog("Background", options.map { it.label }, AppearanceSettings.background.ordinal,
-                     onPick = { AppearanceSettings.choose(options[it]) }, onDismiss = { pickingBackground = false })
-    }
-    var pickingLogoScale by remember { mutableStateOf(false) }
-    if (pickingLogoScale) {
-        val options = LogoSettings.Scale.entries
-        PickerDialog("Home Title Logo Size", options.map { it.label }, LogoSettings.scale.ordinal,
-                     onPick = { LogoSettings.set(options[it]) }, onDismiss = { pickingLogoScale = false })
-    }
-    var pickingDetailsLogoScale by remember { mutableStateOf(false) }
-    if (pickingDetailsLogoScale) {
-        val options = LogoSettings.Scale.entries
-        PickerDialog("Details Title Logo Size", options.map { it.label }, LogoSettings.detailsScale.ordinal,
-                     onPick = { LogoSettings.setDetails(options[it]) }, onDismiss = { pickingDetailsLogoScale = false })
     }
     var nickname by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { nickname = ApiClient.deviceNickname() }
@@ -210,39 +191,20 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
             )
         }
         item {
-            ListItem(
-                selected = false, onClick = { pickingLogoScale = true },
-                headlineContent = { Text("Home Title Logo Size") },
-                supportingContent = { Text("Titles' logos in Home's hero and carousel") },
-                trailingContent = { Text(LogoSettings.scale.label) },
-            )
+            OverridePickerRow("Home Title Logo Size", "Titles' logos in Home's hero and carousel", LogoSettings.homeSetting,
+                              LogoSettings.Scale.entries, { it.label }, LogoSettings::set)
         }
         item {
-            ListItem(
-                selected = false, onClick = { pickingDetailsLogoScale = true },
-                headlineContent = { Text("Details Title Logo Size") },
-                supportingContent = { Text("Titles' logos on details pages") },
-                trailingContent = { Text(LogoSettings.detailsScale.label) },
-            )
+            OverridePickerRow("Details Title Logo Size", "Titles' logos on details pages", LogoSettings.detailsSetting,
+                              LogoSettings.Scale.entries, { it.label }, LogoSettings::setDetails)
         }
         item { Header("Appearance") }
         item {
-            ListItem(
-                selected = false, onClick = { pickingBackground = true },
-                headlineContent = { Text("Background") },
-                supportingContent = { Text("Behind every page but Home") },
-                trailingContent = { Text(AppearanceSettings.background.label) },
-            )
+            OverridePickerRow("Background", "Behind every page but Home", AppearanceSettings.setting,
+                              AppearanceSettings.Background.entries, { it.label }, AppearanceSettings::choose)
         }
         item {
-            val enabled = ClockSettings.enabled
-            ListItem(
-                selected = false,
-                onClick = { ClockSettings.set(!enabled) },
-                headlineContent = { Text("Show Clock") },
-                supportingContent = { Text("The time at the top of Home and in the player") },
-                trailingContent = { Text(if (enabled) "On" else "Off") },
-            )
+            OverrideToggleRow("Show Clock", "The time at the top of Home and in the player", ClockSettings.setting, set = ClockSettings::set)
         }
         item { Header("Card Badges") }
         badgeSettingRows()
@@ -310,14 +272,8 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
             )
         }
         item {
-            val enabled = AutoSwitchSettings.enabled
-            ListItem(
-                selected = false,
-                onClick = { AutoSwitchSettings.set(!enabled) },
-                headlineContent = { Text("Auto Switch Sources") },
-                supportingContent = { Text("Move to another source when the current one fails or keeps stalling") },
-                trailingContent = { Text(if (enabled) "On" else "Off") },
-            )
+            OverrideToggleRow("Auto Switch Sources", "Move to another source when the current one fails or keeps stalling",
+                              AutoSwitchSettings.setting, set = AutoSwitchSettings::set)
         }
         item {
             ListItem(
