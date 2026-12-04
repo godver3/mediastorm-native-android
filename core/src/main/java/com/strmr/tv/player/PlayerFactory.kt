@@ -15,6 +15,7 @@ import androidx.media3.common.text.CueGroup
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -60,6 +61,7 @@ object PlayerFactory {
                 true,
             )
             .setHandleAudioBecomingNoisy(true)
+            .setLoadControl(loadControl())
             .setSeekBackIncrementMs(10_000)
             .setSeekForwardIncrementMs(10_000)
             .setVideoChangeFrameRateStrategy(
@@ -68,4 +70,17 @@ object PlayerFactory {
             )
             .build()
     }
+
+    /**
+     * ExoPlayer's buffer lives on the Java heap, and by default only its duration is bounded,
+     * so a high-bitrate remux can grow it without limit. Cap it by bytes, generously: the app
+     * asks for a large heap (512 MB on a Shield) and the activities release the old player
+     * before the next one opens, so only one buffer is ever held.
+     */
+    private fun loadControl() = DefaultLoadControl.Builder()
+        .setTargetBufferBytes(BUFFER_BYTES)
+        .setPrioritizeTimeOverSizeThresholds(false)
+        .build()
+
+    private const val BUFFER_BYTES = 160 * 1024 * 1024
 }

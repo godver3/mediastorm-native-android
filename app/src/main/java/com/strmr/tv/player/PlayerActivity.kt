@@ -40,6 +40,8 @@ import kotlinx.coroutines.launch
 @OptIn(UnstableApi::class)
 class PlayerActivity : ComponentActivity() {
     private var controller: PlayerController? = null
+    /** The final progress report of the released player, still finishing. */
+    private var saving: kotlinx.coroutines.Job? = null
     private var frameRate: FrameRateMatcher? = null
     /** In place of [frameRate] with Playback Debugging › Old Frame Rate Matcher. */
     private var legacyFrameRate: LegacyFrameRateMatcher? = null
@@ -86,6 +88,7 @@ class PlayerActivity : ComponentActivity() {
                 // Up Next: close this episode (saved as finished) and start the next over its loading art.
                 LaunchedEffect(next) {
                     next?.let {
+                        releasePlayer()
                         finish()
                         PlaybackCoordinator.play(it)
                     }
@@ -93,6 +96,7 @@ class PlayerActivity : ComponentActivity() {
                 // Switch Source: close this stream (saved at its position) and resume on the other.
                 LaunchedEffect(switch) {
                     switch?.let {
+                        releasePlayer()
                         finish()
                         PlaybackCoordinator.play(it.request, it.source, carried = it.carried, resolved = it.resolved)
                     }
@@ -155,16 +159,26 @@ class PlayerActivity : ComponentActivity() {
         if (!isFinishing) finish()
     }
 
+    /**
+     * Lets go of the player now. Up Next and Switch Source release it before the next player
+     * opens, not in [onDestroy] after it: two players' buffers at once filled the Shield's heap.
+     */
+    private fun releasePlayer() {
+        val c = controller ?: return
+        controller = null
+        saving = c.release()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         timingLog?.stop()
         timingLog = null
-        val saving = controller?.release()
-        controller = null
+        releasePlayer()
         frameRate?.reset()
         legacyFrameRate?.reset()
         PlaybackCoordinator.playerOpen = false
         if (isFinishing) PlaybackCoordinator.playerClosed(saving)
+        saving = null
         // After the release, so a direct stream's provider connection is closed first.
         handover?.let { MultiscreenLauncher.open(it) }
         handover = null

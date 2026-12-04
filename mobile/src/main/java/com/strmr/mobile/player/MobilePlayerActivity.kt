@@ -46,6 +46,9 @@ import kotlinx.coroutines.launch
 @OptIn(UnstableApi::class)
 class MobilePlayerActivity : ComponentActivity() {
     private var controller: PlayerController? = null
+    /** Set once the player is released; [saving] is its final progress report, still finishing. */
+    private var released = false
+    private var saving: kotlinx.coroutines.Job? = null
     private var pip: PictureInPicture? = null
     private val inPip = mutableStateOf(false)
     /** Another title was played over this one: it starts once this player has let go. */
@@ -98,6 +101,7 @@ class MobilePlayerActivity : ComponentActivity() {
                 // Up Next: close this episode (saved as finished) and start the next over its loading art.
                 LaunchedEffect(next) {
                     next?.let {
+                        releasePlayer()
                         finish()
                         PlaybackCoordinator.play(it)
                     }
@@ -105,6 +109,7 @@ class MobilePlayerActivity : ComponentActivity() {
                 // Switch Source: close this stream (saved at its position) and resume on the other.
                 LaunchedEffect(switch) {
                     switch?.let {
+                        releasePlayer()
                         finish()
                         PlaybackCoordinator.play(it.request, it.source, carried = it.carried, resolved = it.resolved)
                     }
@@ -175,12 +180,8 @@ class MobilePlayerActivity : ComponentActivity() {
         super.onDestroy()
         pip?.unregister()
         pip = null
-        // Before the player goes: the notification and media buttons let go of it.
-        PlayerMediaSession.stop(this)
-        val saving = controller?.release()
-        val hadController = controller != null
-        controller = null
-        if (hadController) {
+        releasePlayer()
+        if (released) {
             PlaybackCoordinator.playerOpen = false
             if (isFinishing) PlaybackCoordinator.playerClosed(saving)
         }
@@ -188,6 +189,19 @@ class MobilePlayerActivity : ComponentActivity() {
             relaunch = false
             startActivity(Intent(applicationContext, MobilePlayerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
+    }
+
+    /**
+     * Lets go of the player now. Up Next and Switch Source release it before the next player
+     * opens, not in [onDestroy] after it, so two players' buffers never share the heap.
+     */
+    private fun releasePlayer() {
+        val c = controller ?: return
+        controller = null
+        released = true
+        // Before the player goes: the notification and media buttons let go of it.
+        PlayerMediaSession.stop(this)
+        saving = c.release()
     }
 
     private fun applyOrientation() {
