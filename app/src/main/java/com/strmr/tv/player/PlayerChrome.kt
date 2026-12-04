@@ -331,7 +331,7 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
             Menu.SOURCES -> SourceSwitchMenu(controller, onDone = { menu = null }, modifier = popover)
             // The channel drawer: categories and channels over the playing channel.
             Menu.CHANNELS -> LiveLineup.store?.let { store ->
-                LiveChannelDrawer(store, controller.liveRetune?.channel?.id,
+                LiveChannelDrawer(store, controller.liveRetune?.channel,
                                   onPick = { menu = null; visible = false; controller.switchChannel(it, store.current(it)) },
                                   onClose = { menu = null })
             }

@@ -26,7 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -45,6 +47,7 @@ import com.strmr.tv.live.LiveFilter
 import com.strmr.tv.live.LiveStore
 import com.strmr.tv.ui.AppIcons
 import com.strmr.tv.ui.live.ChannelLogo
+import kotlinx.coroutines.android.awaitFrame
 import kotlinx.coroutines.launch
 
 /**
@@ -53,9 +56,11 @@ import kotlinx.coroutines.launch
  * view. It opens on the playing channel; Back closes it. A category changes the Live page's
  * filter (so channel up / down follows it); a channel is tuned in place by [onPick].
  */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun LiveChannelDrawer(store: LiveStore, playingId: String?, onPick: (LiveChannel) -> Unit, onClose: () -> Unit) {
+fun LiveChannelDrawer(store: LiveStore, playingChannel: LiveChannel?, onPick: (LiveChannel) -> Unit, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
+    val playingId = playingChannel?.id
     val scope = rememberCoroutineScope()
     val channels = store.visibleChannels
     val filters = remember(store.categories) {
@@ -64,9 +69,19 @@ fun LiveChannelDrawer(store: LiveStore, playingId: String?, onPick: (LiveChannel
     val playing = remember { FocusRequester() }
     val firstChannel = remember { FocusRequester() }
     val playingIndex = channels.indexOfFirst { it.id == playingId }
-    val list = rememberLazyListState(initialFirstVisibleItemIndex = (playingIndex - 3).coerceAtLeast(0))
+    val headerRows = if (playingChannel != null) 1 else 0
+    val list = rememberLazyListState(initialFirstVisibleItemIndex = if (playingIndex < 0) 0 else (playingIndex + headerRows - 3).coerceAtLeast(0))
+    val selectedFilter = remember { FocusRequester() }
+    val selectedIndex = filters.indexOf(store.filter).coerceAtLeast(0)
+    val filterList = rememberLazyListState(initialFirstVisibleItemIndex = (selectedIndex - 3).coerceAtLeast(0))
+    // The rows aren't attached on the first frame, so a request then fails and focus fell to the
+    // top: retry for a few frames until the playing row (or else the first) takes it.
     LaunchedEffect(Unit) {
-        runCatching { playing.requestFocus() }.onFailure { runCatching { firstChannel.requestFocus() } }
+        repeat(10) {
+            awaitFrame()
+            val target = if (playingIndex >= 0) playing else firstChannel
+            if (runCatching { target.requestFocus() }.isSuccess) return@LaunchedEffect
+        }
     }
     Box(
         Modifier.fillMaxSize().background(
@@ -74,10 +89,12 @@ fun LiveChannelDrawer(store: LiveStore, playingId: String?, onPick: (LiveChannel
         ),
     ) {
         Row(Modifier.fillMaxHeight().padding(start = 40.dp)) {
-            LazyColumn(Modifier.width(280.dp).fillMaxHeight(), contentPadding = PaddingValues(vertical = 40.dp),
+            // Entering the categories lands on the active one, not the top.
+            LazyColumn(Modifier.width(280.dp).fillMaxHeight()
+                .focusProperties { enter = { selectedFilter } }, state = filterList, contentPadding = PaddingValues(vertical = 40.dp),
                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 items(filters, key = { it.label }) { filter ->
-                    DrawerRow(onClick = {
+                    DrawerRow(modifier = if (filter == store.filter) Modifier.focusRequester(selectedFilter) else Modifier, onClick = {
                         if (filter != store.filter) {
                             store.filter = filter
                             scope.launch { store.reload() }
@@ -90,6 +107,7 @@ fun LiveChannelDrawer(store: LiveStore, playingId: String?, onPick: (LiveChannel
             }
             LazyColumn(Modifier.width(480.dp).fillMaxHeight(), state = list, contentPadding = PaddingValues(vertical = 40.dp, horizontal = 16.dp),
                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                playingChannel?.let { now -> item(key = "now-playing") { NowPlayingHeader(store, now) } }
                 if (channels.isEmpty()) item { Text(store.loadError ?: "No channels", color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(16.dp)) }
                 itemsIndexed(channels, key = { _, c -> c.id }) { index, channel ->
                     LaunchedEffect(channel.id) {
@@ -114,6 +132,22 @@ fun LiveChannelDrawer(store: LiveStore, playingId: String?, onPick: (LiveChannel
                 }
             }
             Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+/** What's on the playing channel, so it reads even when the chosen category doesn't list it. */
+@Composable
+private fun NowPlayingHeader(store: LiveStore, channel: LiveChannel) {
+    LaunchedEffect(channel.id) { store.needNowNext(channel) }
+    Row(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        ChannelLogo(channel, 72.dp, 40.dp, 10.sp, namesChannel = false)
+        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+            Text("NOW PLAYING", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+            Text(channel.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            store.current(channel)?.let {
+                Text(it.title, fontSize = 13.sp, color = Color.White.copy(alpha = 0.65f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }
