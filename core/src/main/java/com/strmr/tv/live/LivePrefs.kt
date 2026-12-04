@@ -9,11 +9,23 @@ import com.strmr.tv.app.deviceOverride
 import com.strmr.tv.app.normalizedEnumKey
 import com.strmr.tv.app.serverEnum
 
-/** The Live tab's category selection, kept on this device per profile. */
+/**
+ * The Live tab's category selection, kept on this device per profile: a device override over the
+ * profile's `liveTV.selectedCategories`, which applies until this device chooses (as the Apple apps).
+ */
 object LivePrefs {
     private val prefs by lazy { App.context.getSharedPreferences("strmr.live", Context.MODE_PRIVATE) }
 
-    fun categories(profileId: String): Set<String> = prefs.getStringSet("categories.$profileId", null)?.toSet() ?: emptySet()
+    fun categories(profileId: String): Set<String> =
+        categoriesOverride(profileId) ?: ServerUI.display.liveCategories?.toSet() ?: emptySet()
+
+    /** This device's own selection for [profileId]; null follows the profile. */
+    fun categoriesOverride(profileId: String): Set<String>? = prefs.getStringSet("categories.$profileId", null)?.toSet()
+
+    /** Drops every profile's selection on this device, so each follows its profile again. */
+    fun clearCategories() {
+        prefs.edit().apply { prefs.all.keys.filter { it.startsWith("categories.") }.forEach(::remove) }.apply()
+    }
 
     fun saveCategories(profileId: String, names: Set<String>) =
         prefs.edit().putStringSet("categories.$profileId", names).apply()

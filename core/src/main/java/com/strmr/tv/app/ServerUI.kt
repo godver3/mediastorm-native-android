@@ -60,7 +60,11 @@ data class ServerDisplayDefaults(
     val mobileTopShelfSourceId: String? = null,
     val tvTopShelfMode: String? = null,
     val tvTopShelfSourceId: String? = null,
+    /** `liveTV.selectedCategories`: the Live tab's categories until this device chooses its own. */
+    val liveCategories: List<String>? = null,
 )
+
+@Serializable private data class UILiveFields(val selectedCategories: List<String>? = null)
 
 @Serializable private data class UIAppearanceFields(val backgroundColor: String? = null)
 
@@ -82,6 +86,7 @@ data class ServerDisplayDefaults(
     val display: UIDisplayFields? = null,
     val appearance: UIAppearanceFields? = null,
     val homeShelves: UIShelfFields? = null,
+    val liveTV: UILiveFields? = null,
 )
 
 /**
@@ -131,6 +136,7 @@ object ServerUI {
             mobileTopShelfSourceId = (p?.homeShelves?.mobileTopShelfSourceId ?: s?.homeShelves?.mobileTopShelfSourceId)?.takeIf(String::isNotEmpty),
             tvTopShelfMode = (p?.homeShelves?.tvTopShelfMode ?: s?.homeShelves?.tvTopShelfMode)?.takeIf(String::isNotEmpty),
             tvTopShelfSourceId = (p?.homeShelves?.tvTopShelfSourceId ?: s?.homeShelves?.tvTopShelfSourceId)?.takeIf(String::isNotEmpty),
+            liveCategories = p?.liveTV?.selectedCategories ?: s?.liveTV?.selectedCategories,
         )
         if (nextUI != clientUI) clientUI = nextUI
         if (nextDisplay != display) display = nextDisplay

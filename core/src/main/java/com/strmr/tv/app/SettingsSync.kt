@@ -15,7 +15,7 @@ import com.strmr.tv.ui.sports.SportsSpoilers
 object SettingsSync {
     /**
      * Clears this device's choice for every setting the server has a default for (Home layout,
-     * menu style and order, logos, grids, details buttons, clock, background, live guide, auto
+     * menu style and order, logos, grids, details buttons, clock, background, live guide and categories, auto
      * switch, sports spoilers), so each follows the profile again. Device-only settings stay.
      */
     fun useServerDefaults() {
@@ -29,6 +29,7 @@ object SettingsSync {
         DeviceOverride.clearAll {
             DetailsButtons.clear()
             HomeViewStore.clearHome()
+            LivePrefs.clearCategories()
         }
         AppLog.i("Settings", "device overrides cleared: following the server")
     }
