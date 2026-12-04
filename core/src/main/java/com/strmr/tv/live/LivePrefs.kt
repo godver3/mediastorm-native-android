@@ -1,7 +1,13 @@
 package com.strmr.tv.live
 
 import android.content.Context
+import android.content.SharedPreferences
 import com.strmr.tv.app.App
+import com.strmr.tv.app.OverrideCodec
+import com.strmr.tv.app.ServerUI
+import com.strmr.tv.app.deviceOverride
+import com.strmr.tv.app.normalizedEnumKey
+import com.strmr.tv.app.serverEnum
 
 /** The Live tab's category selection, kept on this device per profile. */
 object LivePrefs {
@@ -12,33 +18,60 @@ object LivePrefs {
     fun saveCategories(profileId: String, names: Set<String>) =
         prefs.edit().putStringSet("categories.$profileId", names).apply()
 
-    private val guidePreviewState by lazy { androidx.compose.runtime.mutableStateOf(prefs.getBoolean("guidePreview", false)) }
+    /** The guide's preview size: Off, or playing the focused channel at a size. */
+    enum class GuidePreview { OFF, SMALL, LARGE, LARGEST }
 
-    private val guidePreviewLargeState by lazy { androidx.compose.runtime.mutableStateOf(prefs.getBoolean("guidePreviewLarge", false)) }
+    /** Reads the old three switches (preview, large, largest) as one size; writes the size and drops them. */
+    private val previewCodec = object : OverrideCodec<GuidePreview> {
+        override fun read(prefs: SharedPreferences, key: String): GuidePreview? {
+            prefs.getString(key, null)?.let { n -> return GuidePreview.entries.firstOrNull { it.name == n } }
+            if (!prefs.contains("guidePreview")) return null
+            return when {
+                !prefs.getBoolean("guidePreview", false) -> GuidePreview.OFF
+                prefs.getBoolean("guidePreviewLargest", false) -> GuidePreview.LARGEST
+                prefs.getBoolean("guidePreviewLarge", false) -> GuidePreview.LARGE
+                else -> GuidePreview.SMALL
+            }
+        }
+        override fun write(editor: SharedPreferences.Editor, key: String, value: GuidePreview) {
+            editor.putString(key, value.name).remove("guidePreview").remove("guidePreviewLarge").remove("guidePreviewLargest")
+        }
+    }
 
-    private val guidePreviewLargestState by lazy { androidx.compose.runtime.mutableStateOf(prefs.getBoolean("guidePreviewLargest", false)) }
+    /** This device's preview over the profile's `clientUI.liveGuidePreview`; off when neither says. */
+    val guidePreviewSetting = deviceOverride(
+        "guidePreviewSize", previewCodec, prefs = "strmr.live", server = { serverEnum<GuidePreview>(ServerUI.clientUI.liveGuidePreview) },
+    ) { GuidePreview.OFF }
 
-    /** Largest: bigger again than Large (wins over it), with the info panel taller still. */
-    var guidePreviewLargest: Boolean
-        get() = guidePreviewLargestState.value
+    val guidePreviewSize: GuidePreview get() = guidePreviewSetting.value
+
+    /** The guide plays the focused channel in its info panel ([LiveGuidePreview]). */
+    var guidePreview: Boolean
+        get() = guidePreviewSize != GuidePreview.OFF
         set(value) {
-            guidePreviewLargestState.value = value
-            prefs.edit().putBoolean("guidePreviewLargest", value).apply()
+            guidePreviewSetting.override = if (!value) GuidePreview.OFF else guidePreviewSize.takeIf { it != GuidePreview.OFF } ?: GuidePreview.SMALL
         }
 
     /** Large: a bigger guide preview, with a taller info panel to hold it. */
     var guidePreviewLarge: Boolean
-        get() = guidePreviewLargeState.value
-        set(value) {
-            guidePreviewLargeState.value = value
-            prefs.edit().putBoolean("guidePreviewLarge", value).apply()
-        }
+        get() = guidePreviewSize == GuidePreview.LARGE
+        set(value) { guidePreviewSetting.override = if (value) GuidePreview.LARGE else GuidePreview.SMALL }
 
-    /** The guide plays the focused channel in its info panel ([LiveGuidePreview]); off by default, this device only. */
-    var guidePreview: Boolean
-        get() = guidePreviewState.value
-        set(value) {
-            guidePreviewState.value = value
-            prefs.edit().putBoolean("guidePreview", value).apply()
-        }
+    /** Largest: bigger again than Large (wins over it), with the info panel taller still. */
+    var guidePreviewLargest: Boolean
+        get() = guidePreviewSize == GuidePreview.LARGEST
+        set(value) { guidePreviewSetting.override = if (value) GuidePreview.LARGEST else GuidePreview.LARGE }
+
+    /** "guide" / "grid" is the guide; "channels" / "list" the channel list. */
+    fun guideFromServer(raw: String?): Boolean? = when (raw?.normalizedEnumKey()) {
+        "guide", "grid", "epg", "true" -> true
+        "channels", "list", "channel", "false" -> false
+        else -> null
+    }
+
+    /** The TV Live tab opens on the guide (else the channel list): this device's choice over `clientUI.liveGuideModeTV`. */
+    val tvGuideMode = deviceOverride("live.guide", OverrideCodec.bool, server = { guideFromServer(ServerUI.clientUI.liveGuideModeTV) }) { true }
+
+    /** The phone Live tab's guide / list: this device's choice over `clientUI.liveGuideModeMobile`. */
+    val mobileGuideMode = deviceOverride("live.mobile.guide", OverrideCodec.bool, server = { guideFromServer(ServerUI.clientUI.liveGuideModeMobile) }) { false }
 }

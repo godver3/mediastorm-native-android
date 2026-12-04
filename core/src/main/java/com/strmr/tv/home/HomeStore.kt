@@ -71,7 +71,14 @@ class HomeStore(private val scope: CoroutineScope, val view: String = HomeViews.
 
     init {
         // Hiding, showing or reordering a row in Settings › Home Layout republishes.
-        scope.launch { snapshotFlow { HomeLayoutStore.hiddenShelves to HomeLayoutStore.shelfOrder }.collect { publish() } }
+        // A row the profile turns off but this device shows loads then.
+        scope.launch {
+            snapshotFlow { Triple(HomeLayoutStore.hiddenOverrides, HomeLayoutStore.shelfOrder, HomeLayoutStore.shelves) }.collect {
+                publish()
+                val missing = loadablePlan.filter { it.id !in rows && it.id !in loading }
+                if (settings != null && missing.isNotEmpty() && loadsRunning == 0) loadRows(missing, generation)
+            }
+        }
         // Hiding or unhiding a title drops it from, or returns it to, every row.
         scope.launch { snapshotFlow { HiddenItemsStore.revision to HiddenItemsStore.items }.collect { publish() } }
         // Showing or hiding upcoming episodes in Continue Watching (Settings › Home Layout) refills that row.
@@ -117,19 +124,19 @@ class HomeStore(private val scope: CoroutineScope, val view: String = HomeViews.
         // The view is gone: Home falls back to All, another store.
         if (loaded.view != view) return
         settings = loaded
-        plan = PlannedShelf.plan(loaded, AppSession.profile.value)
+        plan = PlannedShelf.plan(loaded, AppSession.profile.value, includeDisabled = true)
         publishLayout()
         val skipped = loaded.shelves.filter { c -> c.enabled == true && plan.none { it.id == c.id } }.map { it.id }
         AppLog.i("Home", "view $view: shelves: ${plan.joinToString { it.id }}" + if (skipped.isEmpty()) "" else "; not supported: ${skipped.joinToString()}")
         rows.keys.retainAll(plan.map { it.id }.toSet())
         // Rows load top first, in this device's order.
-        loadRows(HomeLayoutStore.ordered(plan) { it.id }, gen)
+        loadRows(HomeLayoutStore.ordered(loadablePlan) { it.id }, gen)
     }
 
     /** Tells Settings › Home Layout this view's profile layout and rows (on load, and on returning to the view). */
     fun publishLayout() {
         val settings = settings ?: return
-        HomeLayoutStore.update(settings.layout, plan.map { ShelfLayoutInfo(it.id, it.config.title, ShelfStyle.isLandscapeByDefault(it.config)) })
+        HomeLayoutStore.update(settings.layout, plan.map { ShelfLayoutInfo(it.id, it.config.title, ShelfStyle.isLandscapeByDefault(it.config), it.config.enabled == true) })
     }
 
     /** Reloads only when the server's home manifest changed (returning to Home, waking, every few minutes). */
@@ -140,7 +147,7 @@ class HomeStore(private val scope: CoroutineScope, val view: String = HomeViews.
         try {
             val current = ApiClient.homeRevision()
             if (current != null && current != known) return load()
-            val retry = plan.filter { it.id in failed || (it.id in calendarPending && calendarRetry?.isActive != true) }
+            val retry = loadablePlan.filter { it.id in failed || (it.id in calendarPending && calendarRetry?.isActive != true) }
             if (retry.isNotEmpty()) loadRows(retry, generation)
         } finally {
             checksRunning--
@@ -152,25 +159,25 @@ class HomeStore(private val scope: CoroutineScope, val view: String = HomeViews.
         if (settings == null) return ensureLoaded()
         // A full load running fetches these rows too.
         if (loadsRunning > 0) return
-        loadRows(plan.filter { it.source.followsPlayback }, generation)
+        loadRows(loadablePlan.filter { it.source.followsPlayback }, generation)
     }
 
     /** Reloads the Watchlist row (a title added to or removed from the watchlist). */
     suspend fun reloadWatchlistRow() {
         if (settings == null) return
-        loadRows(plan.filter { it.source == HomeSource.Watchlist }, generation)
+        loadRows(loadablePlan.filter { it.source == HomeSource.Watchlist }, generation)
     }
 
     /** Reloads the Watch Together row (its invitations changed). */
     suspend fun reloadWatchTogetherRow() {
         if (settings == null || loadsRunning > 0) return
-        loadRows(plan.filter { it.source == HomeSource.WatchTogether }, generation)
+        loadRows(loadablePlan.filter { it.source == HomeSource.WatchTogether }, generation)
     }
 
     /** Reloads the Continue Watching row (this device's upcoming-episodes choice changed). */
     suspend fun reloadContinueWatchingRow() {
         if (settings == null || loadsRunning > 0) return
-        loadRows(plan.filter { it.source == HomeSource.ContinueWatching }, generation)
+        loadRows(loadablePlan.filter { it.source == HomeSource.ContinueWatching }, generation)
     }
 
     private suspend fun loadRows(planned: List<PlannedShelf>, gen: Int) {
@@ -306,6 +313,9 @@ class HomeStore(private val scope: CoroutineScope, val view: String = HomeViews.
             }
             return false
         }
+
+    /** The rows Home loads: all but those the profile turns off and this device doesn't show. */
+    private val loadablePlan get() = plan.filterNot { HomeLayoutStore.isHidden(it.id) && HomeLayoutStore.serverHides(it.id) }
 
     /** The rows Home shows: this device's order (Row Order), minus those hidden in Settings › Home Layout. */
     private val visiblePlan get() = HomeLayoutStore.ordered(plan) { it.id }.filterNot { HomeLayoutStore.isHidden(it.id) }

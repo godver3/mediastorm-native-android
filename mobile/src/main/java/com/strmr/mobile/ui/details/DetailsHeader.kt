@@ -90,7 +90,10 @@ fun DetailsHero(model: DetailsModel) {
                         logo, target.name, contentScale = ContentScale.Fit,
                         alignment = if (compact) Alignment.BottomCenter else Alignment.BottomStart,
                         error = { name() },
-                        modifier = Modifier.size(if (compact) 260.dp else 340.dp, if (compact) 90.dp else 120.dp),
+                        modifier = Modifier.size(
+                            (if (compact) 260.dp else 340.dp) * com.strmr.tv.ui.settings.LogoSettings.detailsScale.factor,
+                            (if (compact) 90.dp else 120.dp) * com.strmr.tv.ui.settings.LogoSettings.detailsScale.factor,
+                        ),
                     )
                 } else {
                     name()

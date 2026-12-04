@@ -28,7 +28,12 @@ object DownloadSettings {
 
     private var wifiOnlyState by mutableStateOf(prefs.getBoolean("wifiOnly", false))
     private var maxConcurrentState by mutableStateOf(prefs.getInt("maxConcurrent", 1).coerceIn(1, 3))
-    private var deleteWatchedState by mutableStateOf(prefs.getBoolean("deleteWatched", false))
+    /** This device's choice over the profile's `clientUI.downloadsDeleteWatched`; off when neither says. */
+    val deleteWatchedSetting = com.strmr.tv.app.deviceOverride(
+        "deleteWatched", com.strmr.tv.app.OverrideCodec.bool, prefs = "strmr.downloads",
+        server = { com.strmr.tv.app.ServerUI.clientUI.downloadsDeleteWatched },
+    ) { false }
+    private var keepAwakeState by mutableStateOf(prefs.getBoolean("keepScreenAwake", false))
     private var sortState by mutableStateOf(
         prefs.getString("sort", null)?.let { runCatching { Sort.valueOf(it) }.getOrNull() } ?: Sort.NEWEST,
     )
@@ -50,10 +55,15 @@ object DownloadSettings {
         }
 
     var deleteWatched: Boolean
-        get() = deleteWatchedState
+        get() = deleteWatchedSetting.value
+        set(value) { deleteWatchedSetting.override = value }
+
+    /** Keeps the screen on while Downloads is open with downloads running (this device only). */
+    var keepScreenAwake: Boolean
+        get() = keepAwakeState
         set(value) {
-            deleteWatchedState = value
-            prefs.edit().putBoolean("deleteWatched", value).apply()
+            keepAwakeState = value
+            prefs.edit().putBoolean("keepScreenAwake", value).apply()
         }
 
     var sort: Sort

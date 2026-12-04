@@ -1,25 +1,20 @@
 package com.strmr.tv.ui.settings
 
-import android.content.Context
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import com.strmr.tv.app.App
+import com.strmr.tv.app.OverrideCodec
+import com.strmr.tv.app.ServerUI
+import com.strmr.tv.app.deviceOverride
 
 /**
  * Settings › Playback › Auto Switch Sources: a movie or episode moves to another source by
  * itself when the server reports its source broken or too slow, or playback keeps stalling
- * (player/AutoSwitch). On by default.
+ * (player/AutoSwitch). This device's choice over the profile's `clientUI.autoSwitchSources`;
+ * on when neither says.
  */
 object AutoSwitchSettings {
-    private val prefs by lazy { App.context.getSharedPreferences("strmr", Context.MODE_PRIVATE) }
-    private const val KEY = "autoSwitchSources"
+    val setting = deviceOverride("autoSwitchSources", OverrideCodec.bool, server = { ServerUI.clientUI.autoSwitchSources }) { true }
 
-    var enabled by mutableStateOf(prefs.getBoolean(KEY, true))
-        private set
+    val enabled: Boolean get() = setting.value
 
-    fun set(value: Boolean) {
-        enabled = value
-        prefs.edit().putBoolean(KEY, value).apply()
-    }
+    /** Null follows the server. */
+    fun set(value: Boolean?) { setting.override = value }
 }

@@ -33,15 +33,24 @@ enum class SportsFilter(val label: String) { ALL("All"), LIVE("Live"), UPCOMING(
 /** A row of the hub. */
 data class SportsSection(val key: String, val title: String, val items: List<SportsHubItem>)
 
-/** Hide scores: per device, as in the Expo app (`sports.hub.spoilerMode.v1`). */
+/**
+ * Hide scores, as in the Expo app (`sports.hub.spoilerMode.v1`): this device's choice over the
+ * profile's `clientUI.sportsSpoilerMode` ("hide" / "show"); shown when neither says.
+ */
 object SportsSpoilers {
-    private val prefs by lazy { App.context.getSharedPreferences("strmr.sports", Context.MODE_PRIVATE) }
+    val setting = com.strmr.tv.app.deviceOverride(
+        "spoilerMode", com.strmr.tv.app.OverrideCodec.bool, prefs = "strmr.sports",
+        server = { fromServer(com.strmr.tv.app.ServerUI.clientUI.sportsSpoilerMode) },
+    ) { false }
 
-    var hidden by mutableStateOf(prefs.getBoolean("spoilerMode", false))
-        private set
+    val hidden: Boolean get() = setting.value
 
-    fun toggle() {
-        hidden = !hidden
-        prefs.edit().putBoolean("spoilerMode", hidden).apply()
+    fun toggle() { setting.override = !hidden }
+
+    /** "hide" / "hidden" / "on" hides; "show" / "off" shows; anything else is unknown. */
+    fun fromServer(raw: String?): Boolean? = when (raw?.lowercase()) {
+        "hide", "hidden", "on", "true", "spoilerfree" -> true
+        "show", "shown", "off", "false" -> false
+        else -> null
     }
 }

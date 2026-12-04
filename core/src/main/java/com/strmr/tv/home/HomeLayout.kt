@@ -6,6 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.app.App
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.DeviceOrder
+import com.strmr.tv.app.OverrideCodec
+import com.strmr.tv.app.ServerUI
+import com.strmr.tv.app.deviceOverride
+import com.strmr.tv.app.serverEnum
 
 /** Log tag area for the Home carousel (`adb logcat -s strmr.HomeCarousel`). */
 const val CAROUSEL_LOG = "HomeCarousel"
@@ -143,85 +148,124 @@ object StyleCardSizes {
     fun scale(sizes: Map<ShelfStyle, CardSize>, style: ShelfStyle, cardSize: Double) = sizes[style]?.scale ?: cardSize
 }
 
-/** A row the profile shows, for the per-row settings. */
-data class ShelfLayoutInfo(val id: String, val title: String, val landscapeByDefault: Boolean)
+/**
+ * A row the profile has, for the per-row settings. [enabledOnServer] is the profile's own
+ * on / off (`homeShelves.shelves[].enabled`): a row it turns off is hidden unless this device shows it.
+ */
+data class ShelfLayoutInfo(val id: String, val title: String, val landscapeByDefault: Boolean, val enabledOnServer: Boolean = true)
+
+/** How the per-row maps (row → style, style → size) sit in preferences and come from the server. */
+internal object LayoutMaps {
+    fun styles(saved: Set<String>): Map<String, ShelfStyle> = saved.mapNotNull { entry ->
+        val id = entry.substringBeforeLast('=')
+        ShelfStyle.entries.firstOrNull { it.name == entry.substringAfterLast('=') }?.let { id to it }
+    }.toMap()
+
+    fun serverStyles(raw: Map<String, String>?): Map<String, ShelfStyle> =
+        raw.orEmpty().mapNotNull { (id, v) -> serverEnum<ShelfStyle>(v)?.let { id to it } }.toMap()
+
+    fun serverSizes(raw: Map<String, String>?): Map<ShelfStyle, CardSize> =
+        raw.orEmpty().mapNotNull { (k, v) -> serverEnum<ShelfStyle>(k)?.let { st -> serverEnum<CardSize>(v)?.let { st to it } } }.toMap()
+}
 
 /**
- * The Home layout choices made on this device, on top of the profile's values. A null choice
- * follows the profile. Saved in preferences; Compose state, so Home redraws as they change.
+ * The Home layout choices made on this device, each over the server's value: the profile's
+ * `homeShelves` / `display` fields ([profile], [ServerUI.display]) or its `clientUI` ([ServerUI.clientUI]).
+ * A null (cleared) choice follows the server, else the app's default. Saved in preferences;
+ * Compose state, so Home redraws as either side changes.
  */
 object HomeLayoutStore {
-    private val prefs by lazy { App.context.getSharedPreferences("strmr.homeLayout", Context.MODE_PRIVATE) }
+    private const val PREFS = "strmr.homeLayout"
+    private val prefs by lazy { App.context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
 
     var profile by mutableStateOf(ProfileHomeLayout())
         private set
     var shelves by mutableStateOf<List<ShelfLayoutInfo>>(emptyList())
         private set
 
-    var focusPosition by mutableStateOf(enumOrNull<FocusedCardPosition>("focusPosition"))
-        private set
-    var expandPosters by mutableStateOf(if (prefs.contains("expandPosters")) prefs.getBoolean("expandPosters", true) else null)
-        private set
-    var heroSize by mutableStateOf(enumOrNull<HeroSize>("heroSize"))
-        private set
-    /**
-     * "Animate Expansion": an expanding poster opens and folds in motion, the row gliding with
-     * it (device only, on by default); off, the card and the row snap into place.
-     */
-    var animateExpansion by mutableStateOf(prefs.getBoolean(ANIMATE_EXPANSION, true))
-        private set
-    /**
-     * "Show Info When Expanded": an opened poster draws the title's logo, its year / rating /
-     * genre line and overview over its art (device only, off by default).
-     */
-    var expandedCardInfo by mutableStateOf(prefs.getBoolean(EXPANDED_CARD_INFO, false))
-        private set
     init { migrateHomeStyle() }
 
+    private val ui get() = ServerUI.clientUI
+    private val isTv get() = App.platform.isTv
+
+    private inline fun <reified E : Enum<E>> enumSetting(key: String, noinline server: () -> E?, noinline default: () -> E) =
+        deviceOverride(key, OverrideCodec.enum<E>(), PREFS, server, default)
+    private fun boolSetting(key: String, server: () -> Boolean?, default: () -> Boolean) =
+        deviceOverride(key, OverrideCodec.bool, PREFS, server, default)
+
+    val focusPositionSetting = enumSetting<FocusedCardPosition>("focusPosition", { profile.focusPosition }) { FocusedCardPosition.LEFT }
+    val expandPostersSetting = boolSetting("expandPosters", { profile.expandPosters }) { true }
+    val heroSizeSetting = enumSetting<HeroSize>("heroSize", { profile.heroSize }) { HeroSize.FULL }
+    /** Card Size: null-able [CardSize]; the server's is the nearest to the profile's `homeShelfScale`. */
+    val cardSizeSetting = enumSetting<CardSize>("cardSize", { null }) { CardSize.nearest(profile.cardScale) }
     /**
-     * "Top Carousel": an independent carousel fed by one row above the rows.
-     * Device only (the server has no such field); off by default on a TV, on by default on a
-     * phone or tablet (as the iPhone app), where it is Home's only hero.
+     * "Animate Expansion": an expanding poster opens and folds in motion, the row gliding with
+     * it (on by default); off, the card and the row snap into place.
      */
-    var topCarousel by mutableStateOf(prefs.getBoolean(TOP_CAROUSEL, !App.platform.isTv))
-        private set
-    /** "Focused Title Info": the Classic hero (backdrop, logo, line, synopsis) following the focused card. On by default. */
-    var focusedInfo by mutableStateOf(prefs.getBoolean(FOCUSED_INFO, true))
-        private set
-    /** "Shelf Transition" under hero text (device only): Slide by default. */
-    var shelfTransition by mutableStateOf(enumOrNull<ShelfTransition>("shelfTransition") ?: ShelfTransition.SLIDE)
-        private set
+    val animateExpansionSetting = boolSetting(ANIMATE_EXPANSION, { ui.animateExpansion }) { true }
+    /** "Show Info When Expanded": an opened poster draws the logo, line and overview over its art (off by default). */
+    val expandedCardInfoSetting = boolSetting(EXPANDED_CARD_INFO, { ui.expandedCardInfo }) { false }
     /**
-     * "Peek Next Row" (device only, off by default): the carousel's buttons sit higher, over the
-     * top half of the first row, rather than on the bottom safe area with that row out of sight.
+     * "Top Carousel": an independent carousel fed by one row above the rows. Off by default on a
+     * TV, on by default on a phone or tablet (as the iPhone app), where it is Home's only hero. The
+     * server's: `display.disableMobileTopCarousel` / `homeShelves.mobileTopShelfMode` on a phone,
+     * `tvTopShelfMode` "disabled" on a TV.
      */
-    var peekNextRow by mutableStateOf(prefs.getBoolean(PEEK_NEXT_ROW, false))
+    val topCarouselSetting = boolSetting(TOP_CAROUSEL, { serverTopCarousel() }) { !isTv }
+    /** "Focused Title Info": the Classic hero following the focused card. On by default. */
+    val focusedInfoSetting = boolSetting(FOCUSED_INFO, { ui.focusedInfo }) { true }
+    val shelfTransitionSetting = enumSetting<ShelfTransition>("shelfTransition", { serverEnum<ShelfTransition>(ui.shelfTransition) }) { ShelfTransition.SLIDE }
+    /** "Peek Next Row" (off by default): the carousel's buttons sit over the top half of the first row. */
+    val peekNextRowSetting = boolSetting(PEEK_NEXT_ROW, { ui.peekNextRow }) { false }
+    val heroTextSizeSetting = enumSetting<HeroTextSize>("heroTextSize", { serverEnum<HeroTextSize>(ui.heroTextSize) }) { HeroTextSize.MEDIUM }
+    /** The card text; reads the old on/off "cardTitles" choice as Below / None. Below by default. */
+    val cardTextSetting = deviceOverride("cardText", object : OverrideCodec<CardText> {
+        override fun read(prefs: android.content.SharedPreferences, key: String): CardText? =
+            OverrideCodec.enum<CardText>().read(prefs, key)
+                ?: if (prefs.contains("cardTitles")) (if (prefs.getBoolean("cardTitles", true)) CardText.BELOW else CardText.NONE) else null
+        override fun write(editor: android.content.SharedPreferences.Editor, key: String, value: CardText) {
+            editor.putString(key, value.name).remove("cardTitles")
+        }
+    }, PREFS, { serverEnum<CardText>(ui.cardText) }) { CardText.BELOW }
+    /** "View Switcher on Home": the Home View pill under the tab bar (off by default). */
+    val viewSwitcherSetting = boolSetting("viewSwitcher", { ui.viewSwitcher }) { false }
+    /** The row the carousel shows; the default (null) picks Top 10, else Trending, else the first row with titles. */
+    val carouselRowSetting = deviceOverride("carouselRow", OverrideCodec.string, PREFS, { serverCarouselRow() }) { "" }
+    /** This device's row order, by shelf id; empty follows the profile's ([DeviceOrder]). */
+    val shelfOrderSetting = deviceOverride(SHELF_ORDER, OverrideCodec.list, PREFS, { null }) { emptyList() }
+
+    val focusPosition: FocusedCardPosition? get() = focusPositionSetting.override
+    val expandPosters: Boolean? get() = expandPostersSetting.override
+    val heroSize: HeroSize? get() = heroSizeSetting.override
+    val cardSize: CardSize? get() = cardSizeSetting.override
+    val animateExpansion: Boolean get() = animateExpansionSetting.value
+    val expandedCardInfo: Boolean get() = expandedCardInfoSetting.value
+    val topCarousel: Boolean get() = topCarouselSetting.value
+    val focusedInfo: Boolean get() = focusedInfoSetting.value
+    val shelfTransition: ShelfTransition get() = shelfTransitionSetting.value
+    val peekNextRow: Boolean get() = peekNextRowSetting.value
+    val heroTextSize: HeroTextSize get() = heroTextSizeSetting.value
+    val cardText: CardText get() = cardTextSetting.value
+    val viewSwitcher: Boolean get() = viewSwitcherSetting.value
+    /** The carousel's row: this device's, else the server's top shelf source; null picks one. */
+    val carouselRow: String? get() = carouselRowSetting.value.takeIf { it.isNotEmpty() }
+    val shelfOrder: List<String> get() = shelfOrderSetting.value
+
+    /** Row styles chosen on this device, by shelf id. */
+    var localShelfStyles by mutableStateOf(LayoutMaps.styles(prefs.getStringSet("shelfStyles", emptySet())!!))
         private set
-    /** The row the carousel shows; null picks Top 10, else Trending, else the first row with titles. */
-    var carouselRow by mutableStateOf(prefs.getString("carouselRow", null))
+    /** Every row's chosen style: this device's over the profile's `clientUI.shelfStyles`. */
+    val shelfStyles: Map<String, ShelfStyle> get() = LayoutMaps.serverStyles(ui.shelfStyles) + localShelfStyles
+    /** Card sizes chosen on this device for one kind of row; a kind not listed takes Card Size. */
+    var localStyleCardSizes by mutableStateOf(StyleCardSizes.decode(prefs.getStringSet(STYLE_CARD_SIZES, emptySet())!!))
         private set
-    var heroTextSize by mutableStateOf(enumOrNull<HeroTextSize>("heroTextSize") ?: HeroTextSize.MEDIUM)
-        private set
-    var cardSize by mutableStateOf(enumOrNull<CardSize>("cardSize"))
-        private set
+    /** This device's per-kind card sizes over the profile's `clientUI.styleCardSizes`. */
+    val styleCardSizes: Map<ShelfStyle, CardSize> get() = LayoutMaps.serverSizes(ui.styleCardSizes) + localStyleCardSizes
     /**
-     * The card text (device only; the server has no such field, so it defaults to Below).
-     * Overlay and None fit more rows. Reads the old on/off "cardTitles" choice as Below / None.
+     * Rows hidden (true) or shown (false) on this device; a row not listed follows the profile's
+     * `enabled`. Hidden rows still load, so showing one again is immediate.
      */
-    var cardText by mutableStateOf(
-        enumOrNull<CardText>("cardText") ?: if (prefs.getBoolean("cardTitles", true)) CardText.BELOW else CardText.NONE,
-    )
-        private set
-    /** "View Switcher on Home": the Home View pill under the tab bar (device only, off by default). */
-    var viewSwitcher by mutableStateOf(prefs.getBoolean("viewSwitcher", false))
-        private set
-    var shelfStyles by mutableStateOf(readStyles())
-        private set
-    /** Card sizes chosen for one kind of row (device only); a kind not listed takes Card Size. */
-    var styleCardSizes by mutableStateOf(readStyleCardSizes())
-        private set
-    /** Rows hidden from Home on this device; they still load, so showing one again is immediate. */
-    var hiddenShelves by mutableStateOf(prefs.getStringSet("hiddenShelves", emptySet())!!.toSet())
+    var hiddenOverrides by mutableStateOf(readHidden())
         private set
     /**
      * "Upcoming Episodes in Continue Watching" (device only): Shown keeps a show whose next
@@ -230,63 +274,56 @@ object HomeLayoutStore {
      */
     var upcomingInContinue by mutableStateOf(if (prefs.contains(UPCOMING_IN_CONTINUE)) prefs.getBoolean(UPCOMING_IN_CONTINUE, false) else null)
         private set
-    /** This device's row order (Settings › Home Layout › Row Order), by shelf id; empty follows the profile's ([com.strmr.tv.app.DeviceOrder]). */
-    var shelfOrder by mutableStateOf(com.strmr.tv.app.DeviceOrder.decode(prefs.getString(SHELF_ORDER, null)))
-        private set
 
     /** Whether Continue Watching leaves out upcoming shows, given the view's profile value. */
     fun excludesUpcoming(profileExcludes: Boolean) = upcomingInContinue?.not() ?: profileExcludes
 
-    val effectiveFocusPosition get() = focusPosition ?: profile.focusPosition
-    val effectiveExpandPosters get() = expandPosters ?: profile.expandPosters
+    val effectiveFocusPosition get() = focusPositionSetting.value
+    val effectiveExpandPosters get() = expandPostersSetting.value
     /** Whether any row on Home draws expanding posters: by default, or set on a row. */
     val usesExpandingPosters get() = effectiveExpandPosters || ShelfStyle.EXPANDING_POSTER in shelfStyles.values
-    val effectiveHeroSize get() = heroSize ?: profile.heroSize
+    val effectiveHeroSize get() = heroSizeSetting.value
     /** The same Card Size in every Top Carousel / Focused Title Info combination. */
     val effectiveCardScale get() = cardSize?.scale ?: profile.cardScale
 
     /** The card scale of rows drawn in a style: its own size, else Card Size's. */
     fun cardScale(style: ShelfStyle) = StyleCardSizes.scale(styleCardSizes, style, effectiveCardScale)
 
-    fun chooseFocusPosition(v: FocusedCardPosition?) { focusPosition = v; putEnum("focusPosition", v) }
-    fun chooseExpandPosters(v: Boolean?) {
-        expandPosters = v
-        prefs.edit().apply { if (v == null) remove("expandPosters") else putBoolean("expandPosters", v) }.apply()
+    fun chooseFocusPosition(v: FocusedCardPosition?) { focusPositionSetting.override = v }
+    fun chooseExpandPosters(v: Boolean?) { expandPostersSetting.override = v }
+    fun chooseAnimateExpansion(v: Boolean?) { animateExpansionSetting.override = v }
+    fun chooseExpandedCardInfo(v: Boolean?) { expandedCardInfoSetting.override = v }
+    fun chooseHeroSize(v: HeroSize?) { heroSizeSetting.override = v }
+    fun chooseTopCarousel(v: Boolean?) {
+        topCarouselSetting.override = v
+        AppLog.i(CAROUSEL_LOG, "top carousel ${v?.let(::onOff) ?: "default"}")
     }
-    fun chooseAnimateExpansion(v: Boolean) { animateExpansion = v; prefs.edit().putBoolean(ANIMATE_EXPANSION, v).apply() }
-    fun chooseExpandedCardInfo(v: Boolean) { expandedCardInfo = v; prefs.edit().putBoolean(EXPANDED_CARD_INFO, v).apply() }
-    fun chooseHeroSize(v: HeroSize?) { heroSize = v; putEnum("heroSize", v) }
-    fun chooseTopCarousel(v: Boolean) {
-        topCarousel = v; prefs.edit().putBoolean(TOP_CAROUSEL, v).apply()
-        AppLog.i(CAROUSEL_LOG, "top carousel ${onOff(v)}")
+    fun chooseFocusedInfo(v: Boolean?) {
+        focusedInfoSetting.override = v
+        AppLog.i(CAROUSEL_LOG, "focused title info ${v?.let(::onOff) ?: "default"}")
     }
-    fun chooseFocusedInfo(v: Boolean) {
-        focusedInfo = v; prefs.edit().putBoolean(FOCUSED_INFO, v).apply()
-        AppLog.i(CAROUSEL_LOG, "focused title info ${onOff(v)}")
-    }
-    fun choosePeekNextRow(v: Boolean) {
-        peekNextRow = v; prefs.edit().putBoolean(PEEK_NEXT_ROW, v).apply()
-        AppLog.i(CAROUSEL_LOG, "peek next row ${onOff(v)}")
+    fun choosePeekNextRow(v: Boolean?) {
+        peekNextRowSetting.override = v
+        AppLog.i(CAROUSEL_LOG, "peek next row ${v?.let(::onOff) ?: "default"}")
     }
     fun chooseCarouselRow(v: String?) {
-        carouselRow = v
-        prefs.edit().apply { if (v == null) remove("carouselRow") else putString("carouselRow", v) }.apply()
+        carouselRowSetting.override = v
         AppLog.i(CAROUSEL_LOG, "carousel row ${v ?: "default"}")
     }
-    fun chooseHeroTextSize(v: HeroTextSize) { heroTextSize = v; putEnum("heroTextSize", v) }
-    fun chooseShelfTransition(v: ShelfTransition) { shelfTransition = v; putEnum("shelfTransition", v) }
-    fun chooseCardSize(v: CardSize?) { cardSize = v; putEnum("cardSize", v) }
-    /** Sets one kind of row's card size; null follows Card Size. */
+    fun chooseHeroTextSize(v: HeroTextSize?) { heroTextSizeSetting.override = v }
+    fun chooseShelfTransition(v: ShelfTransition?) { shelfTransitionSetting.override = v }
+    fun chooseCardSize(v: CardSize?) { cardSizeSetting.override = v }
+    /** Sets one kind of row's card size; null follows the server, else Card Size. */
     fun chooseStyleCardSize(style: ShelfStyle, v: CardSize?) {
-        styleCardSizes = if (v == null) styleCardSizes - style else styleCardSizes + (style to v)
-        prefs.edit().putStringSet(STYLE_CARD_SIZES, StyleCardSizes.encode(styleCardSizes)).apply()
+        localStyleCardSizes = if (v == null) localStyleCardSizes - style else localStyleCardSizes + (style to v)
+        prefs.edit().putStringSet(STYLE_CARD_SIZES, StyleCardSizes.encode(localStyleCardSizes)).apply()
     }
-    fun chooseCardText(v: CardText) { cardText = v; putEnum("cardText", v) }
+    fun chooseCardText(v: CardText?) { cardTextSetting.override = v }
     fun chooseUpcomingInContinue(v: Boolean?) {
         upcomingInContinue = v
         prefs.edit().apply { if (v == null) remove(UPCOMING_IN_CONTINUE) else putBoolean(UPCOMING_IN_CONTINUE, v) }.apply()
     }
-    fun chooseViewSwitcher(v: Boolean) { viewSwitcher = v; prefs.edit().putBoolean("viewSwitcher", v).apply() }
+    fun chooseViewSwitcher(v: Boolean?) { viewSwitcherSetting.override = v }
 
     fun defaultStyle(shelf: String): ShelfStyle = when {
         shelves.any { it.id == shelf && it.landscapeByDefault } -> ShelfStyle.LANDSCAPE
@@ -296,33 +333,72 @@ object HomeLayoutStore {
 
     fun style(shelf: String) = shelfStyles[shelf] ?: defaultStyle(shelf)
 
-    /** Sets a row's style; null returns it to the default. */
+    /** What a row gets with no choice on this device: the server's style, else the default. */
+    fun serverStyle(shelf: String) = LayoutMaps.serverStyles(ui.shelfStyles)[shelf] ?: defaultStyle(shelf)
+
+    /** Sets a row's style on this device; null follows the server. */
     fun setStyle(style: ShelfStyle?, shelf: String) {
-        shelfStyles = if (style == null) shelfStyles - shelf else shelfStyles + (shelf to style)
-        prefs.edit().putStringSet("shelfStyles", shelfStyles.map { "${it.key}=${it.value.name}" }.toSet()).apply()
+        localShelfStyles = if (style == null) localShelfStyles - shelf else localShelfStyles + (shelf to style)
+        prefs.edit().putStringSet("shelfStyles", localShelfStyles.map { "${it.key}=${it.value.name}" }.toSet()).apply()
     }
 
-    fun isHidden(shelf: String) = shelf in hiddenShelves
+    /** Whether the profile itself turns the row off. */
+    fun serverHides(shelf: String) = shelves.firstOrNull { it.id == shelf }?.enabledOnServer == false
 
-    fun setHidden(hidden: Boolean, shelf: String) {
-        hiddenShelves = if (hidden) hiddenShelves + shelf else hiddenShelves - shelf
-        prefs.edit().putStringSet("hiddenShelves", hiddenShelves).apply()
+    fun isHidden(shelf: String) = hiddenOverrides[shelf] ?: serverHides(shelf)
+
+    /** Hides or shows a row on this device; null follows the profile. */
+    fun setHidden(hidden: Boolean?, shelf: String) {
+        hiddenOverrides = if (hidden == null) hiddenOverrides - shelf else hiddenOverrides + (shelf to hidden)
+        prefs.edit()
+            .putStringSet("hiddenShelves", hiddenOverrides.filterValues { it }.keys)
+            .putStringSet(SHOWN_SHELVES, hiddenOverrides.filterValues { !it }.keys)
+            .apply()
     }
 
     /** Saves the row order; empty returns to the profile's. */
-    fun chooseShelfOrder(order: List<String>) {
-        shelfOrder = order
-        prefs.edit().apply { if (order.isEmpty()) remove(SHELF_ORDER) else putString(SHELF_ORDER, com.strmr.tv.app.DeviceOrder.encode(order)) }.apply()
-    }
+    fun chooseShelfOrder(order: List<String>) { shelfOrderSetting.override = order.takeIf { it.isNotEmpty() } }
 
     /** [shelves] (in the profile's order) in this device's row order. */
-    fun <T> ordered(shelves: List<T>, id: (T) -> String): List<T> = com.strmr.tv.app.DeviceOrder.apply(shelves, shelfOrder, id)
+    fun <T> ordered(shelves: List<T>, id: (T) -> String): List<T> = DeviceOrder.apply(shelves, shelfOrder, id)
 
     /** Called by Home after loading the profile's settings and planning its rows. */
     fun update(profile: ProfileHomeLayout, shelves: List<ShelfLayoutInfo>) {
         if (profile != this.profile) this.profile = profile
         if (shelves != this.shelves) this.shelves = shelves
     }
+
+    /** Clears every Home layout choice made on this device, so each follows the server again. */
+    fun clearAll() {
+        listOf(
+            focusPositionSetting, expandPostersSetting, heroSizeSetting, cardSizeSetting, animateExpansionSetting,
+            expandedCardInfoSetting, topCarouselSetting, focusedInfoSetting, shelfTransitionSetting, peekNextRowSetting,
+            heroTextSizeSetting, cardTextSetting, viewSwitcherSetting, carouselRowSetting, shelfOrderSetting,
+        ).forEach { it.clear() }
+        localShelfStyles.keys.toList().forEach { setStyle(null, it) }
+        localStyleCardSizes.keys.toList().forEach { chooseStyleCardSize(it, null) }
+        hiddenOverrides.keys.toList().forEach { setHidden(null, it) }
+        chooseUpcomingInContinue(null)
+    }
+
+    private fun serverTopCarousel(): Boolean? {
+        val d = ServerUI.display
+        return if (isTv) {
+            if (d.tvTopShelfMode == "disabled") false else null
+        } else {
+            d.disableMobileTopCarousel?.not() ?: d.mobileTopShelfMode?.let { it != "disabled" }
+        }
+    }
+
+    private fun serverCarouselRow(): String? {
+        val d = ServerUI.display
+        return if (isTv) d.tvTopShelfSourceId?.takeIf { d.tvTopShelfMode == "shelf" }
+        else d.mobileTopShelfSourceId?.takeIf { d.mobileTopShelfMode == "shelf" }
+    }
+
+    private fun readHidden(): Map<String, Boolean> =
+        prefs.getStringSet("hiddenShelves", emptySet())!!.associateWith { true } +
+            prefs.getStringSet(SHOWN_SHELVES, emptySet())!!.associateWith { false }
 
     /** The first pass's one "Home Style" choice becomes the two settings, then its key goes. */
     private fun migrateHomeStyle() {
@@ -339,19 +415,8 @@ object HomeLayoutStore {
     private const val FOCUSED_INFO = "focusedInfo"
     private const val STYLE_CARD_SIZES = "styleCardSizes"
     private const val SHELF_ORDER = "shelfOrder"
+    private const val SHOWN_SHELVES = "shownShelves"
     private const val ANIMATE_EXPANSION = "animateExpansion"
     private const val EXPANDED_CARD_INFO = "expandedCardInfo"
     private const val UPCOMING_IN_CONTINUE = "upcomingInContinue"
-
-    private inline fun <reified E : Enum<E>> enumOrNull(key: String): E? =
-        prefs.getString(key, null)?.let { name -> enumValues<E>().firstOrNull { it.name == name } }
-
-    private fun putEnum(key: String, v: Enum<*>?) = prefs.edit().apply { if (v == null) remove(key) else putString(key, v.name) }.apply()
-
-    private fun readStyles(): Map<String, ShelfStyle> = prefs.getStringSet("shelfStyles", emptySet())!!.mapNotNull { entry ->
-        val id = entry.substringBeforeLast('=')
-        ShelfStyle.entries.firstOrNull { it.name == entry.substringAfterLast('=') }?.let { id to it }
-    }.toMap()
-
-    private fun readStyleCardSizes() = StyleCardSizes.decode(prefs.getStringSet(STYLE_CARD_SIZES, emptySet())!!)
 }

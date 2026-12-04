@@ -68,18 +68,14 @@ fun PlaybackSettingsPage() {
             PickerRow("Player Orientation", orientations.map { it.title }, orientations.indexOf(PlayerPrefs.orientation)) {
                 PlayerPrefs.orientation = orientations[it]
             }
-            SwitchRow(
-                "Background Playback", PlayerPrefs.backgroundAudio, "Keep the sound playing when you leave the app",
-            ) { PlayerPrefs.backgroundAudio = it }
+            EnumOverrideRow("Background Playback", listOf(false, true), PlayerPrefs.backgroundSetting) { onOff(it) }
             OverrideRow(
                 "Credits Detection", listOf("Off", "On"), CreditsDetectionSettings.override?.let { if (it) 1 else 0 },
                 CreditsDetectionSettings.serverValue?.let(::onOff), "Find an episode's end credits on screen when they aren't known, for Next Episode",
             ) { i -> CreditsDetectionSettings.set(i?.let { it == 1 }) }
         }
         SettingsSection("Sources") {
-            SwitchRow(
-                "Auto Switch Sources", AutoSwitchSettings.enabled, "Move to another source when the current one fails or keeps stalling",
-            ) { AutoSwitchSettings.set(it) }
+            EnumOverrideRow("Auto Switch Sources", listOf(false, true), AutoSwitchSettings.setting) { onOff(it) }
             OverrideRow(
                 "Auto-play Trailers", listOf("Off", "On"), TrailerSettings.override?.let { if (it) 1 else 0 },
                 TrailerSettings.serverValue?.let(::onOff), "Behind the details page's header",

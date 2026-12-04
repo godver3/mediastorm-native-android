@@ -28,7 +28,8 @@ import com.strmr.mobile.ui.components.TitleMenu
 import com.strmr.tv.home.HomeCard
 
 /** Poster columns that fit the width: about three on a phone, more on a tablet. */
-val PosterColumns = GridCells.Adaptive(minSize = 108.dp)
+val PosterColumns: GridCells
+    @androidx.compose.runtime.Composable get() = GridCells.Adaptive(minSize = 108.dp * com.strmr.tv.ui.GridCardSizeStore.size.scale)
 
 /** The grids' edge padding, with room under the last row. */
 fun gridPadding(top: Dp = 8.dp) = PaddingValues(start = 16.dp, end = 16.dp, top = top, bottom = 24.dp)

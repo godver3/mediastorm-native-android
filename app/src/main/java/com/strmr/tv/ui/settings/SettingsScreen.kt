@@ -319,6 +319,14 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
                 trailingContent = { Text(if (enabled) "On" else "Off") },
             )
         }
+        item {
+            ListItem(
+                selected = false,
+                onClick = { com.strmr.tv.app.SettingsSync.useServerDefaults() },
+                headlineContent = { Text("Use Server Defaults") },
+                supportingContent = { Text("Clear this device's layout, menu, logo, clock, background and guide choices so they follow your profile") },
+            )
+        }
         trackSettingRows()
         item {
             val enabled = DolbyVisionSettings.profile7Enabled

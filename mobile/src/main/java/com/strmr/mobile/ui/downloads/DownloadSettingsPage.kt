@@ -64,6 +64,8 @@ fun DownloadSettingsPage(onBack: (() -> Unit)? = null) {
             )
             ToggleRow("Delete Watched Downloads", "Finished downloads you have watched are removed the next time Downloads " +
                 "opens while the server is reachable.", DownloadSettings.deleteWatched) { DownloadSettings.deleteWatched = it }
+            ToggleRow("Keep Screen Awake", "The screen stays on while Downloads is open and downloads are running (this device only).",
+                DownloadSettings.keepScreenAwake) { DownloadSettings.keepScreenAwake = it }
             SectionHeader("Storage")
             DownloadsStorage()
             ListItem(headlineContent = { Text("Downloads") }, trailingContent = { Text("${items.size}") })

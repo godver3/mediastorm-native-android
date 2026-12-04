@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import com.strmr.tv.api.ApiClient
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 /**
@@ -50,13 +51,16 @@ object MenuTabs {
      * This device's menu order (Settings › Menu › Tab Order), by entry key: a [MenuTab.key], a
      * Home view id, or another always-shown section's lowercase name. Empty follows the app's order.
      */
-    var tabOrder by mutableStateOf(DeviceOrder.decode(prefs.getString(TAB_ORDER, null)))
-        private set
+    val tabOrderSetting = deviceOverride(
+        TAB_ORDER, OverrideCodec.list, prefs = "strmr.menuTabs", server = { ServerUI.clientUI.navigationTabOrder?.takeIf { it.isNotEmpty() } },
+    ) { emptyList() }
 
-    /** Saves the menu order; empty returns to the app's. */
+    /** This device's order, else the profile's `clientUI.navigationTabOrder`; empty is the app's. */
+    val tabOrder: List<String> get() = tabOrderSetting.value
+
+    /** Saves the menu order; empty returns to the server's. */
     fun chooseTabOrder(order: List<String>) {
-        tabOrder = order
-        prefs.edit().apply { if (order.isEmpty()) remove(TAB_ORDER) else putString(TAB_ORDER, DeviceOrder.encode(order)) }.apply()
+        tabOrderSetting.override = order.takeIf { it.isNotEmpty() }
     }
 
     /** [entries] (in the app's order) in this device's order; [first] stay in front and [last] at the end. */
@@ -85,9 +89,11 @@ object MenuTabs {
     }
 
     /** Shows the profile's last loaded list at once, then asks the server for its current one. */
-    suspend fun refresh(profileId: String) {
+    suspend fun refresh(profileId: String) = coroutineScope {
+        // The profile's `clientUI` defaults load alongside.
+        launch { ServerUI.refresh(profileId) }
         prefs.getStringSet("profile.$profileId", null)?.let { profileTabs = it }
-        val loaded = load() ?: return
+        val loaded = load() ?: return@coroutineScope
         profileTabs = loaded
         prefs.edit().putStringSet("profile.$profileId", loaded).apply()
     }

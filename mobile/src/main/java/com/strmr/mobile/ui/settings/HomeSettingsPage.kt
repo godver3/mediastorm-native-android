@@ -8,7 +8,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.strmr.tv.app.MenuTab
 import com.strmr.tv.app.MenuTabs
+import com.strmr.tv.home.CardSize
+import com.strmr.tv.home.CardText
 import com.strmr.tv.home.CarouselPick
+import com.strmr.tv.ui.GridCardSize
+import com.strmr.tv.ui.GridCardSizeStore
+import com.strmr.tv.ui.settings.LogoSettings
 import com.strmr.tv.home.HomeLayoutStore
 import com.strmr.tv.home.ShelfLayoutInfo
 import com.strmr.tv.home.ShelfStyle
@@ -17,15 +22,17 @@ import com.strmr.tv.ui.settings.SpoilerSettings
 
 /**
  * Settings › Home Layout on the phone (as the iPhone's): the Top Carousel and its row, then
- * each Home row's card style or Hidden, and the rows' order (Row Order), saved on this device in [HomeLayoutStore]. The TV's
- * focus, hero and card size choices have no phone Home to apply to.
+ * each Home row's card style or Hidden, the rows' order (Row Order), card text and sizes and logo sizes: each
+ * this device's choice over the profile's ([HomeLayoutStore]). The TV's focus and hero choices have no phone Home to apply to.
  */
 @Composable
 fun HomeSettingsPage() {
     val s = HomeLayoutStore
     SettingsPage("Home Layout") {
         SettingsSection("Top of Home", "A carousel of one row's titles at the top of Home; that row isn't repeated below.") {
-            SwitchRow("Top Carousel", s.topCarousel) { s.chooseTopCarousel(it) }
+            OverrideRow("Top Carousel", listOf("Off", "On"), s.topCarouselSetting.override?.let { if (it) 1 else 0 }, onOff(s.topCarouselSetting.serverValue)) { i ->
+                s.chooseTopCarousel(i?.let { it == 1 })
+            }
             val rows = s.shelves
             if (s.topCarousel && rows.isNotEmpty()) {
                 val chosen = rows.indexOfFirst { it.id == s.carouselRow }.takeIf { it >= 0 }
@@ -56,12 +63,24 @@ fun HomeSettingsPage() {
         if (s.shelves.isNotEmpty()) {
             SettingsSection { PageRow("Row Order", SettingsKeys.ROW_ORDER, if (s.shelfOrder.isEmpty()) "Default" else "Custom") }
         }
-        if (s.shelfStyles.isNotEmpty() || s.hiddenShelves.isNotEmpty()) {
+        if (s.localShelfStyles.isNotEmpty() || s.hiddenOverrides.isNotEmpty()) {
             SettingsSection {
                 SettingsRow("Reset All Rows to Default") {
-                    s.shelves.forEach { s.setHidden(false, it.id); s.setStyle(null, it.id) }
+                    s.shelves.forEach { s.setHidden(null, it.id); s.setStyle(null, it.id) }
                 }
             }
+        }
+        SettingsSection("Cards", "Each Default follows your profile's setting on the server.") {
+            EnumOverrideRow("Card Text", CardText.entries, s.cardTextSetting) { it.label }
+            EnumOverrideRow("Card Size", CardSize.entries, s.cardSizeSetting) { it.label }
+            EnumOverrideRow("Grid Card Size", GridCardSize.entries, GridCardSizeStore.setting) { it.label }
+        }
+        SettingsSection("Title Logos") {
+            EnumOverrideRow("Home Title Logo Size", LogoSettings.Scale.entries, LogoSettings.homeSetting) { it.label }
+            EnumOverrideRow("Details Title Logo Size", LogoSettings.Scale.entries, LogoSettings.detailsSetting) { it.label }
+        }
+        SettingsSection(footer = "Clears every layout, card, logo and menu choice made on this device, so each follows your profile on the server.") {
+            SettingsRow("Use Server Defaults") { com.strmr.tv.app.SettingsSync.useServerDefaults() }
         }
     }
 }
@@ -75,18 +94,30 @@ private fun ShelfRow(shelf: ShelfLayoutInfo) {
     val s = HomeLayoutStore
     val choices = listOf("Poster", "Landscape", "Hidden")
     val selected = when {
-        s.isHidden(shelf.id) -> 2
-        else -> s.shelfStyles[shelf.id]?.let { if (it == ShelfStyle.LANDSCAPE) 1 else 0 }
+        s.hiddenOverrides[shelf.id] == true -> 2
+        else -> s.localShelfStyles[shelf.id]?.let { if (it == ShelfStyle.LANDSCAPE) 1 else 0 }
     }
-    val default = if (s.defaultStyle(shelf.id) == ShelfStyle.LANDSCAPE) "Landscape" else "Poster"
+    val default = when {
+        s.serverHides(shelf.id) -> "Hidden"
+        s.serverStyle(shelf.id) == ShelfStyle.LANDSCAPE -> "Landscape"
+        else -> "Poster"
+    }
     OverrideRow(shelf.title, choices, selected, default) { i ->
-        s.setHidden(i == 2, shelf.id)
+        s.setHidden(if (i == null) null else i == 2, shelf.id)
         when (i) {
             0 -> s.setStyle(ShelfStyle.POSTER, shelf.id)
             1 -> s.setStyle(ShelfStyle.LANDSCAPE, shelf.id)
             2 -> Unit
             else -> s.setStyle(null, shelf.id)
         }
+    }
+}
+
+/** A [DeviceOverride] as a row: Default (the server's value) or one of [choices]. */
+@Composable
+internal fun <T : Any> EnumOverrideRow(title: String, choices: List<T>, setting: com.strmr.tv.app.DeviceOverride<T>, label: (T) -> String) {
+    OverrideRow(title, choices.map(label), setting.override?.let { choices.indexOf(it).takeIf { i -> i >= 0 } }, label(setting.serverValue)) { i ->
+        setting.override = i?.let { choices[it] }
     }
 }
 

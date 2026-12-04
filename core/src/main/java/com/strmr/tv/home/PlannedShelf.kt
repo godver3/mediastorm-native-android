@@ -155,10 +155,10 @@ data class PlannedShelf(
         const val FIRST_PAGE = 30
 
         /**
-         * The enabled shelves in order, minus those a kids profile doesn't get. A curated kids profile gets a row
+         * The enabled shelves (with [includeDisabled], every shelf: this device may show one the profile turns off) in order, minus those a kids profile doesn't get. A curated kids profile gets a row
          * per allowed list instead of the open-ended ones (trending, Top 10, services).
          */
-        fun plan(settings: HomeSettings, profile: Profile?): List<PlannedShelf> {
+        fun plan(settings: HomeSettings, profile: Profile?, includeDisabled: Boolean = false): List<PlannedShelf> {
             val isKids = profile?.isKidsProfile == true
             var all = applyTopShelf(withWatchTogether(settings.shelves), settings)
             if (profile != null && profile.isKidsCurated) {
@@ -167,7 +167,7 @@ data class PlannedShelf(
             }
             val seen = mutableSetOf<String>()
             return all.mapNotNull { config ->
-                if (config.enabled != true || !seen.add(config.id) || (isKids && config.id == "watch-something")) return@mapNotNull null
+                if ((!includeDisabled && config.enabled != true) || !seen.add(config.id) || (isKids && config.id == "watch-something")) return@mapNotNull null
                 val source = HomeSource.from(config, all, settings) ?: return@mapNotNull null
                 val limit = config.limit ?: 0
                 val limited = limit > 0 && limit < settings.itemCap

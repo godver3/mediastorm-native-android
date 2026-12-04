@@ -86,7 +86,7 @@ fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
     androidx.compose.runtime.LaunchedEffect(store) { com.strmr.tv.live.LiveLineup.register(store) }
     val navigator = LocalNavigator.current
     val prefs = LocalContext.current.getSharedPreferences("strmr", Context.MODE_PRIVATE)
-    var guideMode by rememberSaveable { mutableStateOf(prefs.getBoolean("live.guide", true)) }
+    var guideMode by rememberSaveable { mutableStateOf(com.strmr.tv.live.LivePrefs.tvGuideMode.value) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var picker by remember { mutableStateOf<Picker?>(null) }
     // A shared store (the multiscreen picker) keeps its search between picks.
@@ -139,7 +139,7 @@ fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
             if (store.epgEnabled == true) {
                 OutlinedButton(onClick = {
                     guideMode = !guideMode
-                    prefs.edit().putBoolean("live.guide", guideMode).apply()
+                    com.strmr.tv.live.LivePrefs.tvGuideMode.override = guideMode
                 }) { Text(if (guideMode) "Guide" else "Channels") }
             }
             OutlinedButton(onClick = { picker = Picker.FILTER }, modifier = Modifier.focusRequester(filterFocus)) {
@@ -238,9 +238,11 @@ fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
                         // Standard → Large → Largest → Standard.
                         val prefs = com.strmr.tv.live.LivePrefs
                         DialogChoice("Guide Preview Size: " + when { prefs.guidePreviewLargest -> "Largest"; prefs.guidePreviewLarge -> "Large"; else -> "Standard" }) {
-                            val next = when { prefs.guidePreviewLargest -> 0; prefs.guidePreviewLarge -> 2; else -> 1 }
-                            prefs.guidePreviewLarge = next == 1
-                            prefs.guidePreviewLargest = next == 2
+                            prefs.guidePreviewSetting.override = when {
+                                prefs.guidePreviewLargest -> com.strmr.tv.live.LivePrefs.GuidePreview.SMALL
+                                prefs.guidePreviewLarge -> com.strmr.tv.live.LivePrefs.GuidePreview.LARGEST
+                                else -> com.strmr.tv.live.LivePrefs.GuidePreview.LARGE
+                            }
                         }
                     } else null,
                     DialogChoice(if (store.epgEnabled == true) "Refresh Guide & Channels" else "Refresh Channels") { scope.launch { store.refresh() } },

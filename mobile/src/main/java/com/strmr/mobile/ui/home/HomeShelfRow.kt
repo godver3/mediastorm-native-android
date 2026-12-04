@@ -52,7 +52,10 @@ fun ShelfRow(
     onMenu: (HomeCard) -> Unit,
     onExplore: (ExploreCard) -> Unit,
 ) {
-    val width = if (landscape) HomeMetrics.landscapeWidth() else HomeMetrics.posterWidth()
+    // Card Size, when chosen (on this device or the profile's per-style size), scales the phone's cards from Large.
+    val style = if (landscape) com.strmr.tv.home.ShelfStyle.LANDSCAPE else com.strmr.tv.home.ShelfStyle.POSTER
+    val sizeScale = (com.strmr.tv.home.HomeLayoutStore.styleCardSizes[style] ?: com.strmr.tv.home.HomeLayoutStore.cardSize)?.scale?.toFloat() ?: 1f
+    val width = (if (landscape) HomeMetrics.landscapeWidth() else HomeMetrics.posterWidth()) * sizeScale
     val explore = shelf.explore
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ShelfHeader(shelf.title, onOpen = explore?.let { { onExplore(it) } })

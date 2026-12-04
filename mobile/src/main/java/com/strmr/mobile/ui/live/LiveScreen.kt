@@ -67,7 +67,7 @@ fun LiveScreen(asPage: Boolean) {
     androidx.compose.runtime.LaunchedEffect(store) { com.strmr.tv.live.LiveLineup.register(store) }
     val navigator = LocalNavigator.current
     val prefs = LocalContext.current.getSharedPreferences("strmr", Context.MODE_PRIVATE)
-    var guideMode by rememberSaveable { mutableStateOf(prefs.getBoolean("live.mobile.guide", false)) }
+    var guideMode by rememberSaveable { mutableStateOf(com.strmr.tv.live.LivePrefs.mobileGuideMode.value) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var search by rememberSaveable { mutableStateOf("") }
     // The field's text outlives the store (back from Recordings): filter the new store by it too.
@@ -101,7 +101,7 @@ fun LiveScreen(asPage: Boolean) {
                     listOf(false to "Channels", true to "Guide").forEachIndexed { i, (guide, label) ->
                         SegmentedButton(
                             selected = guideMode == guide,
-                            onClick = { guideMode = guide; prefs.edit().putBoolean("live.mobile.guide", guide).apply() },
+                            onClick = { guideMode = guide; com.strmr.tv.live.LivePrefs.mobileGuideMode.override = guide },
                             shape = SegmentedButtonDefaults.itemShape(i, 2),
                         ) { Text(label) }
                     }

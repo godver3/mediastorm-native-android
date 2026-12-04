@@ -60,6 +60,13 @@ fun DownloadsScreen(asPage: Boolean, onBack: (() -> Unit)? = null, topInset: @Co
         DownloadActions.deleteWatchedIfEnabled()
         OfflineProgress.flush()
     }
+    // Keep Screen Awake: the screen stays on while a download runs and this page is open.
+    val view = androidx.compose.ui.platform.LocalView.current
+    val awake = DownloadSettings.keepScreenAwake && items.any { it.status == DownloadItem.Status.DOWNLOADING }
+    androidx.compose.runtime.DisposableEffect(awake) {
+        view.keepScreenOn = awake
+        onDispose { view.keepScreenOn = false }
+    }
     when {
         settingsOpen -> {
             BackHandler { settingsOpen = false }

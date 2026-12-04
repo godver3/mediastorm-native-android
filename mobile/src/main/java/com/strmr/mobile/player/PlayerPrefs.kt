@@ -25,7 +25,10 @@ object PlayerPrefs {
     private const val BACKGROUND_KEY = "phonePlayerBackgroundAudio"
 
     private var orientationState by mutableStateOf(readOrientation())
-    private var backgroundState by mutableStateOf(prefs.getBoolean(BACKGROUND_KEY, false))
+    /** This device's choice over the profile's `clientUI.playerBackgroundAudio`; off when neither says. */
+    val backgroundSetting = com.strmr.tv.app.deviceOverride(
+        BACKGROUND_KEY, com.strmr.tv.app.OverrideCodec.bool, server = { com.strmr.tv.app.ServerUI.clientUI.playerBackgroundAudio },
+    ) { false }
 
     var orientation: Orientation
         get() = orientationState
@@ -35,11 +38,8 @@ object PlayerPrefs {
         }
 
     var backgroundAudio: Boolean
-        get() = backgroundState
-        set(value) {
-            backgroundState = value
-            prefs.edit().putBoolean(BACKGROUND_KEY, value).apply()
-        }
+        get() = backgroundSetting.value
+        set(value) { backgroundSetting.override = value }
 
     private fun readOrientation(): Orientation =
         prefs.getString(ORIENTATION_KEY, null)?.let { runCatching { Orientation.valueOf(it) }.getOrNull() } ?: Orientation.LANDSCAPE

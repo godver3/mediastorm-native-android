@@ -1,15 +1,15 @@
 package com.strmr.tv.ui.settings
 
-import android.content.Context
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import com.strmr.tv.app.App
+import androidx.compose.ui.graphics.toArgb
+import com.strmr.tv.app.OverrideCodec
+import com.strmr.tv.app.ServerUI
+import com.strmr.tv.app.deviceOverride
 
 /**
  * Settings › Appearance › Background: the colour behind the tabs other than Home and behind
- * pages, on this device. Graphite is the tvOS app's page grey.
+ * pages. This device's choice over the profile's `display.appearance.backgroundColor` (the
+ * nearest of these colours); Graphite, the tvOS app's page grey, when neither says.
  */
 object AppearanceSettings {
     enum class Background(val label: String, val color: Color) {
@@ -22,16 +22,28 @@ object AppearanceSettings {
         BLACK("Black", Color(0xFF000000)),
     }
 
-    private val prefs by lazy { App.context.getSharedPreferences("strmr", Context.MODE_PRIVATE) }
-    private const val KEY = "pageBackground"
+    val setting = deviceOverride(
+        "pageBackground", OverrideCodec.enum<Background>(),
+        server = { fromHex(ServerUI.display.backgroundColor) },
+    ) { Background.GRAPHITE }
 
-    var background by mutableStateOf(
-        prefs.getString(KEY, null)?.let { name -> Background.entries.firstOrNull { it.name == name } } ?: Background.GRAPHITE,
-    )
-        private set
+    val background: Background get() = setting.value
 
-    fun choose(value: Background) {
-        background = value
-        prefs.edit().putString(KEY, value.name).apply()
+    /** Null follows the server. */
+    fun choose(value: Background?) { setting.override = value }
+
+    /** The colour nearest `#RRGGBB` (a name is accepted too); null when unreadable. */
+    fun fromHex(raw: String?): Background? {
+        val text = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        Background.entries.firstOrNull { it.name.equals(text, ignoreCase = true) }?.let { return it }
+        val hex = text.removePrefix("#")
+        if (hex.length != 6) return null
+        val rgb = hex.toIntOrNull(16) ?: return null
+        val r = (rgb shr 16) and 0xFF; val g = (rgb shr 8) and 0xFF; val b = rgb and 0xFF
+        return Background.entries.minBy {
+            val c = it.color.toArgb()
+            val dr = ((c shr 16) and 0xFF) - r; val dg = ((c shr 8) and 0xFF) - g; val db = (c and 0xFF) - b
+            dr * dr + dg * dg + db * db
+        }
     }
 }

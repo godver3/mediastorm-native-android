@@ -1,24 +1,18 @@
 package com.strmr.tv.ui.settings
 
-import android.content.Context
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import com.strmr.tv.app.App
+import com.strmr.tv.app.OverrideCodec
+import com.strmr.tv.app.ServerUI
+import com.strmr.tv.app.deviceOverride
 
 /**
  * Settings › Appearance › Show Clock: the current time at the top right of Home and of the
- * player's chrome, on this device. On by default.
+ * player's chrome. This device's choice over the profile's `clientUI.showClock`; on by default.
  */
 object ClockSettings {
-    private val prefs by lazy { App.context.getSharedPreferences("strmr", Context.MODE_PRIVATE) }
-    private const val KEY = "showClock"
+    val setting = deviceOverride("showClock", OverrideCodec.bool, server = { ServerUI.clientUI.showClock }) { true }
 
-    var enabled by mutableStateOf(prefs.getBoolean(KEY, true))
-        private set
+    val enabled: Boolean get() = setting.value
 
-    fun set(value: Boolean) {
-        enabled = value
-        prefs.edit().putBoolean(KEY, value).apply()
-    }
+    /** Null follows the server. */
+    fun set(value: Boolean?) { setting.override = value }
 }

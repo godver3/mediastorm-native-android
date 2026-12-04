@@ -99,7 +99,7 @@ private fun CarouselTile(card: HomeCard, modifier: Modifier) {
             if (logo != null) {
                 SubcomposeAsyncImage(
                     logo, card.title, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
-                    error = { name() }, modifier = Modifier.size(220.dp, 70.dp),
+                    error = { name() }, modifier = Modifier.size(220.dp * com.strmr.tv.ui.settings.LogoSettings.scale.factor, 70.dp * com.strmr.tv.ui.settings.LogoSettings.scale.factor),
                 )
             } else {
                 name()
