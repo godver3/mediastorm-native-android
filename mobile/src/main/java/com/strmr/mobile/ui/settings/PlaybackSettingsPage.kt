@@ -11,8 +11,6 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.playbackSettings
 import com.strmr.tv.live.LiveHlsPreference
 import com.strmr.tv.player.TrackOverrides
-import com.strmr.tv.ui.settings.AutoSwitchSettings
-import com.strmr.tv.ui.settings.DolbyVisionSettings
 import com.strmr.tv.ui.settings.LanguageChoices
 import com.strmr.tv.ui.settings.CreditsDetectionSettings
 import com.strmr.tv.ui.settings.TrailerSettings
@@ -75,14 +73,10 @@ fun PlaybackSettingsPage() {
             ) { i -> CreditsDetectionSettings.set(i?.let { it == 1 }) }
         }
         SettingsSection("Sources") {
-            EnumOverrideRow("Auto Switch Sources", listOf(false, true), AutoSwitchSettings.setting) { onOff(it) }
             OverrideRow(
                 "Auto-play Trailers", listOf("Off", "On"), TrailerSettings.override?.let { if (it) 1 else 0 },
                 TrailerSettings.serverValue?.let(::onOff), "Behind the details page's header",
             ) { i -> TrailerSettings.set(i?.let { it == 1 }) }
-            SwitchRow(
-                "Dolby Vision Profile 7", DolbyVisionSettings.profile7Enabled, "Convert UHD Blu-ray Dolby Vision so this device can play it",
-            ) { DolbyVisionSettings.setProfile7(it) }
         }
         SettingsSection(
             "Live TV Playback Recovery",

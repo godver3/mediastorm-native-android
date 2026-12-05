@@ -273,10 +273,6 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
             )
         }
         item {
-            OverrideToggleRow("Auto Switch Sources", "Move to another source when the current one fails or keeps stalling",
-                              AutoSwitchSettings.setting, set = AutoSwitchSettings::set)
-        }
-        item {
             ListItem(
                 selected = false,
                 onClick = { com.strmr.tv.app.SettingsSync.useServerDefaults() },
@@ -285,16 +281,6 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
             )
         }
         trackSettingRows()
-        item {
-            val enabled = DolbyVisionSettings.profile7Enabled
-            ListItem(
-                selected = false,
-                onClick = { DolbyVisionSettings.setProfile7(!enabled) },
-                headlineContent = { Text("Dolby Vision Profile 7") },
-                supportingContent = { Text("Convert UHD Blu-ray Dolby Vision so this device can play it") },
-                trailingContent = { Text(if (enabled) "On" else "Off") },
-            )
-        }
         liveHlsResetRow()
         item { Header("Updates") }
         updateRows()
@@ -332,8 +318,10 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
                 },
             )
         }
-        item { Header("Debug") }
-        playbackDebugRows(debugOpen) { debugOpen = !debugOpen }
+        if (PlaybackDebugFlags.ENABLED) {
+            item { Header("Debug") }
+            playbackDebugRows(debugOpen) { debugOpen = !debugOpen }
+        }
     }
 }
 
