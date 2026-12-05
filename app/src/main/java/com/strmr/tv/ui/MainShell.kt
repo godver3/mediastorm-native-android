@@ -41,6 +41,8 @@ import com.strmr.tv.library.ListsTabStore
 import com.strmr.tv.library.WatchlistStore
 import com.strmr.tv.ui.calendar.CalendarScreen
 import com.strmr.tv.ui.home.HomeScreen
+import com.strmr.tv.home.BrowseList
+import com.strmr.tv.ui.lists.ListGridScreen
 import com.strmr.tv.ui.lists.ListsScreen
 import com.strmr.tv.ui.live.LiveScreen
 import com.strmr.tv.ui.recordings.RecordingsScreen
@@ -48,7 +50,6 @@ import com.strmr.tv.ui.sports.SportsScreen
 import com.strmr.tv.ui.search.SearchScreen
 import com.strmr.tv.ui.home.HomeState
 import com.strmr.tv.ui.settings.SettingsScreen
-import com.strmr.tv.ui.watchlist.WatchlistScreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -162,7 +163,8 @@ fun MainShell() {
                 // While the picker is open or the switcher focused, a new view's rows don't take focus.
                 MainTab.HOME -> HomeScreen(home, tabsFocused = { menuFocused || picking || switcherFocused })
                 MainTab.LIVE -> LiveScreen()
-                MainTab.WATCHLIST -> WatchlistScreen()
+                // The full list grid, as on the phones: sorts, type, watch status, genres, A–Z, random.
+                MainTab.WATCHLIST -> ListGridScreen(BrowseList.Watchlist, asTab = true)
                 MainTab.LISTS -> ListsScreen()
                 MainTab.CALENDAR -> CalendarScreen()
                 MainTab.RECORDINGS -> RecordingsScreen()

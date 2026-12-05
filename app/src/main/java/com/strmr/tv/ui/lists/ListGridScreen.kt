@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -43,6 +44,7 @@ import com.strmr.tv.library.TitleActions
 import com.strmr.tv.ui.ChoiceDialog
 import com.strmr.tv.ui.DialogChoice
 import com.strmr.tv.ui.GridCardSizeButton
+import com.strmr.tv.library.WatchlistStore
 import com.strmr.tv.ui.LocalNavigator
 import com.strmr.tv.ui.Page
 import com.strmr.tv.ui.pageBackground
@@ -59,7 +61,7 @@ import kotlinx.coroutines.launch
  * removes a title.
  */
 @Composable
-fun ListGridScreen(list: BrowseList, query: Map<String, String> = emptyMap()) {
+fun ListGridScreen(list: BrowseList, query: Map<String, String> = emptyMap(), asTab: Boolean = false) {
     val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
     val model = remember { ListGridModel(list, query, scope) }
@@ -79,6 +81,17 @@ fun ListGridScreen(list: BrowseList, query: Map<String, String> = emptyMap()) {
     // Only this list's own changes: an add re-reads it, a removal drops the title in place so focus stays near it.
     LaunchedEffect(customId) { model.followItemChanges() }
     LaunchedEffect(model.reloadKey) { model.reload() }
+    // The Watchlist: a title added or removed elsewhere (a details page, a card's menu) re-reads in place.
+    if (list == BrowseList.Watchlist) {
+        val watchlistIds = WatchlistStore.items.map { it.id }
+        var seenIds by remember { mutableStateOf(watchlistIds) }
+        LaunchedEffect(watchlistIds) {
+            if (watchlistIds == seenIds) return@LaunchedEffect
+            seenIds = watchlistIds
+            model.rereadLoaded()
+        }
+        LaunchedEffect(Unit) { WatchlistStore.refresh() }
+    }
     // A title action (Set Aside, hide / unhide, watched) re-reads the loaded part in place, so its
     // state and badges show while focus stays on the card instead of jumping to the controls.
     var seenChanges by remember { mutableIntStateOf(TitleActions.changes) }
@@ -87,9 +100,10 @@ fun ListGridScreen(list: BrowseList, query: Map<String, String> = emptyMap()) {
         seenChanges = TitleActions.changes
         model.rereadLoaded()
     }
-    // Once the first cards are laid out (a frame after they arrive), focus the first.
+    // Once the first cards are laid out (a frame after they arrive), focus the first. Not as a
+    // tab: focus stays on the tab bar while the person moves along it.
     LaunchedEffect(entries.isNotEmpty()) {
-        if (entries.isEmpty()) return@LaunchedEffect
+        if (asTab || entries.isEmpty()) return@LaunchedEffect
         withFrameNanos { }
         runCatching { first.requestFocus() }
     }
@@ -112,7 +126,9 @@ fun ListGridScreen(list: BrowseList, query: Map<String, String> = emptyMap()) {
         }
     }
 
-    Box(Modifier.fillMaxSize().pageBackground()) {
+    // As a tab the page starts below the top bar, and scrolled cards clip there.
+    val page = if (asTab) Modifier.fillMaxSize().padding(top = 76.dp).clipToBounds() else Modifier.fillMaxSize().pageBackground()
+    Box(page) {
         PosterGrid(
             cards,
             first = first,
