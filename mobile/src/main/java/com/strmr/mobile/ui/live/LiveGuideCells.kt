@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.live
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -65,7 +66,7 @@ fun GuideRowCells(
         }
         if (now in start until (start + (totalWidth.value / dpPerMs).toLong())) {
             Box(Modifier.offset(x = ((now - start) * dpPerMs).dp - 1.dp).width(2.dp).fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.primary))
+                    .background(Accent))
         }
     }
 }

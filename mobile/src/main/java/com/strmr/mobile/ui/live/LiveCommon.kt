@@ -1,5 +1,7 @@
 package com.strmr.mobile.ui.live
 
+import com.strmr.tv.ui.settings.AccentColor
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -66,7 +68,7 @@ fun RecordingBadge(recording: Recording, size: Dp = 12.dp) {
     Icon(
         if (running) Icons.Filled.FiberManualRecord else Icons.Filled.Schedule,
         contentDescription = RecordingRules.statusLabel(recording.status),
-        tint = if (running) RecordingRed else MaterialTheme.colorScheme.primary,
+        tint = if (running) RecordingRed else Accent,
         modifier = Modifier.size(size),
     )
 }
@@ -81,8 +83,8 @@ fun Pill(text: String, container: Color, content: Color) {
 /** "NEW" on a programme the guide flags as a first airing. */
 @Composable
 fun NewTag(prominent: Boolean = false) {
-    if (prominent) Pill("NEW", MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
-    else Text("NEW", fontSize = 9.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+    if (prominent) Pill("NEW", Accent, AccentColor.onColor(Accent))
+    else Text("NEW", fontSize = 9.sp, fontWeight = FontWeight.Black, color = Accent)
 }
 
 /** "9:00 PM" in the device's clock format. */

@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.details
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -120,7 +121,7 @@ private fun Message(text: String) =
 
 private fun LazyListScope.section(title: String) = item(key = "section-$title") {
     Text(
-        title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+        title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp),
     )
 }
@@ -130,7 +131,7 @@ private fun TrackRow(title: String, detail: String?, selected: Boolean, onClick:
     ListItem(
         headlineContent = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = detail?.takeIf { it.isNotEmpty() }?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
-        leadingContent = { RadioButton(selected = selected, onClick = null) },
+        leadingContent = { Accented { RadioButton(selected = selected, onClick = null) } },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
     )

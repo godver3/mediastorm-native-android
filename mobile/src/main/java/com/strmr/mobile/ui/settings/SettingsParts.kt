@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.settings
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -70,7 +71,7 @@ fun SettingsPage(title: String, showBack: Boolean = true, large: Boolean = false
 fun SettingsSection(header: String? = null, footer: String? = null, rows: @Composable ColumnScope.() -> Unit) {
     if (header != null) {
         Text(
-            header, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+            header, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 6.dp),
         )
     } else {
@@ -132,7 +133,7 @@ fun PageRow(title: String, key: String, supporting: String? = null, icon: ImageV
 /** An on / off row; the whole row toggles. */
 @Composable
 fun SwitchRow(title: String, checked: Boolean, supporting: String? = null, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
-    SettingsRow(title, supporting, trailing = { Switch(checked, onChange, enabled = enabled) }, enabled = enabled) { onChange(!checked) }
+    SettingsRow(title, supporting, trailing = { Accented { Switch(checked, onChange, enabled = enabled) } }, enabled = enabled) { onChange(!checked) }
 }
 
 /**
@@ -178,7 +179,7 @@ fun ChoiceDialog(title: String, choices: List<String>, selected: Int, onDismiss:
                             .selectable(selected = i == selected, role = Role.RadioButton) { onPick(i) },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = i == selected, onClick = null)
+                        Accented { RadioButton(selected = i == selected, onClick = null) }
                         Text(choice, Modifier.padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge)
                     }
                 }

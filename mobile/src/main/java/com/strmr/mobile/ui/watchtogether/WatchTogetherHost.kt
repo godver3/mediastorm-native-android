@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.watchtogether
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -99,7 +100,7 @@ private fun CreateRoomSheet(target: DetailsTarget, onCreated: (String) -> Unit, 
                     val on = p.id in picked
                     ListItem(
                         headlineContent = { Text(p.name) },
-                        trailingContent = { Checkbox(checked = on, onCheckedChange = null) },
+                        trailingContent = { Accented { Checkbox(checked = on, onCheckedChange = null) } },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         modifier = Modifier.clickable { picked = if (on) picked - p.id else picked + p.id },
                     )

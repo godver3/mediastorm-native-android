@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.live
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -106,7 +107,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(title: String
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
          modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
 }
 
@@ -150,7 +151,7 @@ private fun Header(store: LiveStore, channel: LiveChannel, program: EpgProgram?,
         }
         Text(programDetails(program, now), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (program.isAiring(now)) {
-            LinearProgressIndicator(progress = { program.progress(now) }, modifier = Modifier.fillMaxWidth().height(4.dp))
+            Accented { LinearProgressIndicator(progress = { program.progress(now) }, modifier = Modifier.fillMaxWidth().height(4.dp)) }
         }
         program.description?.takeIf { it.isNotEmpty() }?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

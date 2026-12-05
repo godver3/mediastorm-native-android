@@ -1,5 +1,6 @@
 package com.strmr.mobile.player.ui
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -94,7 +95,7 @@ fun SubtitleSearchSheet(controller: PlayerController, onDone: () -> Unit) {
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 24.dp)) {
             items(languages, key = { it.code }) { option ->
-                FilterChip(selected = option.code == language, onClick = { language = option.code }, label = { Text(option.name) })
+                Accented { FilterChip(selected = option.code == language, onClick = { language = option.code }, label = { Text(option.name) }) }
             }
         }
         Box(Modifier.fillMaxWidth().heightIn(min = 160.dp, max = 520.dp)) {

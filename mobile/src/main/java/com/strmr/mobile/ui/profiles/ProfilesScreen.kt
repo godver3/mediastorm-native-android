@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.profiles
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -143,7 +144,7 @@ private fun ProfileRow(profile: Profile, active: Boolean, busy: Boolean, onClick
         trailingContent = {
             when {
                 busy -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                active -> Icon(Icons.Filled.Check, "Active", tint = MaterialTheme.colorScheme.primary)
+                active -> Icon(Icons.Filled.Check, "Active", tint = Accent)
             }
         },
         modifier = Modifier.clickable(onClick = onClick),

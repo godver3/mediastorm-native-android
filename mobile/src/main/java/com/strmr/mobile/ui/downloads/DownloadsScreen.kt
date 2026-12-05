@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.downloads
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -111,7 +112,7 @@ private fun DownloadsList(
                             DownloadSettings.Sort.entries.forEach { s ->
                                 DropdownMenuItem(
                                     text = { Text(s.label) },
-                                    leadingIcon = { RadioButton(selected = DownloadSettings.sort == s, onClick = null) },
+                                    leadingIcon = { Accented { RadioButton(selected = DownloadSettings.sort == s, onClick = null) } },
                                     onClick = { DownloadSettings.sort = s; sortMenu = false },
                                 )
                             }
@@ -168,7 +169,7 @@ private fun selectedIds(items: List<DownloadItem>, selection: Set<String>): List
 
 @Composable
 fun SectionHeader(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
          modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp))
 }
 

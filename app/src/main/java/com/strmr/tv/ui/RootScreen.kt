@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button
 import androidx.tv.material3.OutlinedButton
@@ -32,7 +33,7 @@ fun RootScreen() {
 
     Box(Modifier.fillMaxSize().background(if (phase == AppSession.Phase.Ready) androidx.compose.ui.graphics.Color.Black else BrandBackground)) {
         when (val p = phase) {
-            AppSession.Phase.Starting -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = Accent)
+            AppSession.Phase.Starting -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
             AppSession.Phase.Server -> ServerConnectScreen()
             AppSession.Phase.Login -> LoginScreen()
             AppSession.Phase.Profiles -> ProfilePickerScreen()

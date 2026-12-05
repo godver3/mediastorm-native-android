@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.onboarding
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -101,11 +102,11 @@ fun ProfilePickerScreen() {
                     headlineContent = { Text("Use this profile automatically") },
                     supportingContent = { Text("Open it at launch without asking") },
                     trailingContent = {
-                        Switch(checked = automatic, onCheckedChange = {
+                        Accented { Switch(checked = automatic, onCheckedChange = {
                             automatic = it
                             // Off forgets the current one straight away, as on the TV.
                             if (!it) session.setAutoProfile(null)
-                        })
+                        }) }
                     },
                     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                     modifier = Modifier.clip(RoundedCornerShape(16.dp)),

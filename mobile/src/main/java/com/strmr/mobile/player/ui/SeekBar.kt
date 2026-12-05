@@ -1,5 +1,6 @@
 package com.strmr.mobile.player.ui
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -84,7 +85,7 @@ fun SeekBar(
     var target by remember { mutableStateOf<Long?>(null) }
     val shown = target ?: position
     val buffered = timeline?.let { barFraction(it.availableMs, duration) } ?: barFraction(controller.player.bufferedPosition, duration)
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = Accent
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val width = maxWidth

@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.downloads
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -104,7 +105,7 @@ private fun DownloadGlyph(item: DownloadItem?) {
         if (item != null && item.isActive) {
             CircularProgressIndicator(
                 progress = { item.progress }, modifier = Modifier.size(32.dp), strokeWidth = 2.5.dp,
-                color = if (item.status == Status.DOWNLOADING) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                color = if (item.status == Status.DOWNLOADING) Accent else MaterialTheme.colorScheme.outline,
             )
         }
         Icon(icon, contentDescription = caption(item), modifier = Modifier.size(if (item?.isActive == true) 16.dp else 24.dp))

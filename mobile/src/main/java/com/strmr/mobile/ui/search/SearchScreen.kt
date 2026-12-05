@@ -1,5 +1,7 @@
 package com.strmr.mobile.ui.search
 
+import com.strmr.mobile.ui.theme.Accent
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -134,7 +136,7 @@ private fun SearchContent(modifier: Modifier) {
                     IconToggleButton(checked = aiMode, onCheckedChange = { query = ""; ai.toggle() }) {
                         Icon(
                             AppIcons.Sparkles, if (aiMode) "Turn off AI search" else "AI search",
-                            tint = if (aiMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = if (aiMode) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -146,7 +148,7 @@ private fun SearchContent(modifier: Modifier) {
         }
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SearchScope.entries.forEach { s ->
-                FilterChip(selected = scope == s, onClick = { scope = s }, label = { Text(s.label) })
+                Accented { FilterChip(selected = scope == s, onClick = { scope = s }, label = { Text(s.label) }) }
             }
         }
         LazyVerticalGrid(

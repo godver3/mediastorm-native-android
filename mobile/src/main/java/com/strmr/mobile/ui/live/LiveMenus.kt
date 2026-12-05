@@ -1,5 +1,7 @@
 package com.strmr.mobile.ui.live
 
+import com.strmr.mobile.ui.theme.Accent
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -48,7 +50,7 @@ fun LiveSourceMenu(store: LiveStore) {
     var open by remember { mutableStateOf(false) }
     IconButton(onClick = { open = true }) {
         Icon(Icons.Filled.SettingsInputAntenna, contentDescription = "Source",
-             tint = if (store.sourceId != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+             tint = if (store.sourceId != null) Accent else MaterialTheme.colorScheme.onSurfaceVariant)
     }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
         val options = listOf<Pair<String?, String>>(null to "All Sources") + store.sources.map { it.id to it.name }
@@ -75,7 +77,7 @@ fun LiveMoreMenu(store: LiveStore, onRefresh: () -> Unit, onRecordings: () -> Un
         }
         DropdownMenuItem(
             text = { Text("Show Hidden Channels") },
-            trailingIcon = { Checkbox(checked = store.showHidden, onCheckedChange = null) },
+            trailingIcon = { Accented { Checkbox(checked = store.showHidden, onCheckedChange = null) } },
             onClick = { store.showHidden = !store.showHidden },
         )
         DropdownMenuItem(

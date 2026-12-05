@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -30,7 +31,7 @@ fun PickerDialog(title: String, options: List<String>, selected: Int, onPick: (I
                 itemsIndexed(options) { i, option ->
                     ListItem(
                         headlineContent = { Text(option) },
-                        leadingContent = { RadioButton(selected = i == selected, onClick = null) },
+                        leadingContent = { Accented { RadioButton(selected = i == selected, onClick = null) } },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         modifier = Modifier.clickable { onDismiss(); onPick(i) },
                     )

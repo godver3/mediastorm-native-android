@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.library
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -116,8 +117,8 @@ fun LibraryShowScreen(entry: LibraryEntry) {
             if (seasons.size > 1) item(key = "seasons") {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(seasons, key = { it.seasonNumber }) { s ->
-                        FilterChip(selected = s.seasonNumber == season?.seasonNumber, onClick = { selected = s.seasonNumber },
-                                   label = { Text(seasonName(s.seasonNumber)) })
+                        Accented { FilterChip(selected = s.seasonNumber == season?.seasonNumber, onClick = { selected = s.seasonNumber },
+                                   label = { Text(seasonName(s.seasonNumber)) }) }
                     }
                 }
             }

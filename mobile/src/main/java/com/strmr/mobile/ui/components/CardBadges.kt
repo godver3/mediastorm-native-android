@@ -1,5 +1,7 @@
 package com.strmr.mobile.ui.components
 
+import com.strmr.mobile.ui.theme.Accent
+import com.strmr.tv.ui.settings.AccentColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,8 +75,8 @@ fun CardBadges(card: HomeCard, modifier: Modifier = Modifier, wide: Boolean = fa
 @Composable
 fun NewBadge(badge: NewEpisodeBadge, modifier: Modifier = Modifier) {
     Text(
-        "NEW", color = if (badge.ready) Color.Black else Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-        modifier = modifier.background(if (badge.ready) Color(0xFFF5B400) else Scrim, RoundedCornerShape(50))
+        "NEW", color = if (badge.ready) AccentColor.onColor(Accent) else Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+        modifier = modifier.background(if (badge.ready) Accent else Scrim, RoundedCornerShape(50))
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }

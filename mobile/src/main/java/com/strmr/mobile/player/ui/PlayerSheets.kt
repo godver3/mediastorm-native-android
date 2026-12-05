@@ -1,5 +1,6 @@
 package com.strmr.mobile.player.ui
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -118,7 +119,7 @@ fun ChoiceSheet(title: String, choices: List<MenuChoice>, empty: String) {
         itemsIndexed(choices) { index, choice ->
             if (choice.section != null && choice.section != choices.getOrNull(index - 1)?.section) {
                 Text(
-                    choice.section!!, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                    choice.section!!, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 24.dp, top = if (index == 0) 4.dp else 16.dp, bottom = 4.dp),
                 )
             }
@@ -128,7 +129,7 @@ fun ChoiceSheet(title: String, choices: List<MenuChoice>, empty: String) {
                 leadingContent = {
                     Icon(
                         Icons.Filled.Check, contentDescription = if (choice.selected) "Selected" else null,
-                        tint = if (choice.selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        tint = if (choice.selected) Accent else Color.Transparent,
                     )
                 },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),

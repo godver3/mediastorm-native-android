@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.components
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -104,7 +105,7 @@ fun AddToListSheet(target: DetailsTarget, onDismiss: () -> Unit) {
                                 Icon(
                                     if (member) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
                                     contentDescription = if (member) "In list" else "Not in list",
-                                    tint = if (member) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = if (member) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             },
                             trailingContent = {

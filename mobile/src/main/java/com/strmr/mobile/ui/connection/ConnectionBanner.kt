@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.connection
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -60,7 +61,7 @@ fun ConnectionBanner(inDownloads: Boolean = false, modifier: Modifier = Modifier
         val (icon, title, subtitle) = content ?: return@AnimatedVisibility
         Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
             Row(modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, null, tint = if (status == Status.Online) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                Icon(icon, null, tint = if (status == Status.Online) Accent else MaterialTheme.colorScheme.error)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleSmall)

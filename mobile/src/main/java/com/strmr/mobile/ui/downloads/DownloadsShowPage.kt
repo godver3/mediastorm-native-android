@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.downloads
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -67,7 +68,7 @@ fun DownloadShowRow(episodes: List<DownloadItem>, prompts: DownloadPrompts, sele
     val first = episodes[0]
     ListItem(
         modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = { prompts.confirmDelete(episodes.map { it.id }) }),
-        leadingContent = { if (selected != null) Checkbox(selected, onCheckedChange = { onClick() }) else DownloadPoster(first) },
+        leadingContent = { if (selected != null) Accented { Checkbox(selected, onCheckedChange = { onClick() }) } else DownloadPoster(first) },
         headlineContent = { Text(first.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
             Text((if (episodes.size == 1) "1 episode" else "${episodes.size} episodes") + " · " +

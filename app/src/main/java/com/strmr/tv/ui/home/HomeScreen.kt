@@ -53,7 +53,6 @@ import com.strmr.tv.home.ShelfTransition
 import com.strmr.tv.library.TitleActions
 import com.strmr.tv.library.WatchlistStore
 import com.strmr.tv.player.PlaybackCoordinator
-import com.strmr.tv.ui.Accent
 import com.strmr.tv.ui.ContentMargin
 import com.strmr.tv.ui.LocalNavigator
 import com.strmr.tv.ui.MessageDialog
@@ -240,7 +239,7 @@ private fun HomeStatus(store: HomeStore, modifier: Modifier): Boolean {
     when {
         store.loadError != null -> Text(store.loadError!!, color = Color(0xFFFF6B6B), modifier = modifier.padding(horizontal = ContentMargin))
         store.isLoading && store.slots.isEmpty() ->
-            Box(modifier.padding(horizontal = ContentMargin)) { CircularProgressIndicator(color = Accent) }
+            Box(modifier.padding(horizontal = ContentMargin)) { CircularProgressIndicator(color = Color.White) }
         store.slots.isEmpty() -> Text(
             if (store.view == HomeViews.ALL) "Nothing on Home yet. Turn on rows in the web UI."
             else "Nothing on this page yet. Add rows to it in the web UI.",

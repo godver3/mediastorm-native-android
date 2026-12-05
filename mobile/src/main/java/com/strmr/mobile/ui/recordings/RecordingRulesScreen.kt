@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.recordings
 
+import com.strmr.mobile.ui.theme.Accented
 import com.strmr.tv.ui.recordings.RecordingRulesModel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,7 +89,7 @@ fun RecordingRulesScreen() {
                     headlineContent = { Text(rule.pattern, maxLines = 2) },
                     overlineContent = { Text(if (rule.isRegex) "REGEX" else "TITLE") },
                     supportingContent = { Text(RecordingRulesModel.summary(rule)) },
-                    trailingContent = { Switch(rule.enabled, { model.setEnabled(rule, it) }, enabled = !model.busy) },
+                    trailingContent = { Accented { Switch(rule.enabled, { model.setEnabled(rule, it) }, enabled = !model.busy) } },
                     modifier = Modifier.clickable { editing = rule.id },
                 )
             }
@@ -116,7 +117,7 @@ fun RecordingRulesScreen() {
 
 @Composable
 private fun Header(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
          modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp))
 }
 

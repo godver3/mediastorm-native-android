@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.components
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -46,7 +47,7 @@ fun showsProgress(progress: Float): Boolean = progress > 0f && progress < 0.9f
 @Composable
 fun ProgressLine(progress: Float, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.3f))) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceIn(0f, 1f)).background(MaterialTheme.colorScheme.primary))
+        Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceIn(0f, 1f)).background(Accent))
     }
 }
 

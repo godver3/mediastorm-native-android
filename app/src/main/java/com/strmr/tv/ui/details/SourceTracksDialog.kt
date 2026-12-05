@@ -41,7 +41,6 @@ import androidx.tv.material3.Text
 import com.strmr.tv.api.TrackProbe
 import com.strmr.tv.player.ManualTrackChoice
 import com.strmr.tv.player.ManualTracks
-import com.strmr.tv.ui.Accent
 import com.strmr.tv.ui.ignoreHeldSelect
 
 /**
@@ -94,7 +93,7 @@ fun SourceTracksDialog(
                     when {
                         state.probe == null -> Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp),
                                                    verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(Modifier.size(20.dp), color = Accent, strokeWidth = 2.dp)
+                            CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
                             Text("Loading tracks…", color = Color.White.copy(alpha = 0.7f))
                         }
                         state.probe is TrackProbe.Failed -> Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

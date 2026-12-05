@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.recordings
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,7 +93,7 @@ fun RecordingsScreen(asPage: Boolean) {
             )
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(RecordingFilter.entries) { f ->
-                    FilterChip(selected = state.filter == f, onClick = { state.filter = f }, label = { Text("${f.label}  ${state.count(f)}") })
+                    Accented { FilterChip(selected = state.filter == f, onClick = { state.filter = f }, label = { Text("${f.label}  ${state.count(f)}") }) }
                 }
                 if (state.channels.size > 1) item { ChannelChip(state) }
             }
@@ -108,7 +109,7 @@ fun RecordingsScreen(asPage: Boolean) {
                         RecordingActions.sections(state.narrowed, state.filter).forEach { (filter, list) ->
                             if (state.filter == RecordingFilter.ALL) {
                                 item(key = "h-${filter.name}") {
-                                    Text(filter.label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+                                    Text(filter.label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                          modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp))
                                 }
                             }
@@ -141,11 +142,11 @@ fun RecordingsScreen(asPage: Boolean) {
 private fun ChannelChip(state: RecordingsState) {
     var open by remember { mutableStateOf(false) }
     Box {
-        FilterChip(
+        Accented { FilterChip(
             selected = state.channel != null, onClick = { open = true },
             label = { Text(state.channel ?: "All Channels") },
             trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
-        )
+        ) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(text = { Text("All Channels") }, onClick = { state.channel = null; open = false })
             state.channels.forEach { name ->

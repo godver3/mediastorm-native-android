@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.lists
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -91,10 +92,10 @@ fun BrowseFilterChips(model: ListGridModel, modifier: Modifier = Modifier) {
 private fun MenuChip(label: String, selected: Boolean, choices: List<String>, current: Int, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        FilterChip(
+        Accented { FilterChip(
             selected = selected, onClick = { open = true }, label = { Text(label) },
             trailingIcon = { Icon(Icons.Filled.ArrowDropDown, null) },
-        )
+        ) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             choices.forEachIndexed { i, choice ->
                 DropdownMenuItem(
@@ -113,10 +114,10 @@ private fun MenuChip(label: String, selected: Boolean, choices: List<String>, cu
 private fun GenreChip(genres: List<String>, chosen: Set<String>, onChange: (Set<String>) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val label = when (chosen.size) { 0 -> "Any Genre"; 1 -> chosen.first(); else -> "${chosen.size} Genres" }
-    FilterChip(
+    Accented { FilterChip(
         selected = chosen.isNotEmpty(), onClick = { open = true }, label = { Text(label) },
         trailingIcon = { Icon(Icons.Filled.ArrowDropDown, null) },
-    )
+    ) }
     if (!open) return
     ModalBottomSheet(onDismissRequest = { open = false }) {
         Row(Modifier.padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -128,7 +129,7 @@ private fun GenreChip(genres: List<String>, chosen: Set<String>, onChange: (Set<
                 val on = genre in chosen
                 ListItem(
                     headlineContent = { Text(genre) },
-                    trailingContent = { Checkbox(checked = on, onCheckedChange = null) },
+                    trailingContent = { Accented { Checkbox(checked = on, onCheckedChange = null) } },
                     modifier = Modifier.clickable { onChange(if (on) chosen - genre else chosen + genre) },
                 )
             }
@@ -140,9 +141,9 @@ private fun GenreChip(genres: List<String>, chosen: Set<String>, onChange: (Set<
 @Composable
 fun LetterStrip(modifier: Modifier, letters: List<String>, selected: String?, onSelect: (String?) -> Unit) {
     LazyRow(modifier, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        item { FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text("All") }) }
+        item { Accented { FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text("All") }) } }
         items(letters, key = { it }) { letter ->
-            FilterChip(selected = selected == letter, onClick = { onSelect(letter) }, label = { Text(letter) })
+            Accented { FilterChip(selected = selected == letter, onClick = { onSelect(letter) }, label = { Text(letter) }) }
         }
     }
 }

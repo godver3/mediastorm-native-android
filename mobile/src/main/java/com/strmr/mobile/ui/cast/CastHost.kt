@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.cast
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -80,7 +81,7 @@ fun CastNowPlayingBar() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Icon(Icons.Filled.CastConnected, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Filled.CastConnected, null, Modifier.size(22.dp), tint = Accent)
                 Column(Modifier.weight(1f)) {
                     Text(cast.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                          maxLines = 1, overflow = TextOverflow.Ellipsis)

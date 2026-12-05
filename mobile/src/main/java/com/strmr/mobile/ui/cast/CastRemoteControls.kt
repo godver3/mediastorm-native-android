@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.cast
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -94,7 +95,7 @@ private fun Timeline(cast: ActiveCast) {
     }
     val position = scrubbing?.toDouble() ?: if (duration > 0) cast.state.position.coerceAtMost(duration) else cast.state.position
     Column(Modifier.fillMaxWidth()) {
-        Slider(
+        Accented { Slider(
             value = position.toFloat(),
             onValueChange = { scrubbing = it },
             onValueChangeFinished = {
@@ -103,7 +104,7 @@ private fun Timeline(cast: ActiveCast) {
             },
             valueRange = 0f..duration.toFloat().coerceAtLeast(1f),
             enabled = cast.canSeek && duration > 0,
-        )
+        ) }
         Row(Modifier.fillMaxWidth()) {
             val style = MaterialTheme.typography.labelMedium
             val color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -131,7 +132,7 @@ private fun Volume(cast: ActiveCast) {
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.AutoMirrored.Filled.VolumeDown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Slider(
+        Accented { Slider(
             value = dragging ?: current,
             onValueChange = { dragging = it },
             onValueChangeFinished = {
@@ -139,7 +140,7 @@ private fun Volume(cast: ActiveCast) {
                 settling += 1
             },
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-        )
+        ) }
         Icon(Icons.AutoMirrored.Filled.VolumeUp, "TV volume", tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

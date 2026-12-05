@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.cast
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -85,7 +86,7 @@ fun CastDevicePicker(onPick: (CastDevice) -> Unit, onShowRemote: () -> Unit, onD
                     ListItem(
                         headlineContent = { Text(active.title, maxLines = 1) },
                         supportingContent = { Text("Playing on ${active.device.name}") },
-                        leadingContent = { Icon(Icons.Filled.CastConnected, null, tint = MaterialTheme.colorScheme.primary) },
+                        leadingContent = { Icon(Icons.Filled.CastConnected, null, tint = Accent) },
                         trailingContent = { Icon(Icons.Filled.ChevronRight, null) },
                         modifier = Modifier.clickable(onClick = onShowRemote),
                         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -119,7 +120,7 @@ private fun LazyListScope.header(title: String, searching: Boolean = false) = it
 private fun SectionHeader(title: String, searching: Boolean = false) {
     Row(Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+        Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
         if (searching) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
     }
 }
@@ -137,7 +138,7 @@ private fun LazyListScope.devices(
                 Icon(if (device.kind == CastDevice.Kind.GOOGLE_CAST) Icons.Filled.Cast else Icons.Filled.Tv, null,
                      tint = MaterialTheme.colorScheme.primary)
             },
-            trailingContent = { if (active?.device?.id == device.id) Icon(Icons.Filled.Check, "Casting", tint = MaterialTheme.colorScheme.primary) },
+            trailingContent = { if (active?.device?.id == device.id) Icon(Icons.Filled.Check, "Casting", tint = Accent) },
             modifier = Modifier.clickable { onPick(device) },
             colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         )

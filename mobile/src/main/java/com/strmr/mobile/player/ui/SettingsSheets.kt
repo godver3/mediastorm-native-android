@@ -1,5 +1,6 @@
 package com.strmr.mobile.player.ui
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,7 +68,7 @@ fun SettingsSheet(controller: PlayerController, ui: PlayerUiState, tablet: Boole
             headlineContent = { Text("Background Audio") },
             supportingContent = { Text("Keep playing when you leave the app") },
             leadingContent = { Icon(Icons.Filled.Headphones, contentDescription = null) },
-            trailingContent = { Switch(checked = PlayerPrefs.backgroundAudio, onCheckedChange = { PlayerPrefs.backgroundAudio = it }) },
+            trailingContent = { Accented { Switch(checked = PlayerPrefs.backgroundAudio, onCheckedChange = { PlayerPrefs.backgroundAudio = it }) } },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             modifier = Modifier.clickable { PlayerPrefs.backgroundAudio = !PlayerPrefs.backgroundAudio },
         )

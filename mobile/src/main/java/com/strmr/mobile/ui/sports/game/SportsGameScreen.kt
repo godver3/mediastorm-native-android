@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports.game
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -152,7 +153,7 @@ private fun Page(
         Actions(page, spoilers, onWatch)
         if (tabs.isNotEmpty()) {
             PrimaryScrollableTabRow(selectedTabIndex = tabs.indexOf(shown).coerceAtLeast(0), edgePadding = PageMargin) {
-                tabs.forEach { tab -> Tab(selected = tab == shown, onClick = { onPick(tab) }, text = { Text(tab.label(page.kind)) }) }
+                tabs.forEach { tab -> Accented { Tab(selected = tab == shown, onClick = { onPick(tab) }, text = { Text(tab.label(page.kind)) }) } }
             }
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = PageMargin), verticalArrangement = Arrangement.spacedBy(16.dp)) {

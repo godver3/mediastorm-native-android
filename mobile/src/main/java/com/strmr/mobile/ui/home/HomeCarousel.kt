@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.home
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -119,7 +120,7 @@ private fun PageDots(count: Int, current: Int, modifier: Modifier) {
         repeat(count) { i ->
             Box(
                 Modifier.size(if (i == current) 8.dp else 6.dp).clip(CircleShape)
-                    .background(if (i == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                    .background(if (i == current) Accent else MaterialTheme.colorScheme.outlineVariant),
             )
         }
     }

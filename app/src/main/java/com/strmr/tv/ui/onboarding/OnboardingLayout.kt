@@ -96,7 +96,7 @@ fun BusyButton(title: String, busy: Boolean, enabled: Boolean = true, modifier: 
     Button(onClick = { if (!busy) onClick() }, enabled = enabled, modifier = modifier) {
         Box(Modifier.widthIn(min = 140.dp), contentAlignment = Alignment.Center) {
             Text(title, modifier = Modifier.alpha(if (busy) 0f else 1f))
-            if (busy) CircularProgressIndicator(Modifier.size(18.dp), color = Accent, strokeWidth = 2.dp)
+            if (busy) CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
         }
     }
 }

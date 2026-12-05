@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.live
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -103,8 +104,8 @@ private fun ChannelRow(store: LiveStore, channel: LiveChannel, now: Long, modifi
                     if (current.isNew) NewTag()
                     Text(current.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                LinearProgressIndicator(progress = { current.progress(now) }, modifier = Modifier.fillMaxWidth().height(3.dp),
-                                        drawStopIndicator = {})
+                Accented { LinearProgressIndicator(progress = { current.progress(now) }, modifier = Modifier.fillMaxWidth().height(3.dp),
+                                        drawStopIndicator = {}) }
                 next?.let {
                     Text("Next: ${clock(it.startMs)} ${it.title}", style = MaterialTheme.typography.bodySmall,
                          color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)

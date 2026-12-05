@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.strmr.tv.api.Season
@@ -37,8 +38,8 @@ fun SeasonPill(seasons: List<Season>, current: Season, onSelect: (Int) -> Unit) 
             onClick = { open = true },
             enabled = many,
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            color = Color.White.copy(alpha = 0.12f),
+            contentColor = Color.White,
         ) {
             Row(
                 Modifier.padding(start = 16.dp, end = if (many) 10.dp else 16.dp, top = 8.dp, bottom = 8.dp),
@@ -70,8 +71,8 @@ private fun CountBadge(count: Int) {
         "$count",
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onPrimary,
-        modifier = Modifier.background(MaterialTheme.colorScheme.primary, CircleShape).padding(horizontal = 7.dp, vertical = 2.dp),
+        color = Color.White,
+        modifier = Modifier.background(Color.White.copy(alpha = 0.15f), CircleShape).padding(horizontal = 6.dp, vertical = 1.dp),
     )
 }
 

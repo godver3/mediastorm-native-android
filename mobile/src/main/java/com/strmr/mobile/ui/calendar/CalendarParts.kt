@@ -1,5 +1,8 @@
 package com.strmr.mobile.ui.calendar
 
+import com.strmr.tv.ui.settings.AccentColor
+import com.strmr.mobile.ui.theme.Accent
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +48,7 @@ import java.util.Locale
 fun CategoryChips(selected: CalendarCategory, onSelect: (CalendarCategory) -> Unit) {
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(CalendarCategory.entries, key = { it.name }) { category ->
-            FilterChip(selected = category == selected, onClick = { onSelect(category) }, label = { Text(category.label) })
+            Accented { FilterChip(selected = category == selected, onClick = { onSelect(category) }, label = { Text(category.label) }) }
         }
     }
 }
@@ -69,10 +72,10 @@ fun DayStrip(days: List<CalendarDay>, selected: String?, onDay: (String) -> Unit
         items(days, key = { it.key }) { day ->
             val isSelected = day.key == selected
             val date = CalendarModel.parse(day.key)
-            val content = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+            val content = if (isSelected) AccentColor.onColor(Accent) else MaterialTheme.colorScheme.onSurface
             Column(
                 Modifier.size(width = 46.dp, height = 58.dp).clip(RoundedCornerShape(12.dp))
-                    .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .background(if (isSelected) Accent else MaterialTheme.colorScheme.surfaceContainerHigh)
                     .clickable { onDay(day.key) },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,

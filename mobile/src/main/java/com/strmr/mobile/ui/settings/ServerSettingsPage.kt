@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.settings
 
+import com.strmr.mobile.ui.theme.Accent
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.material.icons.Icons
@@ -96,7 +97,7 @@ fun ServerSettingsPage() {
             SettingsRow("Status", detail, trailing = {
                 when (val h = health) {
                     Health.Checking -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                    Health.Connected -> Icon(Icons.Filled.CheckCircle, "Connected", tint = MaterialTheme.colorScheme.primary)
+                    Health.Connected -> Icon(Icons.Filled.CheckCircle, "Connected", tint = Accent)
                     is Health.Unreachable -> Icon(Icons.Filled.Warning, h.message, tint = MaterialTheme.colorScheme.error)
                 }
             }) { check() }

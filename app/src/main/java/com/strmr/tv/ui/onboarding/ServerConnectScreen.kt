@@ -38,7 +38,6 @@ import com.strmr.tv.auth.DiscoveredServer
 import com.strmr.tv.auth.ServerAddress
 import com.strmr.tv.auth.ServerBrowser
 import com.strmr.tv.remote.RemoteAccess
-import com.strmr.tv.ui.Accent
 import kotlinx.coroutines.launch
 
 /**
@@ -177,7 +176,7 @@ private fun DiscoveredServerList(servers: List<DiscoveredServer>, busyId: String
                 supportingContent = server.version?.let { { Text("MediaStorm $it") } },
                 leadingContent = { Icon(Icons.Filled.Home, contentDescription = null) },
                 trailingContent = if (busyId == server.id) {
-                    { CircularProgressIndicator(Modifier.size(18.dp), color = Accent, strokeWidth = 2.dp) }
+                    { CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp) }
                 } else null,
             )
         }

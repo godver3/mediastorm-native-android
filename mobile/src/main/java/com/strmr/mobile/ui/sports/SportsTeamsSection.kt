@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -79,7 +80,7 @@ fun SportsTeamsDialogs(state: SportsTeamsSectionState, teamIds: List<String>) {
                         val followed = SportsTeamFollows.isFollowed(teamIds, league.id, row.id)
                         ListItem(
                             headlineContent = { Text(row.name) },
-                            leadingContent = { Checkbox(checked = followed, onCheckedChange = null) },
+                            leadingContent = { Accented { Checkbox(checked = followed, onCheckedChange = null) } },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                             modifier = Modifier.clickable { state.toggle(league.id, row.id, row.name, follow = !followed) },
                         )

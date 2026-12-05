@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.live
 
+import com.strmr.mobile.ui.theme.Accented
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -99,11 +100,11 @@ fun LiveScreen(asPage: Boolean) {
             if (store.epgEnabled == true) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
                     listOf(false to "Channels", true to "Guide").forEachIndexed { i, (guide, label) ->
-                        SegmentedButton(
+                        Accented { SegmentedButton(
                             selected = guideMode == guide,
                             onClick = { guideMode = guide; com.strmr.tv.live.LivePrefs.mobileGuideMode.override = guide },
                             shape = SegmentedButtonDefaults.itemShape(i, 2),
-                        ) { Text(label) }
+                        ) { Text(label) } }
                     }
                 }
             }
@@ -170,17 +171,17 @@ fun LiveScreen(asPage: Boolean) {
 private fun FilterChips(store: LiveStore) {
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            FilterChip(selected = store.filter == LiveFilter.All, onClick = { store.filter = LiveFilter.All }, label = { Text("All") })
+            Accented { FilterChip(selected = store.filter == LiveFilter.All, onClick = { store.filter = LiveFilter.All }, label = { Text("All") }) }
         }
         item {
-            FilterChip(
+            Accented { FilterChip(
                 selected = store.filter == LiveFilter.Favorites, onClick = { store.toggleFavoritesOnly() },
                 label = { Text("Favorites") },
                 leadingIcon = { Icon(Icons.Filled.Star, contentDescription = null, tint = FavoriteYellow) },
-            )
+            ) }
         }
         items(store.categories, key = { it }) { name ->
-            FilterChip(selected = name in store.filter.categories, onClick = { store.toggleCategory(name) }, label = { Text(name) })
+            Accented { FilterChip(selected = name in store.filter.categories, onClick = { store.toggleCategory(name) }, label = { Text(name) }) }
         }
     }
 }

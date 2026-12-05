@@ -54,7 +54,6 @@ import com.strmr.tv.api.sourceHealth
 import com.strmr.tv.library.LibraryVersion
 import com.strmr.tv.player.ManualSourceTracks
 import com.strmr.tv.player.SourceSwitchRules
-import com.strmr.tv.ui.Accent
 import com.strmr.tv.ui.BrandBackground
 import com.strmr.tv.ui.library.LibraryVersionItem
 
@@ -180,7 +179,7 @@ fun SourcePicker(
                 when {
                     loading -> item {
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(Modifier.size(20.dp), color = Accent, strokeWidth = 2.dp)
+                            CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
                             Text("Searching sources…", color = Color.White.copy(alpha = 0.6f))
                         }
                     }

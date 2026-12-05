@@ -1,5 +1,7 @@
 package com.strmr.mobile.ui.downloads
 
+import com.strmr.mobile.ui.theme.Accent
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -126,7 +128,7 @@ private fun DownloadListItem(
     ListItem(
         modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick),
         leadingContent = {
-            if (selected != null) Checkbox(checked = selected, onCheckedChange = { onClick() }) else DownloadPoster(item)
+            if (selected != null) Accented { Checkbox(checked = selected, onCheckedChange = { onClick() }) } else DownloadPoster(item)
         },
         headlineContent = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
@@ -149,10 +151,10 @@ private fun StatusLine(item: DownloadItem) {
         Status.FAILED -> Text(item.errorMessage ?: "Download failed", style = MaterialTheme.typography.bodySmall,
                               color = MaterialTheme.colorScheme.error, maxLines = 2)
         else -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            LinearProgressIndicator(
+            Accented { LinearProgressIndicator(
                 progress = { item.progress }, modifier = Modifier.fillMaxWidth(),
-                color = if (item.status == Status.DOWNLOADING) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-            )
+                color = if (item.status == Status.DOWNLOADING) Accent else MaterialTheme.colorScheme.outline,
+            ) }
             Text(DownloadFormat.progressLine(item), style = MaterialTheme.typography.bodySmall, maxLines = 1)
         }
     }
@@ -168,7 +170,7 @@ private fun symbol(item: DownloadItem) = when (item.status) {
 
 @Composable
 private fun symbolTint(item: DownloadItem) = when (item.status) {
-    Status.DOWNLOADING, Status.COMPLETED -> MaterialTheme.colorScheme.primary
+    Status.DOWNLOADING, Status.COMPLETED -> Accent
     Status.FAILED -> MaterialTheme.colorScheme.error
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }

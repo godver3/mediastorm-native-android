@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.recordings
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,7 +51,7 @@ private val FailedOrange = Color(0xFFFF9F0A)
 /** A status's colour and symbol, as the iPhone list. */
 @Composable
 fun statusColor(status: String): Color = when (status) {
-    "pending" -> MaterialTheme.colorScheme.primary
+    "pending" -> Accent
     "starting", "running" -> RecordingRed
     "completed" -> CompletedGreen
     "cancelled" -> MaterialTheme.colorScheme.onSurfaceVariant

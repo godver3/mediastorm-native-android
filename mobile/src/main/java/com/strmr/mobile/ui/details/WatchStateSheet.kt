@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.details
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -150,7 +151,7 @@ fun WatchStateSheet(model: DetailsModel, episode: Episode?, onDismiss: () -> Uni
 
 private fun LazyListScope.section(title: String) = item {
     Text(
-        title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+        title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp),
     )
 }
@@ -177,7 +178,7 @@ private fun SeasonToggle(season: Season, aired: List<Episode>, isWatched: (Episo
         supportingContent = if (watchedCount in 1 until season.episodes.size) {
             { Text("$watchedCount of ${season.episodes.size} watched") }
         } else null,
-        trailingContent = if (complete) { { Icon(Icons.Filled.Check, contentDescription = "Watched", tint = MaterialTheme.colorScheme.primary) } } else null,
+        trailingContent = if (complete) { { Icon(Icons.Filled.Check, contentDescription = "Watched", tint = Accent) } } else null,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(enabled = aired.isNotEmpty() || watchedCount > 0) {
             if (complete) apply(false, season.episodes) else apply(true, aired)

@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.shell
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -103,12 +104,12 @@ fun MainScaffold() {
             Row(Modifier.fillMaxSize()) {
                 NavigationRail {
                     sections.forEach { s ->
-                        NavigationRailItem(
+                        Accented { NavigationRailItem(
                             selected = navigator.section == s,
                             onClick = { navigator.select(s) },
                             icon = { Icon(if (navigator.section == s) s.selectedIcon else s.icon, null) },
                             label = { Text(s.title) },
-                        )
+                        ) }
                     }
                 }
                 androidx.compose.foundation.layout.Column(Modifier.weight(1f).fillMaxSize()) {
@@ -123,12 +124,12 @@ fun MainScaffold() {
 
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.SectionBarItem(s: Section, navigator: Navigator) {
-    NavigationBarItem(
+    Accented { NavigationBarItem(
         selected = navigator.section == s,
         onClick = { navigator.select(s) },
         icon = { Icon(if (navigator.section == s) s.selectedIcon else s.icon, null) },
         label = { Text(s.title) },
-    )
+    ) }
 }
 
 /** The section's top page (or its root), each kept in a saveable state slot so scroll survives. */

@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.onboarding
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.background
@@ -106,7 +107,7 @@ fun PinSheet(profile: Profile, verify: suspend (String) -> PinVerification, onCa
                     val filled = i < digits.length
                     Box(
                         Modifier.size(14.dp).clip(CircleShape)
-                            .then(if (filled) Modifier.background(MaterialTheme.colorScheme.primary) else Modifier)
+                            .then(if (filled) Modifier.background(Accent) else Modifier)
                             .border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape),
                     )
                 }

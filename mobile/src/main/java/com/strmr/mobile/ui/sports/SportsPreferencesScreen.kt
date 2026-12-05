@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -94,7 +95,7 @@ fun SportsPreferencesScreen() {
                             val followed = league.followId in current.preferences.competitionIds
                             ListItem(
                                 headlineContent = { Text(league.label) },
-                                trailingContent = { Switch(followed, { toggle(league) }, enabled = !saving) },
+                                trailingContent = { Accented { Switch(followed, { toggle(league) }, enabled = !saving) } },
                             )
                         }
                     }
@@ -107,7 +108,7 @@ fun SportsPreferencesScreen() {
 
 @Composable
 internal fun Heading(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
          modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp))
 }
 

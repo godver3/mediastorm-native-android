@@ -109,7 +109,7 @@ private fun SourceList(request: DownloadRequest, onPick: (SourceResult) -> Unit)
             item {
                 val header = request.season?.let { "Packs for all ${it.episodes.size} episodes" }
                     ?: if (list.size == 1) "1 source" else "${list.size} sources"
-                Text(header, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                Text(header, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                      modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
             }
             items(list, key = { it.index }) { result ->

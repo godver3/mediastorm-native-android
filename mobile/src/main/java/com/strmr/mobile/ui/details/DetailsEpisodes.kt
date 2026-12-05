@@ -1,5 +1,7 @@
 package com.strmr.mobile.ui.details
 
+import com.strmr.tv.ui.settings.AccentColor
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -120,7 +122,7 @@ private fun EpisodeCard(
     ) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(StillShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .then(if (selected) Modifier.border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary), StillShape) else Modifier),
+                .then(if (selected) Modifier.border(BorderStroke(2.dp, Accent), StillShape) else Modifier),
         ) {
             val still = Artwork.url(episode.image?.url ?: fallbackImage, "w500")
             AsyncImage(
@@ -173,8 +175,8 @@ private fun StatusBadge(episode: Episode, watched: Boolean, progress: Float, mod
             modifier = modifier.background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 2.dp),
         )
         watched -> Icon(
-            Icons.Filled.Check, contentDescription = "Watched", tint = MaterialTheme.colorScheme.onPrimary,
-            modifier = modifier.background(MaterialTheme.colorScheme.primary, CircleShape).padding(4.dp).size(14.dp),
+            Icons.Filled.Check, contentDescription = "Watched", tint = AccentColor.onColor(Accent),
+            modifier = modifier.background(Accent, CircleShape).padding(4.dp).size(14.dp),
         )
         unreleased != null -> Text(
             unreleased, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.Black,

@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -58,8 +59,8 @@ fun SportsHubControls(state: SportsHubState, navigator: Navigator) {
     Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             SportsFilter.entries.forEachIndexed { i, f ->
-                SegmentedButton(selected = state.filter == f, onClick = { state.filter = f },
-                                shape = SegmentedButtonDefaults.itemShape(i, SportsFilter.entries.size)) { Text(f.label, maxLines = 1) }
+                Accented { SegmentedButton(selected = state.filter == f, onClick = { state.filter = f },
+                                shape = SegmentedButtonDefaults.itemShape(i, SportsFilter.entries.size)) { Text(f.label, maxLines = 1) } }
             }
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -74,8 +75,8 @@ fun SportsHubControls(state: SportsHubState, navigator: Navigator) {
             val leagueIds = listOf(SportsHubFilters.ALL) + state.leagueOptions.map { it.id }
             MenuChip(leagueLabel(state), state.league != SportsHubFilters.ALL,
                      listOf("All Leagues") + state.leagueOptions.map { it.label }, leagueIds.indexOf(state.league)) { state.league = leagueIds[it] }
-            FilterChip(selected = state.followingOnly, onClick = { state.followingOnly = !state.followingOnly }, label = { Text("Following") })
-            FilterChip(selected = state.myTeamsOnly, onClick = { state.myTeamsOnly = !state.myTeamsOnly }, label = { Text("My Teams") })
+            Accented { FilterChip(selected = state.followingOnly, onClick = { state.followingOnly = !state.followingOnly }, label = { Text("Following") }) }
+            Accented { FilterChip(selected = state.myTeamsOnly, onClick = { state.myTeamsOnly = !state.myTeamsOnly }, label = { Text("My Teams") }) }
         }
     }
 }
@@ -85,11 +86,11 @@ fun SportsHubControls(state: SportsHubState, navigator: Navigator) {
 private fun MenuChip(label: String, on: Boolean, options: List<String>, selected: Int, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        FilterChip(
+        Accented { FilterChip(
             selected = on, onClick = { open = true },
             label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null, modifier = Modifier.size(18.dp)) },
-        )
+        ) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEachIndexed { i, option ->
                 DropdownMenuItem(
@@ -112,7 +113,7 @@ fun SportsHubMenu(state: SportsHubState, navigator: Navigator) {
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
         DropdownMenuItem(
             text = { Text("Hide Scores") },
-            trailingIcon = { Checkbox(checked = SportsSpoilers.hidden, onCheckedChange = null) },
+            trailingIcon = { Accented { Checkbox(checked = SportsSpoilers.hidden, onCheckedChange = null) } },
             onClick = { SportsSpoilers.toggle() },
         )
         DropdownMenuItem(

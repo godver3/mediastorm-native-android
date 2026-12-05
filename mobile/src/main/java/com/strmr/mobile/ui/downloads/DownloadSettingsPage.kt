@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.downloads
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -52,11 +53,11 @@ fun DownloadSettingsPage(onBack: (() -> Unit)? = null) {
                         Text("More at once can be slower for each; the rest wait in the queue.")
                         SingleChoiceSegmentedButtonRow(Modifier.padding(top = 8.dp)) {
                             (1..3).forEach { n ->
-                                SegmentedButton(
+                                Accented { SegmentedButton(
                                     selected = DownloadSettings.maxConcurrent == n,
                                     onClick = { DownloadSettings.maxConcurrent = n },
                                     shape = SegmentedButtonDefaults.itemShape(n - 1, 3),
-                                ) { Text("$n") }
+                                ) { Text("$n") } }
                             }
                         }
                     }
@@ -99,7 +100,7 @@ private fun ToggleRow(title: String, footer: String, checked: Boolean, onChange:
     ListItem(
         headlineContent = { Text(title) },
         supportingContent = { Text(footer) },
-        trailingContent = { Switch(checked = checked, onCheckedChange = onChange) },
+        trailingContent = { Accented { Switch(checked = checked, onCheckedChange = onChange) } },
         modifier = Modifier.clickable { onChange(!checked) },
     )
 }

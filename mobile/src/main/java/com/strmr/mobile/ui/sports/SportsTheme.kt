@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.FilterChip
@@ -53,8 +54,8 @@ fun SportsChip(
     leadingIcon: (@Composable () -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    FilterChip(
+    Accented { FilterChip(
         selected = selected, onClick = onClick, modifier = modifier, enabled = enabled, leadingIcon = leadingIcon,
         label = { Row(verticalAlignment = Alignment.CenterVertically, content = content) },
-    )
+    ) }
 }

@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.connection
 
+import com.strmr.mobile.ui.theme.Accented
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.clickable
@@ -134,10 +135,10 @@ fun ConnectionSettingsPage(onBack: (() -> Unit)? = null) {
                             headlineContent = { Text("Stay on Remote Access") },
                             supportingContent = { Text("Debug builds: use the tunnel even on the home Wi-Fi") },
                             trailingContent = {
-                                androidx.compose.material3.Switch(checked = ConnectionSelector.stayRemote, onCheckedChange = {
+                                Accented { androidx.compose.material3.Switch(checked = ConnectionSelector.stayRemote, onCheckedChange = {
                                     ConnectionSelector.stayRemote = it
                                     scope.launch { ConnectionSelector.select("settings changed") }
-                                })
+                                }) }
                             },
                         )
                     }

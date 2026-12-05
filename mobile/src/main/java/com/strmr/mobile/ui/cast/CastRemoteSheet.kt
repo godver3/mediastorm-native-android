@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.cast
 
+import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -78,8 +79,8 @@ private fun Content(cast: ActiveCast) {
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Filled.Cast, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-            Text(statusLine(cast), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Filled.Cast, null, Modifier.size(16.dp), tint = Accent)
+            Text(statusLine(cast), style = MaterialTheme.typography.labelLarge, color = Accent)
         }
     }
     when (val phase = cast.phase) {

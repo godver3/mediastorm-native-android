@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.details
 
+import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.widthIn
@@ -90,11 +91,11 @@ fun PrimaryActions(state: DetailsPageState) {
         val start = primary?.start
         if (start != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                LinearProgressIndicator(
+                Accented { LinearProgressIndicator(
                     progress = { model.resumeFraction(primary.episode) },
                     modifier = Modifier.weight(1f),
                     drawStopIndicator = {},
-                )
+                ) }
                 Text("From ${start.label}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

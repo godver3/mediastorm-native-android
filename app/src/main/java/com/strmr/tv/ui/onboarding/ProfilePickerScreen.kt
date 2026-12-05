@@ -52,7 +52,6 @@ import com.strmr.tv.api.Profile
 import com.strmr.tv.app.AppSession
 import com.strmr.tv.app.DebugPrefill
 import com.strmr.tv.app.PinVerification
-import com.strmr.tv.ui.Accent
 import kotlinx.coroutines.launch
 
 /** "Who's watching?" row, with the PIN pad for protected profiles. */
@@ -141,7 +140,7 @@ fun ProfilePickerScreen() {
                 Spacer(Modifier.height(16.dp))
                 OutlinedButton(onClick = { scope.launch { reload() } }) { Text("Try Again") }
             }
-            else -> CircularProgressIndicator(color = Accent)
+            else -> CircularProgressIndicator(color = Color.White)
         }
         actionError?.let { OnboardingError(it) }
         if (session.canCancelProfilePick) {
