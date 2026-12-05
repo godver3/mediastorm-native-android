@@ -5,10 +5,11 @@ import com.strmr.tv.app.ServerUI
 
 /**
  * The app's accent: the profile's `display.appearance.accentColor` (as the web client applies
- * it), else the brand amber. Reads Compose state, so themes built from it follow profile changes.
+ * it), else a soft grey. Reads Compose state, so themes built from it follow profile changes.
  */
 object AccentColor {
-    val Brand = Color(0xFFF5B400)
+    /** The default when the profile sets none: a soft grey (#C7CAD6), as on Apple. */
+    val Brand = Color(0xFFC7CAD6)
 
     val current: Color get() = parse(ServerUI.display.accentColor) ?: Brand
 
