@@ -108,7 +108,7 @@ class PlayerController(
     private var audioRetried = false
     /** The playback's main-thread scope, cancelled shortly after [release]. */
     val scope = MainScope()
-    private val progress: ProgressReporter
+    internal val progress: ProgressReporter
     /** A downloaded or translated subtitle, drawn in place of ExoPlayer's cues while selected. */
     val external = ExternalSubtitles(scope, { player.currentPosition }) { cues.value = it }
     val online = OnlineSubtitles(this, scope)
@@ -142,7 +142,7 @@ class PlayerController(
     val upNext: UpNext? = if ((session.reportsProgress || request.recordingId != null) && !session.isLive &&
         com.strmr.tv.watchtogether.WatchRoomSync.launchFor(session).let { com.strmr.tv.watchtogether.WatchSyncRules.upNextAllowed(it != null, it?.isHost == true) }) {
         UpNext(request, session.streamPath?.takeIf { !session.localFile }, scope, { videoSurface }, onSkip = { seekTo(it) }) { next ->
-            report(ended = true)
+            progress.finishByUser()
             advanceTo.value = next.copy(speed = speed.value)
         }
     } else null

@@ -30,6 +30,7 @@ import com.strmr.mobile.ui.cast.PlayerCastPicker
 import com.strmr.tv.player.PlayerController
 import com.strmr.tv.player.ProgrammeTimeline
 import com.strmr.tv.player.SkipAction
+import com.strmr.tv.player.skip
 import com.strmr.tv.player.Timeshift
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -147,7 +148,7 @@ fun PlayerControls(
             val placement = Modifier.align(Alignment.BottomEnd).safeDrawingPadding()
                 .padding(end = 16.dp, bottom = if (visible) 104.dp else 24.dp)
             when (action) {
-                is SkipAction.Skip -> SkipButton(action, placement) { controller.seekTo((action.segment.end * 1000).toLong()) }
+                is SkipAction.Skip -> SkipButton(action, placement) { controller.skip(action.segment) }
                 is SkipAction.NextEpisode -> UpNextCard(
                     action, onPlay = { controller.upNext?.advance(action.next) }, onDismiss = { controller.upNext?.dismiss() },
                     modifier = placement,

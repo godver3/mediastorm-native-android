@@ -33,6 +33,11 @@ class ProgressReporter(
     /** The latest report in flight, which pages reloading after playback wait on. */
     var lastReport: Job? = null
         private set
+    /**
+     * Set when the viewer skips the credits (Skip Credits or Next Episode): reports then count
+     * the item as finished, so it is marked watched even short of the 90% threshold.
+     */
+    var finishedByUser = false
     private val log = ProgressLog(request.title.name + (request.episode?.let { " · ${it.code}" } ?: ""))
 
     /** Starts the 10 s reports (once). */
@@ -53,7 +58,8 @@ class ProgressReporter(
     /** Position and duration in seconds, or null before the duration is known. */
     private fun times(): Pair<Double, Double>? {
         val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: return null
-        return player.currentPosition / 1000.0 to duration / 1000.0
+        val position = if (finishedByUser) maxOf(player.currentPosition, duration) else player.currentPosition
+        return position / 1000.0 to duration / 1000.0
     }
 
     fun report(paused: Boolean = false, ended: Boolean = false, closing: Boolean = false) {
@@ -85,6 +91,12 @@ class ProgressReporter(
                 }
             }
         }
+    }
+
+    /** Next Episode: this item ends as finished, whatever its position. */
+    fun finishByUser() {
+        finishedByUser = true
+        report(ended = true)
     }
 
     private fun streamHealth() = StreamHealth(

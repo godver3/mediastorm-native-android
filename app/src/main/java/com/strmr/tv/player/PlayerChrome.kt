@@ -144,7 +144,7 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
 
     fun activate(action: SkipAction) {
         when (action) {
-            is SkipAction.Skip -> controller.seekTo((action.segment.end * 1000).toLong())
+            is SkipAction.Skip -> controller.skip(action.segment)
             is SkipAction.NextEpisode -> controller.upNext?.advance(action.next)
         }
     }
