@@ -74,6 +74,7 @@ fun SettingsScreen() {
         }
     }
     LaunchedEffect(Unit) { checkConnection() }
+    IdentifyPingPopup()
 
     // The tvOS layout: the brand and profile on the left, the settings list on the right.
     Row(Modifier.fillMaxSize().padding(top = 76.dp, start = PageMargin, end = PageMargin)) {

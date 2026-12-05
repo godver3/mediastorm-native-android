@@ -63,6 +63,7 @@ fun SettingsScreen(asPage: Boolean) {
     var nickname by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { nickname = ApiClient.deviceNickname() }
     var editingName by remember { mutableStateOf(false) }
+    IdentifyPingPopup()
 
     SettingsPage("Settings", showBack = asPage, large = !asPage) {
         profile?.let { p ->
