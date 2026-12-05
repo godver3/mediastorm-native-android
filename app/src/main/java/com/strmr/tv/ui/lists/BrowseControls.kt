@@ -1,6 +1,8 @@
 package com.strmr.tv.ui.lists
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -60,7 +62,7 @@ fun BrowseControls(
     onDelete: (() -> Unit)?,
 ) {
     var panel by remember { mutableStateOf<Panel?>(null) }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (parts.size > 1) Control(parts.getOrElse(part) { "" }) { panel = Panel.PART }
         if (list.sorts.isNotEmpty()) {
             val arrow = if (options.sort == BrowseSort.DEFAULT) "" else if (options.ascending) " ↑" else " ↓"
@@ -76,6 +78,8 @@ fun BrowseControls(
                 }
             }
         }
+        // Random and the list's actions sit at the far end, as on tvOS.
+        Spacer(Modifier.weight(1f))
         onRandom?.let { random ->
             OutlinedButton(onClick = random) {
                 if (picking) CircularProgressIndicator(Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)

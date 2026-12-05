@@ -132,7 +132,7 @@ fun ListGridScreen(list: BrowseList, query: Map<String, String> = emptyMap(), as
         PosterGrid(
             cards,
             first = first,
-            contentPadding = PaddingValues(horizontal = PageMargin, vertical = 32.dp),
+            contentPadding = PaddingValues(start = PageMargin, end = PageMargin, top = if (asTab) 16.dp else 40.dp, bottom = 32.dp),
             onNearEnd = { scope.launch { model.loadPage() } },
             // About half a page ahead, so a cold page (seconds) is usually in before the end.
             nearEndCards = ListGridModel.PAGE / 2,
@@ -141,23 +141,23 @@ fun ListGridScreen(list: BrowseList, query: Map<String, String> = emptyMap(), as
             extraActions = { card -> if (manageable) listOf(DialogChoice("Remove from List") { model.remove(card) }) else emptyList() },
             header = {
                 fullWidth("header") {
-                    Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Column {
-                            Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                            total?.let { Text(if (it == 1) "1 title" else "$it titles", color = Color.White.copy(alpha = 0.6f)) }
-                        }
-                        val parts = (list as? BrowseList.Service)?.parts.orEmpty()
-                        // The card size button ends the controls row; a list without controls has it alone.
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (list.sorts.isNotEmpty() || list.filters || list.offersRandom || parts.size > 1) {
-                                BrowseControls(
-                                    list, options, { model.options = it }, model.genres, parts, model.part, { model.part = it }, model.picking,
-                                    onRandom = if (list.offersRandom) ::pickRandom else null,
-                                    onRename = if (manageable) { { renaming = true } } else null,
-                                    onDelete = if (manageable) { { deleting = true } } else null,
-                                )
+                    Column(Modifier.padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        // As on tvOS: the title with the card size button at its end, the controls below.
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                                total?.let { Text(if (it == 1) "1 title" else "$it titles", color = Color.White.copy(alpha = 0.6f)) }
                             }
                             GridCardSizeButton()
+                        }
+                        val parts = (list as? BrowseList.Service)?.parts.orEmpty()
+                        if (list.sorts.isNotEmpty() || list.filters || list.offersRandom || parts.size > 1) {
+                            BrowseControls(
+                                list, options, { model.options = it }, model.genres, parts, model.part, { model.part = it }, model.picking,
+                                onRandom = if (list.offersRandom) ::pickRandom else null,
+                                onRename = if (manageable) { { renaming = true } } else null,
+                                onDelete = if (manageable) { { deleting = true } } else null,
+                            )
                         }
                         model.actionError?.let { Text(it, color = Color(0xFFFF6B6B)) }
                         if (list.indexesLetters && options.sort == BrowseSort.NAME && model.letters.isNotEmpty()) {
