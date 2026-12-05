@@ -1,12 +1,19 @@
 package com.strmr.mobile.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import com.strmr.tv.ui.settings.AccentColor
 
-/** The brand accent (the TV apps' tint), for primary actions, progress and selection. */
-val Accent = Color(0xFFF5B400)
+/**
+ * The accent (the TV apps' tint), for primary actions, progress and selection: the profile's
+ * `display.appearance.accentColor`, else the brand amber. Compose state, so it follows profile changes.
+ */
+val Accent: Color get() = AccentColor.current
 val BrandBackground = Color(0xFF0D0F12)
 
 /**
@@ -14,7 +21,7 @@ val BrandBackground = Color(0xFF0D0F12)
  * Fixed (no wallpaper colours), so the app looks the same on every phone.
  */
 private val Scheme = darkColorScheme(
-    primary = Accent,
+    primary = AccentColor.Brand,
     onPrimary = Color(0xFF3F2E00),
     primaryContainer = Color(0xFF5B4300),
     onPrimaryContainer = Color(0xFFFFDF9E),
@@ -33,7 +40,7 @@ private val Scheme = darkColorScheme(
     onSurface = Color(0xFFE9E2D4),
     surfaceVariant = Color(0xFF2A2721),
     onSurfaceVariant = Color(0xFFCFC6B2),
-    surfaceTint = Accent,
+    surfaceTint = AccentColor.Brand,
     inverseSurface = Color(0xFFE9E2D4),
     inverseOnSurface = Color(0xFF34302A),
     outline = Color(0xFF989080),
@@ -51,7 +58,22 @@ private val Scheme = darkColorScheme(
     onErrorContainer = Color(0xFFFFDAD6),
 )
 
+/** The brand scheme with a profile's own accent in place of the amber (its containers mixed toward the page). */
+private fun schemeFor(accent: Color): ColorScheme = if (accent == AccentColor.Brand) Scheme else Scheme.copy(
+    primary = accent,
+    onPrimary = AccentColor.onColor(accent),
+    primaryContainer = lerp(accent, BrandBackground, 0.6f),
+    onPrimaryContainer = lerp(accent, Color.White, 0.7f),
+    inversePrimary = lerp(accent, Color.Black, 0.4f),
+    surfaceTint = accent,
+    // The navigation bar's selected pill and tonal buttons.
+    secondaryContainer = lerp(accent, BrandBackground, 0.7f),
+    onSecondaryContainer = lerp(accent, Color.White, 0.8f),
+)
+
 @Composable
 fun MediaStormTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = Scheme, content = content)
+    val accent = Accent
+    val scheme = remember(accent) { schemeFor(accent) }
+    MaterialTheme(colorScheme = scheme, content = content)
 }

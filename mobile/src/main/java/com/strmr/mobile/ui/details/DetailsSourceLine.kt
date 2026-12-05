@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -25,7 +27,6 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.playbackSettings
 import com.strmr.tv.player.WarmPrequeue
 import com.strmr.tv.player.releaseTitle
-import com.strmr.tv.ui.AppIcons
 
 /**
  * Under the actions: what Play will use (the iPhone page's line). A library copy ("Plex ·
@@ -64,11 +65,21 @@ fun DetailsSourceLine(state: DetailsPageState, warm: WarmPrequeue?) {
         status.releaseTitle?.let {
             Text(it, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(AppIcons.Waveform, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
-            Text(tracks.caption(status), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        val picked = tracks.selected(status)
+        val muted = MaterialTheme.colorScheme.onSurfaceVariant
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            picked.audio?.let { audio ->
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f, fill = false)) {
+                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = muted, modifier = Modifier.size(14.dp))
+                    Text(audio, style = MaterialTheme.typography.labelMedium, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.ClosedCaption, contentDescription = null, tint = muted, modifier = Modifier.size(14.dp))
+                Text(picked.subtitle ?: "Off", style = MaterialTheme.typography.labelMedium, color = muted, maxLines = 1)
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = muted.copy(alpha = 0.6f),
                  modifier = Modifier.size(16.dp))
         }
     }

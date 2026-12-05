@@ -55,6 +55,8 @@ data class ClientUISettings(
 data class ServerDisplayDefaults(
     /** `display.appearance.backgroundColor` (or `display.backgroundColor`), `#RRGGBB`. */
     val backgroundColor: String? = null,
+    /** `display.appearance.accentColor`, `#RRGGBB`; null keeps the brand accent. */
+    val accentColor: String? = null,
     val disableMobileTopCarousel: Boolean? = null,
     val mobileTopShelfMode: String? = null,
     val mobileTopShelfSourceId: String? = null,
@@ -66,7 +68,7 @@ data class ServerDisplayDefaults(
 
 @Serializable private data class UILiveFields(val selectedCategories: List<String>? = null)
 
-@Serializable private data class UIAppearanceFields(val backgroundColor: String? = null)
+@Serializable private data class UIAppearanceFields(val backgroundColor: String? = null, val accentColor: String? = null)
 
 @Serializable private data class UIDisplayFields(
     val backgroundColor: String? = null,
@@ -131,6 +133,8 @@ object ServerUI {
                 p?.display?.appearance?.backgroundColor, p?.display?.backgroundColor,
                 s?.display?.appearance?.backgroundColor, s?.display?.backgroundColor, s?.appearance?.backgroundColor,
             ).firstOrNull { !it.isNullOrEmpty() },
+            accentColor = listOf(p?.display?.appearance?.accentColor, s?.display?.appearance?.accentColor, s?.appearance?.accentColor)
+                .firstOrNull { !it.isNullOrBlank() },
             disableMobileTopCarousel = p?.display?.disableMobileTopCarousel ?: s?.display?.disableMobileTopCarousel,
             mobileTopShelfMode = (p?.homeShelves?.mobileTopShelfMode ?: s?.homeShelves?.mobileTopShelfMode)?.takeIf(String::isNotEmpty),
             mobileTopShelfSourceId = (p?.homeShelves?.mobileTopShelfSourceId ?: s?.homeShelves?.mobileTopShelfSourceId)?.takeIf(String::isNotEmpty),

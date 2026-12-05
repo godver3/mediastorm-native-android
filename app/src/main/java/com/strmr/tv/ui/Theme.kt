@@ -17,13 +17,17 @@ import androidx.tv.material3.LocalTextStyle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Typography
 import androidx.tv.material3.darkColorScheme
+import com.strmr.tv.ui.settings.AccentColor
 import kotlin.math.ceil
 
 /** Backdrop of the sign-in screens; matches the bundled logo's own background. */
 val BrandBackground = Color(0xFF0D0F12)
 
-/** The brand accent, for progress bars and selected states (the tvOS app's tint). */
-val Accent = Color(0xFFF5B400)
+/**
+ * The accent, for progress bars and selected states (the tvOS app's tint): the profile's
+ * `display.appearance.accentColor`, else the brand amber. Compose state, so it follows profile changes.
+ */
+val Accent: Color get() = AccentColor.current
 
 /** Side margin of Home and details (tvOS: 80 pt padding inside its 80 pt safe area). */
 val ContentMargin = 80.dp
@@ -66,7 +70,7 @@ fun StrmrTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = Accent,
-            onPrimary = Color.Black,
+            onPrimary = AccentColor.onColor(Accent),
             background = BrandBackground,
             surface = BrandBackground,
         ),

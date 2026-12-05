@@ -29,12 +29,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.strmr.tv.app.MenuTab
 import com.strmr.tv.app.MenuTabs
 
-/** A top-level section, in the Expo mobile app's tab order (as the iPhone app). */
+/** A top-level section, in the iPhone app's default tab order (Home · Watchlist · Lists · Search). */
 enum class Section(val title: String, val icon: ImageVector, val selectedIcon: ImageVector, val menuTab: MenuTab?) {
     HOME("Home", Icons.Outlined.Home, Icons.Filled.Home, null),
     WATCHLIST("Watchlist", Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark, MenuTab.WATCHLIST),
-    SEARCH("Search", Icons.Outlined.Search, Icons.Filled.Search, MenuTab.SEARCH),
     LISTS("Lists", Icons.Outlined.ViewList, Icons.Filled.ViewList, MenuTab.LISTS),
+    SEARCH("Search", Icons.Outlined.Search, Icons.Filled.Search, MenuTab.SEARCH),
     CALENDAR("Calendar", Icons.Outlined.CalendarMonth, Icons.Filled.CalendarMonth, MenuTab.CALENDAR),
     RECORDINGS("Recordings", Icons.Outlined.RadioButtonChecked, Icons.Filled.RadioButtonChecked, MenuTab.RECORDINGS),
     LIVE("Live", Icons.Outlined.LiveTv, Icons.Filled.LiveTv, MenuTab.LIVE),

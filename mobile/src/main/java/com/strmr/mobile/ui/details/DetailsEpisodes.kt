@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -58,7 +57,7 @@ private val EPISODE_WIDTH = 280.dp
 private val StillShape = RoundedCornerShape(10.dp)
 
 /**
- * Series: season chips (with episode counts) over the season's episodes in a sideways row,
+ * Series: a season pill (name and episode count; tap to pick another) over the season's episodes in a sideways row,
  * as the Expo and iPhone pages. Tapping an episode selects it as what Play targets; tapping the
  * selected one plays it. Long press lists the episode's actions.
  */
@@ -68,22 +67,7 @@ fun EpisodesSection(state: DetailsPageState) {
     val seasons = model.visibleSeasons
     val current = model.currentSeason ?: return
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (seasons.size > 1) {
-            val chips = rememberLazyListState(initialFirstVisibleItemIndex = seasons.indexOfFirst { it.number == current.number }.coerceAtLeast(0))
-            LazyRow(state = chips, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Keyed by number: a season's ID can be empty, and a repeated key crashes the row.
-                items(seasons, key = { it.number }) { season ->
-                    FilterChip(
-                        selected = season.number == current.number,
-                        onClick = { model.selectedSeason = season.number },
-                        label = { Text("${seasonName(season.number)}  ${season.episodes.size}") },
-                    )
-                }
-            }
-        } else {
-            Text(current.name.ifEmpty { "Episodes" }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-                 modifier = Modifier.padding(horizontal = 16.dp))
-        }
+        SeasonPill(seasons, current, onSelect = { model.selectedSeason = it })
         key(current.number) {
             val active = state.activeEpisode
             val start = current.episodes.indexOfFirst { it.id == active?.id }.coerceAtLeast(0)
