@@ -30,7 +30,7 @@ data class AdoptedLive(val player: ExoPlayer, val stream: LiveStream, val channe
 /**
  * The guide's preview, as on tvOS ([LivePrefs.guidePreview], off by default): Select on a
  * channel plays it in the info panel; Select again on the channel playing opens it full screen.
- * Focus moving to another channel stops it. It is the full-screen
+ * It keeps playing as focus moves; Select on another channel switches it. It is the full-screen
  * player's own stream: tuned as the player tunes ([PlaybackCoordinator.liveTuner]: timeshift,
  * remembered HLS) on a player built as the player screen builds one ([PlayerFactory]). Select hands
  * player and session to the player screen, which adopts them without tuning ([handOff]); closing
@@ -54,6 +54,8 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
     private var wanted: LiveChannel? = null
     /** The channel Select started in the panel (tuning or playing); Select on it again goes full screen. */
     private var previewing: LiveChannel? = null
+    /** The channel that went full screen: back in the guide it plays again, retuned when not handed back. */
+    private var reopen: LiveChannel? = null
     private var tuneJob: Job? = null
     private var keepAlive: Job? = null
     /** The player screen has the engine (or a channel is opening): nothing tunes here. */
@@ -74,18 +76,9 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
     /** The guide is on screen with the preview on. */
     fun activate() { active = WeakReference(this) }
 
-    /**
-     * Focus moved to [next] (a guide cell's channel). Nothing tunes on focus; a preview of another
-     * channel stops, so the panel never shows one channel's picture under another's.
-     */
+    /** Focus moved to [next]. Nothing tunes or stops on focus: the channel playing keeps playing until Select picks another. */
     fun focus(next: LiveChannel?) {
-        if (next == null || next.id == wanted?.id) return
-        wanted = next
-        if (paused || previewing == null || previewing?.id == next.id) return
-        tuneJob?.cancel()
-        release()
-        previewing = null
-        failed = false
+        if (next != null) wanted = next
     }
 
     /**
@@ -106,6 +99,7 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
     fun handOff(next: LiveChannel): AdoptedLive? {
         tuneJob?.cancel()
         previewing = null
+        reopen = next
         val p = player
         val s = stream
         if (p == null || s == null || channel?.id != next.id || !rendered || failed) {
@@ -122,11 +116,13 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
     }
 
     /** The guide still has [channelId] focused, so the closing player screen can hand it back. */
-    fun wantsBack(channelId: String) = active.get() === this && paused && wanted?.id == channelId
+    fun wantsBack(@Suppress("UNUSED_PARAMETER") channelId: String) = active.get() === this && paused
 
     /** The player screen closed on [next], still playing: the preview carries on with it. */
     fun takeBack(next: ExoPlayer, back: LiveStream, on: LiveChannel) {
         paused = false
+        wanted = on
+        reopen = null
         stream = back
         previewing = on
         channel = on
@@ -142,6 +138,7 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
     fun stop(pausing: Boolean = true) {
         paused = pausing
         previewing = null
+        if (!pausing) reopen = null
         tuneJob?.cancel()
         release()
     }
@@ -153,10 +150,10 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
         if (active.get() === this) active = WeakReference(null)
     }
 
-    /** Nothing tunes again by itself: the next Select does. */
     private fun resume() {
         if (!paused || active.get() !== this) return
         paused = false
+        reopen?.let { reopen = null; select(it) }
     }
 
     private suspend fun tune(next: LiveChannel) {
