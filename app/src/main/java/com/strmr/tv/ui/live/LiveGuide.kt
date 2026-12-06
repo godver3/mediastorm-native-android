@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -135,7 +136,10 @@ fun LiveGuide(store: LiveStore, now: Long, entry: FocusRequester, modifier: Modi
                                 // Behind the cells: the unfocused ones are translucent, the focused one covers it.
                                 NowLine(now, windowStart, dpPerMs)
                                 Row(horizontalArrangement = Arrangement.spacedBy(CELL_GAP)) {
-                                    cells.forEachIndexed { i, cell ->
+                                    // Keyed by programme: a page change keeps the focused cell's node
+                                    // (by position, a row with fewer cells dropped it, focus fell to
+                                    // the top bar and a held arrow walked along it).
+                                    cells.forEachIndexed { i, cell -> key(cell.id) {
                                         val requester = remember { FocusRequester() }
                                         val p = pending
                                         LaunchedEffect(p, cell.id) {
@@ -166,8 +170,11 @@ fun LiveGuide(store: LiveStore, now: Long, entry: FocusRequester, modifier: Modi
                                             onLongClick = { menuFor = channel to cell.program },
                                             onFocus = { focused = channel to cell },
                                             // Off either end of the row: page the window and keep the time.
+                                            // While a page change is still placing focus, held-key
+                                            // repeats are dropped rather than racing ahead of it.
                                             onEdge = { forward ->
-                                                if (forward && cell.end >= windowStart + SPAN && windowStart < latest) {
+                                                if (pending != null) true
+                                                else if (forward && cell.end >= windowStart + SPAN && windowStart < latest) {
                                                     pending = PendingFocus(channel.id, windowStart + SPAN)
                                                     windowStart += STEP
                                                     true
@@ -180,7 +187,7 @@ fun LiveGuide(store: LiveStore, now: Long, entry: FocusRequester, modifier: Modi
                                             modifier = Modifier.focusRequester(requester)
                                                 .then(if (index == 0 && i == cells.indexOfFirst { now in it.start until it.end }.coerceAtLeast(0)) Modifier.focusRequester(entry) else Modifier),
                                         )
-                                    }
+                                    } }
                                 }
                             }
                         }
