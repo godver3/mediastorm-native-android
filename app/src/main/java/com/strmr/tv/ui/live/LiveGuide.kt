@@ -158,6 +158,8 @@ fun LiveGuide(store: LiveStore, now: Long, entry: FocusRequester, modifier: Modi
                                                     // A programme that has ended plays from the provider's archive.
                                                     program != null && LiveCatchups.replaysOnSelect(channel, program) ->
                                                         PlaybackCoordinator.playCatchup(channel, program)
+                                                    // Preview on: the first Select plays it in the panel, the second opens it full screen.
+                                                    previewOn && preview.select(channel) -> Unit
                                                     else -> PlaybackCoordinator.playLive(channel, program?.takeIf { it.isAiring() }?.title)
                                                 }
                                             },
