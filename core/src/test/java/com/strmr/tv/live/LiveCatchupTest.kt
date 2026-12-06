@@ -32,7 +32,8 @@ class LiveCatchupTest {
     }
 
     @Test fun guideHistoryFollowsTheLongestArchive() {
-        assertEquals(30 * 60_000L, LiveCatchups.guideHistory(listOf(plain)))
+        // Without an archive the guide still pages a day back.
+        assertEquals(86_400_000L, LiveCatchups.guideHistory(listOf(plain)))
         assertEquals(2 * 86_400_000L, LiveCatchups.guideHistory(listOf(plain, archived)))
         val long = archived.copy(catchup = LiveCatchup(days = 30))
         assertEquals(7 * 86_400_000L, LiveCatchups.guideHistory(listOf(long)))

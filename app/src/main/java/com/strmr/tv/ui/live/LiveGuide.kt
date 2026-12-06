@@ -84,7 +84,7 @@ private data class PendingFocus(val channel: String, val at: Long)
 /**
  * The channel guide: a two-hour window of programmes per channel under a panel for the focused
  * one. The window pages by half an hour when focus runs off either end of a row (as the Apple TV
- * guide does), from half an hour ago to a day ahead; more channels load near the end. Select
+ * guide does), from a day (or the provider's catch-up) back to two weeks ahead; more channels load near the end. Select
  * plays the channel, long press offers recording (see [ChannelMenu]) and favorite / hide.
  */
 @Composable
@@ -94,9 +94,9 @@ fun LiveGuide(store: LiveStore, now: Long, entry: FocusRequester, modifier: Modi
     var pending by remember { mutableStateOf<PendingFocus?>(null) }
     var menuFor by remember { mutableStateOf<Pair<LiveChannel, EpgProgram?>?>(null) }
     val channels = store.visibleChannels
-    // Back as far as the provider's catch-up reaches, else half an hour.
+    // Back a day, or as far as the provider's catch-up reaches; ahead two weeks.
     val earliest = LiveGuideData.halfHour(now) - LiveCatchups.guideHistory(channels)
-    val latest = LiveGuideData.halfHour(now) + 24 * 3_600_000L
+    val latest = LiveGuideData.halfHour(now) + LiveCatchups.GUIDE_AHEAD_MS - SPAN
 
     // The guide's preview (off by default; not in the multiscreen picker, whose screens hold the connections).
     val previewOn = LivePrefs.guidePreview && pick == null

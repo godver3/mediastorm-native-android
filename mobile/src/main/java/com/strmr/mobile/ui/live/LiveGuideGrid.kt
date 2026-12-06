@@ -74,7 +74,7 @@ fun LiveGuideGrid(store: LiveStore, now: Long, onProgram: (LiveSheetTarget) -> U
         val start = remember {
             LiveGuideData.halfHour(now) - LiveCatchups.guideHistory(channels).coerceIn(LiveGuideData.HALF_HOUR, 24 * HOUR)
         }
-        val end = LiveGuideData.halfHour(now) + 24 * HOUR
+        val end = LiveGuideData.halfHour(now) + LiveCatchups.PHONE_GUIDE_AHEAD_MS
         val totalWidth = ((end - start) * dpPerMs).dp
         val scroll = rememberScrollState()
         val pxPerMs = with(LocalDensity.current) { dpPerMs.dp.toPx() }

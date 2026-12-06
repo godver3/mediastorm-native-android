@@ -37,11 +37,21 @@ object LiveCatchups {
         program != null && program.stopMs <= now && canReplay(channel, program, now)
 
     /**
-     * How far back the guide pages: the longest archive among [channels] (capped at a week, the
-     * server's default EPG retention), else the half hour it always kept.
+     * How far back the guide pages: the longest archive among [channels], and at least a day (past
+     * programmes stay listed; without an archive they tune the channel live), capped at a week,
+     * the server's default EPG retention.
      */
     fun guideHistory(channels: List<LiveChannel>): Long =
-        (channels.maxOfOrNull { window(it) } ?: 0L).coerceIn(30 * 60_000L, 7 * DAY_MS)
+        (channels.maxOfOrNull { window(it) } ?: 0L).coerceIn(DAY_MS, 7 * DAY_MS)
+
+    /** How far ahead the TV guide pages: two weeks, the most guide the server keeps (HDHomeRun). */
+    const val GUIDE_AHEAD_MS = 14 * DAY_MS
+
+    /**
+     * How far ahead the phone guide scrolls: a week (the server's default retention). Its one
+     * scrolling row is laid out whole, and two weeks at phone scale passes Compose's width limit.
+     */
+    const val PHONE_GUIDE_AHEAD_MS = 7 * DAY_MS
 }
 
 /** The provider's archive URL for [program] on [channel], from [offset] seconds in. */
