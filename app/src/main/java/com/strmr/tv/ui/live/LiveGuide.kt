@@ -1,6 +1,8 @@
 package com.strmr.tv.ui.live
 
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.gestures.scrollBy
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.draw.clip
@@ -78,6 +80,7 @@ private val CHANNEL_WIDTH = 150.dp
 private val ROW_HEIGHT = 40.dp
 private val INSET = PageMargin
 private val CELL_GAP = 4.dp
+private val ROW_GAP = 5.dp
 
 /** Where focus should land after the window pages: this channel, at this time. */
 private data class PendingFocus(val channel: String, val at: Long)
@@ -103,10 +106,15 @@ fun LiveGuide(store: LiveStore, now: Long, entry: FocusRequester, modifier: Modi
     val previewOn = LivePrefs.guidePreview && pick == null
     val context = androidx.compose.ui.platform.LocalContext.current
     val previewScope = rememberCoroutineScope()
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val density = androidx.compose.ui.platform.LocalDensity.current
     val preview = remember { LiveGuidePreview(context.applicationContext, previewScope) }
     DisposableEffect(Unit) { onDispose { preview.close() } }
     LaunchedEffect(previewOn) { if (previewOn) preview.activate() else preview.stop(pausing = false) }
     LaunchedEffect(focused?.first?.id, previewOn) { if (previewOn) preview.focus(focused?.first) }
+
+    // A move whose target never takes focus must not hold the arrows (see onEdge / onVertical).
+    LaunchedEffect(pending) { if (pending != null) { kotlinx.coroutines.delay(1_000); pending = null } }
 
     Column(modifier) {
         InfoPanel(focused?.first ?: channels.firstOrNull(), focused?.second?.program, now, preview.takeIf { previewOn })
@@ -116,8 +124,9 @@ fun LiveGuide(store: LiveStore, now: Long, entry: FocusRequester, modifier: Modi
             Column {
                 TimeRuler(windowStart, dpPerMs)
                 LazyColumn(
+                    state = listState,
                     contentPadding = PaddingValues(horizontal = INSET, vertical = 6.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(ROW_GAP),
                     modifier = Modifier.focusRestorer(entry),
                 ) {
                     itemsIndexed(channels, key = { _, c -> c.id }) { index, channel ->
@@ -184,6 +193,27 @@ fun LiveGuide(store: LiveStore, now: Long, entry: FocusRequester, modifier: Modi
                                                     true
                                                 } else false
                                             },
+                                            // Up / down: the adjacent channel's cell at this cell's time. Never
+                                            // left to Compose's focus search, which scores by centre distance
+                                            // and so passes over a wide cell (a programme that began before the
+                                            // window) for a narrow one two rows away.
+                                            onVertical = { down ->
+                                                val target = index + if (down) 1 else -1
+                                                when {
+                                                    pending != null -> true
+                                                    target < 0 -> false // up off the first row: to the controls
+                                                    target >= channels.size -> true
+                                                    else -> {
+                                                        pending = PendingFocus(channels[target].id, cell.start)
+                                                        // A row not composed yet can't take focus: bring it on screen.
+                                                        if (listState.layoutInfo.visibleItemsInfo.none { it.index == target }) {
+                                                            val step = with(density) { (ROW_HEIGHT + ROW_GAP).toPx() }
+                                                            previewScope.launch { listState.scrollBy(if (down) step else -step) }
+                                                        }
+                                                        true
+                                                    }
+                                                }
+                                            },
                                             modifier = Modifier.focusRequester(requester)
                                                 .then(if (index == 0 && i == cells.indexOfFirst { now in it.start until it.end }.coerceAtLeast(0)) Modifier.focusRequester(entry) else Modifier),
                                         )
@@ -220,6 +250,7 @@ private fun ChannelColumn(channel: LiveChannel, favorite: Boolean, marked: Boole
 private fun Cell(
     cell: GuideCell, now: Long, recording: Recording?, replayable: Boolean, width: Dp,
     onClick: () -> Unit, onLongClick: () -> Unit, onFocus: () -> Unit, onEdge: (forward: Boolean) -> Boolean,
+    onVertical: (down: Boolean) -> Boolean,
     modifier: Modifier,
 ) {
     val airing = cell.program?.isAiring(now) == true
@@ -241,6 +272,8 @@ private fun Cell(
                 when (e.key) {
                     Key.DirectionRight -> onEdge(true)
                     Key.DirectionLeft -> onEdge(false)
+                    Key.DirectionDown -> onVertical(true)
+                    Key.DirectionUp -> onVertical(false)
                     else -> false
                 }
             },
