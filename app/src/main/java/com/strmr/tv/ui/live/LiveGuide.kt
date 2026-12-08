@@ -113,6 +113,25 @@ fun LiveGuide(store: LiveStore, now: Long, entry: FocusRequester, modifier: Modi
     LaunchedEffect(previewOn) { if (previewOn) preview.activate() else preview.stop(pausing = false) }
     LaunchedEffect(focused?.first?.id, previewOn) { if (previewOn) preview.focus(focused?.first) }
 
+    // Back on the guide (the app reopened, a channel's player closed): the window starts at now
+    // again, keeping focus on the same programme if it's still in the window, else what airs now.
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event != androidx.lifecycle.Lifecycle.Event.ON_RESUME) return@LifecycleEventObserver
+            val time = System.currentTimeMillis()
+            val start = LiveGuideData.halfHour(time)
+            if (start == windowStart) return@LifecycleEventObserver
+            windowStart = start
+            focused?.let { (channel, cell) ->
+                val at = cell.program?.startMs?.takeIf { it < start + SPAN && (cell.program?.endMs ?: 0) > start } ?: time
+                pending = PendingFocus(channel.id, maxOf(at, start))
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+
     // A move whose target never takes focus must not hold the arrows (see onEdge / onVertical).
     LaunchedEffect(pending) { if (pending != null) { kotlinx.coroutines.delay(1_000); pending = null } }
 
