@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,6 +40,8 @@ import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.sports.SportsStreamMatch
 import com.strmr.tv.ui.pageBackground
 import com.strmr.tv.sports.SportsStreamOptions
+import com.strmr.tv.sports.SportsQualityCheck
+import com.strmr.tv.sports.SportsQualityChecks
 
 /** A game's stream picker. */
 @Composable
@@ -61,6 +64,9 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
     val rows = search.rows
     val first = remember { FocusRequester() }
     val pick by rememberUpdatedState(onPick)
+    // Checks run in the picker's scope: leaving the picker cancels them.
+    val scope = rememberCoroutineScope()
+    val quality = remember(target) { SportsQualityChecks(scope) }
 
     // Leaving the picker (or searching again) cancels the lookups still running.
     LaunchedEffect(broad) { search.run(pick) }
@@ -76,7 +82,11 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
                 item {
                     Text(target.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                     Text(
-                        if (loading) "Looking for live channels" else if (rows.size == 1) "1 stream" else "${rows.size} streams",
+                        when {
+                            loading -> "Looking for live channels"
+                            rows.isEmpty() -> "0 streams"
+                            else -> (if (rows.size == 1) "1 stream" else "${rows.size} streams") + " · Hold select on a stream to check its quality"
+                        },
                         color = SportsMuted, modifier = Modifier.padding(bottom = 16.dp),
                     )
                 }
@@ -93,6 +103,8 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
                         ListItem(
                             selected = false,
                             onClick = { onPick(match) },
+                            // Hold select: check the stream's quality and that it is up.
+                            onLongClick = { quality.check(match) },
                             leadingContent = {
                                 AsyncImage(model = match.channel.logoUrl, contentDescription = null, contentScale = ContentScale.Fit,
                                            modifier = Modifier.size(width = 64.dp, height = 36.dp))
@@ -102,6 +114,11 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
                                 Column {
                                     Text(SportsStreamSearch.details(match), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     if (match.loadingStreams) Text("Loading streams…", fontSize = 12.sp, color = SportsMuted)
+                                    val check = quality.states[match.key]
+                                    SportsQualityChecks.summary(check).forEach {
+                                        Text(it, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                             color = if (check is SportsQualityCheck.Available) Color(0xFF34C759) else SportsMuted)
+                                    }
                                 }
                             },
                             trailingContent = {

@@ -1,6 +1,8 @@
 package com.strmr.mobile.ui.sports
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,7 +26,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.strmr.tv.sports.SportsGame
+import com.strmr.tv.sports.SportsQualityCheck
+import com.strmr.tv.sports.SportsQualityChecks
 import com.strmr.tv.sports.SportsStreamMatch
 import com.strmr.tv.ui.sports.SportsStreamSearch
 import com.strmr.tv.ui.sports.SportsWatchTarget
@@ -52,11 +59,15 @@ fun SportsStreamPicker(game: SportsGame, onPick: (SportsStreamMatch) -> Unit, on
  * Picking one tunes it in the live player; a single strong match of a live event plays at
  * once. "Search All Sources" widens the search.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) -> Unit, onDismiss: () -> Unit) {
     val search = remember(target) { SportsStreamSearch(target) }
     val pick by rememberUpdatedState(onPick)
+    // Checks run in the sheet's scope: closing it cancels them.
+    val scope = rememberCoroutineScope()
+    val quality = remember(target) { SportsQualityChecks(scope) }
+    val haptics = LocalHapticFeedback.current
     LaunchedEffect(search.broad) { search.run(pick) }
     val rows = search.rows
     val clear = ListItemDefaults.colors(containerColor = Color.Transparent)
@@ -66,8 +77,14 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
             item {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                     Text(target.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    Text(if (search.loading) "Looking for live channels" else if (rows.size == 1) "1 stream" else "${rows.size} streams",
-                         color = SportsMuted)
+                    Text(
+                        when {
+                            search.loading -> "Looking for live channels"
+                            rows.isEmpty() -> "0 streams"
+                            else -> (if (rows.size == 1) "1 stream" else "${rows.size} streams") + " · Long-press a stream to check its quality"
+                        },
+                        color = SportsMuted,
+                    )
                 }
             }
             if (search.loading) {
@@ -92,10 +109,22 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
                                 Text(if (match.isStrong) "Strong match" else "Possible match", fontSize = 12.sp,
                                      color = if (match.isStrong) StrongGreen else SportsMuted)
                                 if (match.loadingStreams) Text("Loading streams…", fontSize = 12.sp, color = SportsMuted)
+                                val check = quality.states[match.key]
+                                SportsQualityChecks.summary(check).forEach {
+                                    Text(it, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                         color = if (check is SportsQualityCheck.Available) StrongGreen else SportsMuted)
+                                }
                             }
                         },
                         colors = clear,
-                        modifier = Modifier.clickable { onPick(match) },
+                        // Long press: check the stream's quality and that it is up.
+                        modifier = Modifier.combinedClickable(
+                            onClick = { onPick(match) },
+                            onLongClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                quality.check(match)
+                            },
+                        ),
                     )
                 }
                 if (!search.broad) {
