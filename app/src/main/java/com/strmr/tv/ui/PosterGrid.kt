@@ -29,6 +29,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
+import com.strmr.tv.ui.ambient.AmbientArt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -124,7 +125,10 @@ fun PosterGrid(
                 },
                 modifier = (if (index == 0 && first != null) Modifier.focusRequester(first) else Modifier)
                     .then(if (card.id == refocusKey) Modifier.focusRequester(refocus) else Modifier)
-                    .onFocusChanged { if (it.isFocused && card.id != menuCard?.first) menuCard = null },
+                    .onFocusChanged {
+                        if (it.isFocused) AmbientArt.show(card.backdropUrl)
+                        if (it.isFocused && card.id != menuCard?.first) menuCard = null
+                    },
                 captionGap = captionGap,
             )
         }

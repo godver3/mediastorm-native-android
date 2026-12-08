@@ -20,6 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -39,6 +41,8 @@ import coil.request.ImageRequest
 import com.strmr.tv.api.Artwork
 import com.strmr.tv.home.HeroSize
 import com.strmr.tv.ui.TitleLogo
+import com.strmr.tv.ui.ambient.AmbientArt
+import com.strmr.tv.ui.settings.AppearanceSettings
 import kotlinx.coroutines.delay
 
 /** What the hero shows for the focused card (or explore card). */
@@ -54,20 +58,34 @@ data class HeroContent(
 /** The full-bleed backdrop that follows focus, darker at the bottom for the rows and at the left for the text. */
 @Composable
 fun HeroBackdrop(hero: HeroContent?) {
-    Box(Modifier.fillMaxSize()) {
+    val art = settledArt(Artwork.url(hero?.backdropUrl))
+    LaunchedEffect(art) { AmbientArt.show(art) }
+    val blur = AppearanceSettings.blur
+    // Background Blur on: the art fades out toward the rows, over the blurred page background.
+    Box(Modifier.fillMaxSize().then(if (blur) Modifier.fadeOutBottom() else Modifier)) {
         if (hero?.drawable != null) {
             Image(painterResource(hero.drawable), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else {
             AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current).data(settledArt(Artwork.url(hero?.backdropUrl))).crossfade(350).build(),
+                model = ImageRequest.Builder(LocalContext.current).data(art).crossfade(350).build(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        HeroScrim()
+        HeroScrim(fill = if (blur) Color.Transparent else AppearanceSettings.background.color)
     }
 }
+
+/** Masks the content to fade out over the bottom half, in one offscreen layer. */
+private fun Modifier.fadeOutBottom() = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithCache {
+        val mask = Brush.verticalGradient(0.4f to Color.Black, 0.85f to Color.Transparent)
+        onDrawWithContent {
+            drawContent()
+            drawRect(mask, blendMode = BlendMode.DstIn)
+        }
+    }
 
 /**
  * [url] once focus has rested on it for [ART_SETTLE_MS], or at once when it is already in
@@ -93,11 +111,12 @@ private const val ART_SETTLE_MS = 150L
  * backdrop changes, they cost a Fire TV's PowerVR GPU more than the rest of Home together.
  */
 @Composable
-private fun HeroScrim() {
+private fun HeroScrim(fill: Color) {
     Box(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
         Box(
             Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.05f), 0.45f to Color.Black.copy(alpha = 0.55f), 0.75f to Color.Black.copy(alpha = 0.95f), 1f to Color.Black),
+                // Into the page colour under the rows (Home sits on the chosen Background too).
+                Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.05f), 0.45f to Color.Black.copy(alpha = 0.55f), 0.75f to fill.copy(alpha = fill.alpha * 0.95f), 1f to fill),
             ),
         )
         Box(Modifier.fillMaxHeight().fillMaxWidth(0.6f).background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.75f), Color.Transparent))))

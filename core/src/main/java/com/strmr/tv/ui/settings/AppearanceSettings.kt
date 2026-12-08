@@ -7,8 +7,7 @@ import com.strmr.tv.app.ServerUI
 import com.strmr.tv.app.deviceOverride
 
 /**
- * Settings › Appearance › Background: the colour behind the tabs other than Home and behind
- * pages. This device's choice over the profile's `display.appearance.backgroundColor` (the
+ * Settings › Appearance › Background: the colour behind every tab and page. This device's choice over the profile's `display.appearance.backgroundColor` (the
  * nearest of these colours); Graphite, the tvOS app's page grey, when neither says.
  */
 object AppearanceSettings {
@@ -28,6 +27,14 @@ object AppearanceSettings {
     ) { Background.GRAPHITE }
 
     val background: Background get() = setting.value
+
+    /**
+     * Background Blur: this device only (no server field). On, every page shows a heavily
+     * blurred copy of the last focused title's backdrop under the colour.
+     */
+    val blurSetting = deviceOverride("pageBackgroundBlur", OverrideCodec.bool) { false }
+
+    val blur: Boolean get() = blurSetting.value
 
     /** Null follows the server. */
     fun choose(value: Background?) { setting.override = value }

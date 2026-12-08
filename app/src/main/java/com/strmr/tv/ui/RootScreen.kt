@@ -42,6 +42,7 @@ fun RootScreen() {
             is AppSession.Phase.Unavailable -> StartupUnavailable(p.message)
         }
         PlaybackOverlays()
+        com.strmr.tv.ui.ambient.AmbientArtHost()
         challenge?.let { ProfileLockPrompt(it) }
     }
 }

@@ -1,7 +1,6 @@
 package com.strmr.tv.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -24,7 +23,6 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.app.AppLog
@@ -175,8 +173,8 @@ fun MainShell() {
         }
     }
 
-    // Home draws its own backdrop; the other tabs sit on the tvOS page grey.
-    Box(Modifier.fillMaxSize().then(if (onHome) Modifier.background(Color.Black) else Modifier.pageBackground())) {
+    // Every tab sits on the chosen Background (Home's hero art draws over it).
+    Box(Modifier.fillMaxSize().pageBackground()) {
         if (side) {
             SideMenu(
                 tabs, selected, profile, MenuStyle.showsRail,

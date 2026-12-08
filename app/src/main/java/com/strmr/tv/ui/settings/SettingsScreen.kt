@@ -201,8 +201,11 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
         }
         item { Header("Appearance") }
         item {
-            OverridePickerRow("Background", "Behind every page but Home", AppearanceSettings.setting,
+            OverridePickerRow("Background", "Behind every page", AppearanceSettings.setting,
                               AppearanceSettings.Background.entries, { it.label }, AppearanceSettings::choose)
+        }
+        item {
+            OverrideToggleRow("Background Blur", "The last focused title's art, blurred, behind every page", AppearanceSettings.blurSetting)
         }
         item {
             OverrideToggleRow("Show Clock", "The time at the top of Home and in the player", ClockSettings.setting, set = ClockSettings::set)

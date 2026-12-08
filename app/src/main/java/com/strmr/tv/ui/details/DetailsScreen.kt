@@ -1,5 +1,8 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.ui.ambient.AmbientArt
+import com.strmr.tv.ui.pageBackground
+import com.strmr.tv.ui.settings.AppearanceSettings
 import android.os.Build
 import androidx.annotation.OptIn
 import androidx.compose.animation.core.animateFloatAsState
@@ -162,7 +165,7 @@ fun DetailsScreen(target: DetailsTarget, openWatchState: Boolean = false, autopl
     val chooseSource = { picker = PickerTarget(if (target.isMovie) null else model.primaryEpisode) }
 
     BoxWithConstraints(
-        Modifier.fillMaxSize().background(Color.Black).onPreviewKeyEvent { e ->
+        Modifier.fillMaxSize().pageBackground().onPreviewKeyEvent { e ->
             // Play/Pause stops the backdrop trailer, as opening a menu does, rather than leaving
             // a paused frame behind the header.
             if (trailer.showing && e.key in PlayPauseKeys) {
@@ -182,19 +185,25 @@ fun DetailsScreen(target: DetailsTarget, openWatchState: Boolean = false, autopl
         // read in the draw phase so scrolling doesn't recompose the page.
         val foldPx = with(LocalDensity.current) { screenHeight.toPx() } * 0.5f
         val belowFold = { (pageScroll.value / foldPx).coerceIn(0f, 1f) }
+        val backdrop = model.title?.backdrop?.url ?: target.backdropUrl
+        LaunchedEffect(backdrop) { AmbientArt.show(backdrop) }
+        // Background Blur on: below the fold the art gives way to the blurred page background.
+        val blurPage = AppearanceSettings.blur
+        val artFade = { if (blurPage) 1f - belowFold() else 1f }
         AsyncImage(
-            model = ImageRequest.Builder(context).data(Artwork.url(model.title?.backdrop?.url ?: target.backdropUrl)).crossfade(300).build(),
+            model = ImageRequest.Builder(context).data(Artwork.url(backdrop)).crossfade(300).build(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().alpha(backdropAlpha).graphicsLayer {
+                alpha = artFade()
                 // Below the fold the backdrop blurs behind the rows (Android 12+; older ones only dim).
                 val blur = belowFold() * BackdropBlur.toPx()
                 renderEffect = if (Build.VERSION.SDK_INT >= 31 && blur > 0f) BlurEffect(blur, blur, TileMode.Clamp) else null
             },
         )
-        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black.copy(alpha = belowFold() * BackdropDim)) })
+        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black.copy(alpha = belowFold() * BackdropDim * artFade())) })
         trailer.player?.let { TrailerVideo(it) }
-        BackdropShade(hidden = trailer.immersive)
+        BackdropShade(hidden = trailer.immersive, fade = artFade)
 
         val pageAlpha by animateFloatAsState(if (trailer.immersive) 0f else 1f, tween(400), label = "page")
         WithFoldScroll(pageScroll) { rowScroll ->
@@ -323,9 +332,9 @@ private fun TrailerVideo(player: ExoPlayer) {
  * overwhelm a Fire TV's GPU.
  */
 @Composable
-private fun BackdropShade(hidden: Boolean) {
+private fun BackdropShade(hidden: Boolean, fade: () -> Float) {
     val alpha by animateFloatAsState(if (hidden) 0f else 1f, tween(400), label = "shade")
-    Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha; compositingStrategy = CompositingStrategy.Offscreen }) {
+    Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha * fade(); compositingStrategy = CompositingStrategy.Offscreen }) {
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Black.copy(alpha = 0.35f), 0.8f to Color.Black.copy(alpha = 0.9f), 1f to Color.Black),

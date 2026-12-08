@@ -77,6 +77,8 @@ fun CarouselAutoAdvance(state: CarouselState, count: Int, shown: State<Boolean>)
 fun CarouselArt(slides: List<HomeCard>, state: CarouselState, modifier: Modifier) {
     val count = slides.size
     val slide = slides.getOrNull(state.index)
+    val art = slide?.backdropUrl ?: slide?.artworkUrl
+    LaunchedEffect(art) { com.strmr.tv.ui.ambient.AmbientArt.show(art) }
     CarouselBackdrop(
         slide?.backdropUrl ?: slide?.artworkUrl,
         slides.getOrNull((state.index + 1) % maxOf(count, 1))?.let { it.backdropUrl ?: it.artworkUrl },
@@ -105,6 +107,8 @@ fun CarouselControls(slides: List<HomeCard>, state: CarouselState, focus: FocusR
     val count = slides.size
     if (count > 0 && state.index >= count) state.index = 0
     val slide = slides.getOrNull(state.index)
+    val art = slide?.backdropUrl ?: slide?.artworkUrl
+    LaunchedEffect(art) { com.strmr.tv.ui.ambient.AmbientArt.show(art) }
     fun step(by: Int): Boolean {
         if (count < 2) return false
         // From the state, not this composition's index: two presses can land in one frame.
