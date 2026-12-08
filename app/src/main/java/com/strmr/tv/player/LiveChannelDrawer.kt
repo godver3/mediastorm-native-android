@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -123,9 +124,7 @@ fun LiveChannelDrawer(store: LiveStore, playingChannel: LiveChannel?, onPick: (L
                         ChannelLogo(channel, 72.dp, 40.dp, 10.sp, namesChannel = false)
                         Column(Modifier.weight(1f).padding(start = 14.dp)) {
                             Text(channel.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            store.current(channel)?.let {
-                                Text(it.title, fontSize = 13.sp, color = Color.White.copy(alpha = 0.65f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
+                            NowNextLines(store, channel)
                         }
                         if (channel.id == playingId) Icon(AppIcons.Audio, contentDescription = "Playing", modifier = Modifier.size(18.dp))
                     }
@@ -145,12 +144,38 @@ private fun NowPlayingHeader(store: LiveStore, channel: LiveChannel) {
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
             Text("NOW PLAYING", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
             Text(channel.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            store.current(channel)?.let {
-                Text(it.title, fontSize = 13.sp, color = Color.White.copy(alpha = 0.65f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+            NowNextLines(store, channel)
         }
     }
 }
+
+/** What's on now (start time, title, time left over a thin progress bar) and what's on next. */
+@Composable
+private fun NowNextLines(store: LiveStore, channel: LiveChannel) {
+    val now = System.currentTimeMillis()
+    store.current(channel)?.let { p ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("${epgClock(p.startMs)}  ${p.title}", fontSize = 13.sp, color = Color.White.copy(alpha = 0.75f),
+                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            val left = ((p.endMs - now) / 60_000).coerceAtLeast(0)
+            if (p.endMs > p.startMs) {
+                Box(Modifier.padding(start = 10.dp).width(40.dp).height(3.dp).background(Color.White.copy(alpha = 0.2f), RoundedCornerShape(2.dp))) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(p.progress(now)).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp)))
+                }
+                Text("${left}m", fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f), modifier = Modifier.padding(start = 6.dp))
+            }
+        }
+    }
+    store.next(channel)?.let { p ->
+        Text("${epgClock(p.startMs)}  Next: ${p.title}", fontSize = 12.sp, color = Color.White.copy(alpha = 0.5f),
+             maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** A guide time as the device clock shows it (12 or 24 hour). */
+@Composable
+fun epgClock(ms: Long): String =
+    android.text.format.DateFormat.getTimeFormat(androidx.compose.ui.platform.LocalContext.current).format(java.util.Date(ms))
 
 /** A drawer row: plain at rest; focused, a grey pill with a white hairline (logos stay readable). */
 @Composable

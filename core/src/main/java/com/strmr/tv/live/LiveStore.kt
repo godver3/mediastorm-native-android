@@ -266,6 +266,7 @@ class LiveStore(private val scope: CoroutineScope) {
 
     fun needNowNext(channel: LiveChannel) = guide.needNowNext(channel)
     fun current(channel: LiveChannel, now: Long = System.currentTimeMillis()) = guide.current(channel, now)
+    fun next(channel: LiveChannel, now: Long = System.currentTimeMillis()) = guide.next(channel, now)
     fun needSchedule(channel: LiveChannel, from: Long, to: Long) = guide.needSchedule(channel, from, to)
 
     // Refresh Guide & Channels

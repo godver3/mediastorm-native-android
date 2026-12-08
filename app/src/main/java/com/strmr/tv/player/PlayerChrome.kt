@@ -232,6 +232,13 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                             Text(controller.request.displaySubtitle ?: controller.request.displayTitle,
                                  style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
                                  maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            // A live channel: what's on after this programme.
+                            if (live) controller.liveRetune?.channel?.let { ch ->
+                                LiveLineup.store?.next(ch)?.let {
+                                    Text("Up next · ${epgClock(it.startMs)}  ${it.title}", color = Color.White.copy(alpha = 0.7f),
+                                         style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             @Composable

@@ -63,6 +63,11 @@ class LiveGuideData(private val scope: CoroutineScope, private val epgEnabled: (
     fun current(channel: LiveChannel, now: Long = System.currentTimeMillis()): EpgProgram? =
         schedules[channel.guideKey]?.firstOrNull { it.isAiring(now) } ?: nowNext[channel.guideKey]?.current?.takeIf { it.isAiring(now) }
 
+    /** The programme after the one on now, from the guide data or now / next. */
+    fun next(channel: LiveChannel, now: Long = System.currentTimeMillis()): EpgProgram? =
+        schedules[channel.guideKey]?.firstOrNull { it.startMs >= now }
+            ?: nowNext[channel.guideKey]?.next?.takeIf { it.startMs >= now }
+
     /** Drops now / next, so it is fetched again as channels show. */
     fun clearNowNext() {
         nowNext = emptyMap()
