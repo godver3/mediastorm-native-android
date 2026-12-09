@@ -4,8 +4,16 @@ import androidx.annotation.OptIn
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
 
-/** The Info panel's stream-details rows, label / value; a row whose value is unknown is left out. */
-fun streamInfoRows(session: PlayerSession, video: Format?, audio: Format?): List<Pair<String, String>> {
+/**
+ * The Info panel's stream-details rows, label / value; a row whose value is unknown is left out.
+ * [sourceLabel]: the player's current one (`PlayerController.sourceLabel`, which follows channel steps).
+ */
+fun streamInfoRows(
+    session: PlayerSession,
+    video: Format?,
+    audio: Format?,
+    sourceLabel: String? = session.sourceLabel,
+): List<Pair<String, String>> {
     val v = video?.facts()
     val a = audio?.facts()
     return listOfNotNull(
@@ -13,7 +21,7 @@ fun streamInfoRows(session: PlayerSession, video: Format?, audio: Format?): List
         v?.let(StreamInfo::video)?.let { "Video" to it },
         v?.let { StreamInfo.dynamicRange(it, session.sourceDolbyVision, session.releaseName, session.sourceHdr10) }?.let { "Dynamic range" to it },
         a?.let(StreamInfo::audio)?.let { "Audio" to it },
-        session.sourceLabel?.let { "Source" to it },
+        sourceLabel?.let { "Source" to it },
     )
 }
 

@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.strmr.tv.player.PlayerController
+import com.strmr.tv.player.stepChannel
 import com.strmr.tv.player.ProgrammeTimeline
 
 /** White icons over the video, whatever the theme's content colour. */

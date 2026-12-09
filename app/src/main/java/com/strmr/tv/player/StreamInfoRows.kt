@@ -24,7 +24,8 @@ import androidx.tv.material3.Text
 fun StreamInfoRows(controller: PlayerController, modifier: Modifier = Modifier) {
     val video by controller.videoFormat.collectAsState()
     val audio by controller.audioFormat.collectAsState()
-    val rows = streamInfoRows(controller.session, video, audio)
+    val source by controller.sourceLabel.collectAsState()
+        val rows = streamInfoRows(controller.session, video, audio, source)
     if (rows.isEmpty()) return
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Box(Modifier.fillMaxWidth().padding(bottom = 6.dp).height(1.dp).background(Color.White.copy(alpha = 0.15f)))

@@ -137,7 +137,8 @@ fun InfoSheet(controller: PlayerController) {
         overview?.takeIf { it.isNotBlank() }?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
         }
-        val rows = streamInfoRows(controller.session, video, audio)
+        val source by controller.sourceLabel.collectAsState()
+        val rows = streamInfoRows(controller.session, video, audio, source)
         if (rows.isNotEmpty()) HorizontalDivider(Modifier.padding(vertical = 8.dp))
         rows.forEach { (label, value) ->
             Row(Modifier.fillMaxWidth()) {

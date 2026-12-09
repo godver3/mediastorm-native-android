@@ -79,6 +79,8 @@ class PlayerController(
     val switching = MutableStateFlow(false)
     /** A short message over the player (a catch-up that couldn't open), cleared by the chrome. */
     val notice = MutableStateFlow<String?>(null)
+    /** Info's Source row: the session's, then the channel a channel step tuned (the session keeps the first). */
+    val sourceLabel = MutableStateFlow(session.sourceLabel)
     /** The player's controls are on screen (set by the chrome): the Watch Together presence strip follows them. */
     val controlsVisible = MutableStateFlow(false)
     /** Set when playback moves on to the next episode; the activity closes and starts it. */
@@ -364,19 +366,14 @@ class PlayerController(
     /** Channel up / down has been used: a failing channel no longer closes the player. */
     private var hasSteppedChannel = false
 
-    fun stepChannel(offset: Int) {
-        val retune = liveRetune ?: return
-        val current = retune.channel ?: session.liveChannel ?: return
-        val (next, program) = com.strmr.tv.live.LiveLineup.neighbour(current, offset) ?: return
-        AppLog.i("Live", "channel ${if (offset > 0) "up" else "down"}: ${next.name}")
-        switchChannel(next, program)
-    }
-
     /** Tunes [next] in place (channel up / down, the channel drawer). */
     fun switchChannel(next: com.strmr.tv.live.LiveChannel, program: com.strmr.tv.live.EpgProgram?) {
         val retune = liveRetune ?: return
         if (next.id == retune.channel?.id && catchup?.inArchive?.value != true) return
         hasSteppedChannel = true
+        // The session still names the channel the player opened on: Info and the audio offset follow the new one.
+        sourceLabel.value = StreamInfo.live(next.name)
+        AudioOffsetStore.activate(AudioOffsetKeys.live(next.id))
         request = request.copy(title = request.title.copy(titleId = next.id, name = program?.title ?: next.name, logoUrl = next.logoUrl))
         catchup?.release()
         catchup = next.takeIf { LiveCatchups.window(it) > 0 }?.let { CatchupJoin(this, it) }
