@@ -51,6 +51,20 @@ class HomeCalendarPending : Exception("calendar is still building")
  * The profile's `homeShelves` config resolved for a Home view (see [resolveHomeView]), layered
  * with the server's AI key presence and this device's focus position (set in the admin UI).
  */
+/** The profile's "hide watched" display setting, by profile ID, from the last settings read. */
+private object HideWatchedCache { val byProfile = java.util.concurrent.ConcurrentHashMap<String, Boolean>() }
+
+/**
+ * Whether the active profile hides watched titles from lists (everywhere but the
+ * watchlist and search). Cached from the last settings read; read once if unknown.
+ */
+suspend fun ApiClient.hidesWatchedLists(): Boolean {
+    HideWatchedCache.byProfile[profileId]?.let { return it }
+    val settings = runCatching { send<UserHome>("GET", "$profilePath/settings", timeoutMs = 10_000) }.getOrNull()
+        ?: return false
+    return (settings.display?.hideWatched ?: false).also { HideWatchedCache.byProfile[profileId] = it }
+}
+
 suspend fun ApiClient.homeSettings(view: String = HomeViews.ALL): HomeSettings = coroutineScope {
     // The server's own settings only say whether an AI key is set (masked); a failure there
     // just hides the AI-backed Watch Something cards.
@@ -62,6 +76,7 @@ suspend fun ApiClient.homeSettings(view: String = HomeViews.ALL): HomeSettings =
         }.getOrNull()
     }
     val settings = send<UserHome>("GET", "$profilePath/settings")
+    HideWatchedCache.byProfile[profileId] = settings.display?.hideWatched ?: false
     val serverHome = server.await()
     val metadata = serverHome?.metadata
     val views = HomeViews.merge(serverHome?.homeShelves?.views, settings.homeShelves?.views)
@@ -197,6 +212,7 @@ suspend fun ApiClient.browsePage(
         return BrowsePage(all.drop(offset).take(limit).map { BrowseEntry.ItemEntry(it) }, all.size)
     }
     val query = (list.query + extra + (options?.query(list) ?: emptyMap())).toMutableMap()
+    if (list != BrowseList.Watchlist && "hideWatched" !in query && hidesWatchedLists()) query["hideWatched"] = "true"
     query["limit"] = limit.toString()
     query["offset"] = offset.toString()
     if (phase != null && list.loadsProgressively) query += phase.query
