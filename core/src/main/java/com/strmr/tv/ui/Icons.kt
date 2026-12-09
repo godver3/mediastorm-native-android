@@ -33,6 +33,8 @@ object AppIcons {
     val ChannelDown = icon("ChannelDown", "M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z")
     // Material "format_list_bulleted": the live player's channel drawer.
     val ChannelList = icon("ChannelList", "M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z")
+    /** The seek bar (Material linear_scale): the row's Seek button with channel keys on. */
+    val Seek = icon("Seek", "M19.5 9.5c-1.03 0-1.9.62-2.29 1.5h-2.92c-.39-.88-1.26-1.5-2.29-1.5s-1.9.62-2.29 1.5H6.79c-.39-.88-1.26-1.5-2.29-1.5C3.12 9.5 2 10.62 2 12s1.12 2.5 2.5 2.5c1.03 0 1.9-.62 2.29-1.5h2.92c.39.88 1.26 1.5 2.29 1.5s1.9-.62 2.29-1.5h2.92c.39.88 1.26 1.5 2.29 1.5 1.38 0 2.5-1.12 2.5-2.5s-1.12-2.5-2.5-2.5z")
     val ChannelUp = icon("ChannelUp", "M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z")
     val Speed = icon(
         "Speed",

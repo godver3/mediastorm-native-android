@@ -105,6 +105,12 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
     val showStartOver = live && programme.let { it != null && it.positionMs > START_OVER_MIN_MS }
     val switchable = !live && controller.session.reportsProgress && controller.session.streamPath != null
     val skipShown = skip != null && error == null
+    // Settings › Up/Down Changes Channel: with the chrome hidden Up / Down step the channel, the
+    // chrome opens on the row, and the seek bar takes focus only through the row's Seek button.
+    val channelKeys = live && LiveLineup.available && com.strmr.tv.ui.settings.LiveChannelKeysSettings.enabled
+    val canSeek = live && (timeshift || programme != null) && controller.seekable
+    var seeking by remember { mutableStateOf(false) }
+    LaunchedEffect(visible) { if (!visible) seeking = false }
 
     // Auto-hide.
     LaunchedEffect(Unit) {
@@ -117,7 +123,8 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
         if (menu != null) return@LaunchedEffect
         val back = openedFrom.takeIf { visible }
         openedFrom = null
-        runCatching { (back ?: if (visible) scrubber else if (skipShown) pill else catcher).requestFocus() }
+        val shown = if (channelKeys && !seeking) rowStart else scrubber
+        runCatching { (back ?: if (visible) shown else if (skipShown) pill else catcher).requestFocus() }
     }
     // The pill appearing or going away: it takes the keys while the chrome is hidden.
     LaunchedEffect(skipShown) {
@@ -195,6 +202,15 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
             Modifier.fillMaxSize().focusProperties { canFocus = !visible && menu == null }
                 .focusRequester(catcher).focusable().onKeyEvent { e ->
                     if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                    if (channelKeys) {
+                        when (e.key) {
+                            Key.DirectionUp -> controller.stepChannel(1)
+                            Key.DirectionDown -> controller.stepChannel(-1)
+                            Key.DirectionLeft, Key.DirectionRight, Key.DirectionCenter, Key.Enter -> show()
+                            else -> return@onKeyEvent false
+                        }
+                        return@onKeyEvent true
+                    }
                     if (scrubKey(e)) return@onKeyEvent true
                     when (e.key) {
                         Key.DirectionCenter, Key.Enter -> togglePlay()
@@ -240,7 +256,14 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                                 }
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.onPreviewKeyEvent { e ->
+                            // Channel keys: the row is the chrome's only row; Down opens Info.
+                            channelKeys && e.type == KeyEventType.KeyDown && when (e.key) {
+                                Key.DirectionDown -> { open(Menu.INFO, rowStart); true }
+                                Key.DirectionUp -> true
+                                else -> false
+                            }
+                        }) {
                             @Composable
                             fun MenuButton(m: Menu, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String) {
                                 val requester = buttons.getValue(m)
@@ -251,6 +274,13 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                                 TransportButton(AppIcons.ChannelDown, "Channel −", transportFocusable.focusRequester(rowStart)) { controller.stepChannel(-1) }
                                 TransportButton(AppIcons.ChannelUp, "Channel +", transportFocusable) { controller.stepChannel(1) }
                                 TransportButton(AppIcons.ChannelList, "Channels", transportFocusable) { menu = Menu.CHANNELS }
+                            }
+                            // Channel keys: the seek bar is reached from here.
+                            if (channelKeys && canSeek) {
+                                TransportButton(AppIcons.Seek, "Seek", transportFocusable) {
+                                    seeking = true
+                                    runCatching { scrubber.requestFocus() }
+                                }
                             }
                             MenuButton(Menu.INFO, Icons.Filled.Info, "Info")
                             MenuButton(Menu.AUDIO, AppIcons.Audio, "Audio")
@@ -285,8 +315,14 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                         } else {
                             ScrubBar(
                                 controller, scrub.target, live = live, timeline = programme,
-                                barModifier = transportFocusable.focusRequester(scrubber).onKeyEvent { e ->
+                                barModifier = transportFocusable.focusProperties { if (channelKeys && !seeking) canFocus = false }
+                                    .focusRequester(scrubber).onKeyEvent { e ->
                                     if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                                    if (channelKeys && e.key == Key.DirectionUp) {
+                                        if (scrub.active) scrub.commit()
+                                        seeking = false
+                                        return@onKeyEvent focusRowStart()
+                                    }
                                     if (scrubKey(e)) return@onKeyEvent true
                                     when (e.key) {
                                         Key.DirectionCenter, Key.Enter -> { if (scrub.active) scrub.commit() else togglePlay(); true }

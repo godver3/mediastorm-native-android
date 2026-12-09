@@ -259,6 +259,15 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
             )
         }
         item {
+            val on = LiveChannelKeysSettings.enabled
+            ListItem(
+                selected = false,
+                onClick = { LiveChannelKeysSettings.set(!on) },
+                headlineContent = { Text("Up/Down Changes Channel") },
+                supportingContent = { Text((if (on) "On" else "Off") + " · on live TV, Up / Down with the controls hidden change channel") },
+            )
+        }
+        item {
             val override = MatchFrameRateSettings.override
             val server = MatchFrameRateSettings.serverValue
             ListItem(
