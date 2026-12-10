@@ -110,6 +110,8 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
     val channelKeys = live && LiveLineup.available && com.strmr.tv.ui.settings.LiveChannelKeysSettings.enabled
     val canSeek = live && (timeshift || programme != null) && controller.seekable
     var seeking by remember { mutableStateOf(false) }
+    // Select that opened the hidden chrome: its key-up must not then press the button that took focus.
+    var swallowSelectUp by remember { mutableStateOf(false) }
     LaunchedEffect(visible) { if (!visible) seeking = false }
 
     // Auto-hide.
@@ -183,6 +185,11 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
     Box(
         Modifier.fillMaxSize().onPreviewKeyEvent { e ->
             if (e.type == KeyEventType.KeyDown) lastInput = System.currentTimeMillis()
+            val select = e.key == Key.DirectionCenter || e.key == Key.Enter
+            if (swallowSelectUp && select) {
+                if (e.type == KeyEventType.KeyUp) swallowSelectUp = false
+                return@onPreviewKeyEvent true
+            }
             // Remote transport keys work whatever has focus.
             when {
                 e.type != KeyEventType.KeyDown -> false
@@ -206,14 +213,15 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                         when (e.key) {
                             Key.DirectionUp -> controller.stepChannel(1)
                             Key.DirectionDown -> controller.stepChannel(-1)
-                            Key.DirectionLeft, Key.DirectionRight, Key.DirectionCenter, Key.Enter -> show()
+                            Key.DirectionCenter, Key.Enter -> { swallowSelectUp = true; show() }
+                            Key.DirectionLeft, Key.DirectionRight -> show()
                             else -> return@onKeyEvent false
                         }
                         return@onKeyEvent true
                     }
                     if (scrubKey(e)) return@onKeyEvent true
                     when (e.key) {
-                        Key.DirectionCenter, Key.Enter -> togglePlay()
+                        Key.DirectionCenter, Key.Enter -> { swallowSelectUp = true; togglePlay() }
                         Key.DirectionUp, Key.DirectionDown -> Unit
                         else -> return@onKeyEvent false
                     }
@@ -222,7 +230,7 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                 },
         )
         if (reconnecting && error == null) {
-            LiveReconnectingCover(controller.request, note = reconnectNote)
+            LiveReconnectingCover(controller.request, note = reconnectNote, channelName = controller.liveRetune?.channel?.name)
         } else if ((buffering || switching) && error == null && !scrub.active) {
             CircularProgressIndicator(Modifier.align(Alignment.Center).size(56.dp), color = Color.White, strokeWidth = 3.dp)
         }
@@ -257,10 +265,10 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.onPreviewKeyEvent { e ->
-                            // Channel keys: the row is the chrome's only row; Down opens Info.
+                            // Channel keys: Up / Down step the channel with the chrome up too.
                             channelKeys && e.type == KeyEventType.KeyDown && when (e.key) {
-                                Key.DirectionDown -> { open(Menu.INFO, rowStart); true }
-                                Key.DirectionUp -> true
+                                Key.DirectionUp -> { controller.stepChannel(1); true }
+                                Key.DirectionDown -> { controller.stepChannel(-1); true }
                                 else -> false
                             }
                         }) {
@@ -270,10 +278,14 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                                 TransportButton(icon, label, transportFocusable.focusRequester(requester)) { open(m, requester) }
                             }
                             // Channel − / + first, as the Expo TV HUD has them; focus stays on them across steps.
-                            if (live && LiveLineup.available) {
+                            // Channel keys: Up / Down are the channel buttons, so the row drops them.
+                            if (live && LiveLineup.available && !channelKeys) {
                                 TransportButton(AppIcons.ChannelDown, "Channel −", transportFocusable.focusRequester(rowStart)) { controller.stepChannel(-1) }
                                 TransportButton(AppIcons.ChannelUp, "Channel +", transportFocusable) { controller.stepChannel(1) }
-                                TransportButton(AppIcons.ChannelList, "Channels", transportFocusable) { menu = Menu.CHANNELS }
+                            }
+                            if (live && LiveLineup.available) {
+                                TransportButton(AppIcons.ChannelList, "Channels",
+                                                transportFocusable.then(if (channelKeys) Modifier.focusRequester(rowStart) else Modifier)) { menu = Menu.CHANNELS }
                             }
                             // Channel keys: the seek bar is reached from here.
                             if (channelKeys && canSeek) {
