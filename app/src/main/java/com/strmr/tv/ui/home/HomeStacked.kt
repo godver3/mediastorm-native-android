@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import com.strmr.tv.app.MenuStyle
 import com.strmr.tv.home.HeroSize
@@ -98,7 +99,8 @@ internal fun StackedHome(
             Modifier.align(Alignment.BottomStart).graphicsLayer { alpha = 1f - toRows.value },
             lift = controlsBottom - SAFE_BOTTOM,
         )
-        if (info) InfoText(hero, size, textScale, infoRowTop - gap - heroHeight(size, textScale), toRows, fade)
+        // A big hero text scale over a tall first row can push the text's top above the screen: clamp, as padding can't go negative.
+        if (info) InfoText(hero, size, textScale, (infoRowTop - gap - heroHeight(size, textScale)).coerceAtLeast(0.dp), toRows, fade)
         // The controls' item runs FOCUS_ROOM past the rows area under the buttons, so a focused
         // button isn't cut off at its foot (under hero text that is the bottom safe area).
         // Peeking, the buttons sit inside the area and the peeking row runs on past it to the
