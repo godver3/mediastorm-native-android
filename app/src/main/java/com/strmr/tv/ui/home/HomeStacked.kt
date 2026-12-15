@@ -80,11 +80,17 @@ internal fun StackedHome(
         // Where Classic puts the focused row: on the bottom safe area under hero text, else under the menu.
         // The shown row's height (as Classic's), the tallest row's on the carousel: with Slide it
         // resizes with the scroll, with Swap while the page is faded out between places.
-        val rowHeight by animateDpAsState(layout.fullHeroRowHeight(slots, shownRow), rowResize(layout.shelfTransition), label = "rowsArea")
-        val infoRowTop = if (full) maxHeight - SAFE_BOTTOM - rowHeight else TAB_BAR_CLEARANCE + heroHeight(size, textScale) + gap
+        // Peek Next Row in the rows (the carousel has its own, below): the top of the row under the
+        // shown one, the area running on to the screen's bottom edge.
+        val rowsPeek = if (info && full && !active.value) {
+            layout.nextRowPeek(slots, shownRow).coerceAtMost(peekRoom(maxHeight, layout.fullHeroRowHeight(slots, shownRow), size, textScale))
+        } else 0.dp
+        val rowsBottom = if (rowsPeek > 0.dp) 0.dp else SAFE_BOTTOM
+        val rowHeight by animateDpAsState(layout.fullHeroRowHeight(slots, shownRow) + rowsPeek, rowResize(layout.shelfTransition), label = "rowsArea")
+        val infoRowTop = if (full) maxHeight - rowsBottom - rowHeight else TAB_BAR_CLEARANCE + heroHeight(size, textScale) + gap
         // The rows area, clipped as Classic's: one row tall over the safe area under hero text, else to the bottom.
         val areaTop = if (info) infoRowTop else menuTop
-        val areaBottom = if (info && full) SAFE_BOTTOM else 0.dp
+        val areaBottom = if (info && full) rowsBottom else 0.dp
         val areaHeight = maxHeight - areaTop - areaBottom
         // Peek Next Row: the first row's top half shows under the buttons, which rise with it
         // (FOCUS_ROOM above that row); the controls' item then ends inside the rows area.

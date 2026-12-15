@@ -108,6 +108,17 @@ fun HomeLayoutStore.fullHeroRowHeight(slots: List<HomeSlot>, focused: String?): 
     slots.firstOrNull { it.id == focused }?.let { metrics(it.id).rowHeight } ?: tallestRowHeight(slots)
 
 /**
+ * Peek Next Row under the full hero (tvOS `nextRowPeek`): the top half of the row below the
+ * focused one (the first, before any row has focus), which runs on to the screen's bottom edge;
+ * 0 with the setting off and on the last row.
+ */
+fun HomeLayoutStore.nextRowPeek(slots: List<HomeSlot>, focused: String?): Dp {
+    if (!peekNextRow) return 0.dp
+    val index = slots.indexOfFirst { it.id == focused }.coerceAtLeast(0)
+    return slots.getOrNull(index + 1)?.let { metrics(it.id).rowHeight / 2 } ?: 0.dp
+}
+
+/**
  * A Home card: Compose for TV's Card, which scales and outlines on focus. Posters show the
  * title's poster; landscape cards (and an expanding poster while focused) its 16:9 art.
  */

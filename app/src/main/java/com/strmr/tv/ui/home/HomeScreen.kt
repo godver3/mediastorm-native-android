@@ -10,6 +10,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -173,7 +174,7 @@ private fun HomePage(store: HomeStore, memory: HomeFocusMemory, tabsFocused: () 
     }
 
     if (!layout.topCarousel && layout.focusedInfo) {
-        ClassicHome(hero, layout.fullHeroRowHeight(store.slots, shownRow), rowFade) { modifier -> rows(store.slots, modifier, { hero = it }, null) }
+        ClassicHome(hero, layout.fullHeroRowHeight(store.slots, shownRow), layout.nextRowPeek(store.slots, shownRow), rowFade) { modifier -> rows(store.slots, modifier, { hero = it }, null) }
     } else {
         StackedHome(
             store.slots.filterNot { it.id == carouselId },
@@ -210,24 +211,28 @@ private fun HomePage(store: HomeStore, memory: HomeFocusMemory, tabsFocused: () 
  * Top Carousel off, Focused Title Info on: the Classic Home, the hero following the focused card.
  */
 @Composable
-private fun ClassicHome(hero: HeroContent?, rowHeight: Dp, fade: Animatable<Float, AnimationVector1D>, rows: @Composable (Modifier) -> Unit) {
+private fun ClassicHome(hero: HeroContent?, rowHeight: Dp, peek: Dp, fade: Animatable<Float, AnimationVector1D>, rows: @Composable (Modifier) -> Unit) {
     val layout = HomeLayoutStore
     val size = layout.effectiveHeroSize
     val full = size.oneShelf
-    Box(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         HeroBackdrop(hero)
         // As on tvOS: under hero text, the rows area is exactly the shown row's height above
         // the bottom safe area, so that shelf sits on the bottom edge and nothing peeks in under
         // it; it changes size while the page is faded out between rows. Hero Size Off sits under
         // the tab bar and the rows run to the screen's bottom edge, so more of them show.
+        // Peek Next Row adds the top of the row under the shown one, running on to the screen's bottom edge.
+        // Never so far that the hero text rises under the tab bar.
+        val shownPeek = peek.coerceAtMost(peekRoom(maxHeight, rowHeight, size, layout.heroTextSize.scale))
+        val peeking = full && shownPeek > 0.dp
         Column(
-            Modifier.fillMaxSize().padding(top = if (full) 0.dp else TAB_BAR_CLEARANCE, bottom = if (full) SAFE_BOTTOM else 0.dp)
+            Modifier.fillMaxSize().padding(top = if (full) 0.dp else TAB_BAR_CLEARANCE, bottom = if (full && !peeking) SAFE_BOTTOM else 0.dp)
                 .graphicsLayer { alpha = fade.value },
             verticalArrangement = Arrangement.spacedBy(if (size == HeroSize.OFF) 0.dp else 18.dp, if (full) Alignment.Bottom else Alignment.Top),
         ) {
             HeroInfo(hero, size, layout.heroTextSize.scale, Modifier.padding(horizontal = ContentMargin))
             // Slide resizes the area with the scroll; Swap while the page is faded out.
-            val areaHeight by animateDpAsState(rowHeight, rowResize(layout.shelfTransition), label = "rowsArea")
+            val areaHeight by animateDpAsState(rowHeight + (if (peeking) shownPeek else 0.dp), rowResize(layout.shelfTransition), label = "rowsArea")
             rows(if (full) Modifier.height(areaHeight) else Modifier.weight(1f))
         }
     }
@@ -249,6 +254,10 @@ private fun HomeStatus(store: HomeStore, modifier: Modifier): Boolean {
     }
     return true
 }
+
+/** How much of the next row may peek under the hero text and a shown row of [rowHeight] before the text reaches the tab bar. */
+internal fun peekRoom(height: Dp, rowHeight: Dp, size: HeroSize, textScale: Float): Dp =
+    (height - TAB_BAR_CLEARANCE - heroHeight(size, textScale) - 18.dp - rowHeight).coerceAtLeast(0.dp)
 
 /** Room above the rows under Hero Size Off for the tab bar (tvOS: the 60 pt safe area plus 90). */
 internal val TAB_BAR_CLEARANCE = 75.dp
