@@ -49,6 +49,9 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
         private set
     var failed by mutableStateOf(false)
         private set
+    /** The channel the full-screen player closed on (it may have changed channel): the guide moves focus there. */
+    var returnedTo by mutableStateOf<LiveChannel?>(null)
+        private set
 
     private var stream: LiveStream? = null
     private var wanted: LiveChannel? = null
@@ -120,6 +123,7 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
 
     /** The player screen closed on [next], still playing: the preview carries on with it. */
     fun takeBack(next: ExoPlayer, back: LiveStream, on: LiveChannel) {
+        returnedTo = on
         paused = false
         wanted = on
         reopen = null
@@ -133,6 +137,16 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
         startKeepAlive(back.sessionId)
         AppLog.i("Live", "guide preview: ${on.name} back from full screen as it plays")
     }
+
+    /** The full-screen player closed on [on]: back in the guide, that channel (not the one opened) is reopened and focused. */
+    fun closedOn(on: LiveChannel) {
+        if (!paused) return
+        if (reopen != null) reopen = on
+        returnedTo = on
+    }
+
+    /** The guide has moved focus to [returnedTo]. */
+    fun consumeReturn() { returnedTo = null }
 
     /** A channel opens some other way (or the guide went away): stop and free the source. */
     fun stop(pausing: Boolean = true) {
@@ -218,5 +232,8 @@ class LiveGuidePreview(private val context: Context, private val scope: Coroutin
 
         /** [channel] opens full screen: the preview's stream when it is that channel's ([handOff]). */
         fun handOffActive(channel: LiveChannel) = active.get()?.handOff(channel)
+
+        /** The full-screen live player closes on [channel] without handing its player back. */
+        fun playerClosedOn(channel: LiveChannel) = active.get()?.closedOn(channel)
     }
 }

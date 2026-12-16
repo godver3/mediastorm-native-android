@@ -112,6 +112,16 @@ fun LiveGuide(store: LiveStore, now: Long, entry: FocusRequester, modifier: Modi
     DisposableEffect(Unit) { onDispose { preview.close() } }
     LaunchedEffect(previewOn) { if (previewOn) preview.activate() else preview.stop(pausing = false) }
     LaunchedEffect(focused?.first?.id, previewOn) { if (previewOn) preview.focus(focused?.first) }
+    // Back from the full-screen player, which may have changed channel: focus the channel it closed on.
+    val returned = preview.returnedTo
+    LaunchedEffect(returned?.id) {
+        val to = returned ?: return@LaunchedEffect
+        preview.consumeReturn()
+        val index = channels.indexOfFirst { it.id == to.id }
+        if (index < 0 || focused?.first?.id == to.id) return@LaunchedEffect
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == index }) listState.scrollToItem(maxOf(index - 2, 0))
+        pending = PendingFocus(to.id, System.currentTimeMillis())
+    }
 
     // Back on the guide (the app reopened, a channel's player closed): the window starts at now
     // again, keeping focus on the same programme if it's still in the window, else what airs now.

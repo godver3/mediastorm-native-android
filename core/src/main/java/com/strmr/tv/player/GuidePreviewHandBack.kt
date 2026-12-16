@@ -16,7 +16,13 @@ object GuidePreviewHandBack {
      * the player and its session as usual. A non-null answer has already taken the session from
      * the controller's [LiveRetune].
      */
-    fun offer(c: PlayerController): (() -> Unit)? {
+    fun offer(c: PlayerController): (() -> Unit)? = handBack(c) ?: null.also {
+        // Not handed back: the guide reopens and focuses the channel the player closed on (it
+        // may have changed channel), not the one it opened.
+        if (c.session.isLive) c.liveRetune?.channel?.let { LiveGuidePreview.playerClosedOn(it) }
+    }
+
+    private fun handBack(c: PlayerController): (() -> Unit)? {
         val retune = c.liveRetune ?: return null
         val channel = retune.channel ?: return null
         val player = c.player
