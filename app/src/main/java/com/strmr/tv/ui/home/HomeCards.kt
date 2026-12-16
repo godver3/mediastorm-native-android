@@ -110,11 +110,13 @@ fun HomeLayoutStore.fullHeroRowHeight(slots: List<HomeSlot>, focused: String?): 
 /**
  * Peek Next Row under the full hero (tvOS `nextRowPeek`): the top half of the row below the
  * focused one (the first, before any row has focus), which runs on to the screen's bottom edge;
- * 0 with the setting off and on the last row.
+ * 0 with the setting off, on the last row, and when only failed rows (which focus never
+ * reaches) follow, so they would never come fully into view.
  */
 fun HomeLayoutStore.nextRowPeek(slots: List<HomeSlot>, focused: String?): Dp {
     if (!peekNextRow) return 0.dp
     val index = slots.indexOfFirst { it.id == focused }.coerceAtLeast(0)
+    if (slots.drop(index + 1).all { it is HomeSlot.Failed }) return 0.dp
     return slots.getOrNull(index + 1)?.let { metrics(it.id).rowHeight / 2 } ?: 0.dp
 }
 
