@@ -283,6 +283,8 @@ class PlayerController(
 
     /** Set by [release]; a start the gate lets go of afterwards is dropped. */
     private var released = false
+    /** Live TV watch time for the dashboard (VOD time rides on [progress]). */
+    private val liveWatch = if (session.isLive) LiveWatchReporter(scope, { liveRetune?.channel ?: session.liveChannel }) { player.isPlaying }.also { it.start() } else null
 
     init {
         // The audio offset is per stream: this one's saved value, 0 when it has none.
@@ -466,6 +468,7 @@ class PlayerController(
         upNext?.cancel()
         autoSwitch.cancel()
         progress.stop()
+        liveWatch?.stop()
         // The guide's preview carries on with the channel, or each stops its server session.
         val back = GuidePreviewHandBack.offer(this)
         recordingHls?.release()
