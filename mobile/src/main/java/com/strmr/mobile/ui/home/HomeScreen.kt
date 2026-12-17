@@ -124,8 +124,8 @@ private fun HomeContent(entry: HomeEntry, padding: PaddingValues) {
 
     val onCard = rememberHomeCardOpener { store.settings }
     val slots = store.slots
-    val carouselId = if (layout.topCarousel) CarouselPick.pick(slots, layout.carouselRow) else null
-    val carouselShelf = (slots.firstOrNull { it.id == carouselId } as? HomeSlot.Shelf)?.shelf
+    val carouselId = if (layout.topCarousel) CarouselPick.pick(store.carouselSlots, layout.carouselRow) else null
+    val carouselShelf = (store.carouselSlots.firstOrNull { it.id == carouselId } as? HomeSlot.Shelf)?.shelf
     val slides = remember(carouselShelf) { carouselShelf?.let(CarouselPick::slides).orEmpty() }
     val showTitles = layout.cardText != CardText.NONE
 

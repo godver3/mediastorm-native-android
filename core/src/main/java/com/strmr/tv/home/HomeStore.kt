@@ -44,6 +44,15 @@ sealed interface HomeSlot {
 class HomeStore(private val scope: CoroutineScope, val view: String = HomeViews.ALL) {
     var slots by mutableStateOf<List<HomeSlot>>(emptyList())
         private set
+    /**
+     * The Top Carousel's chosen row when this device doesn't show it as a row (the profile
+     * turns it off, or it is hidden here): loaded for the carousel alone, never among the rows,
+     * so the carousel doesn't fall back to, and take, another row.
+     */
+    var carouselOnlySlot by mutableStateOf<HomeSlot?>(null)
+        private set
+    /** The rows the Top Carousel picks its row from. */
+    val carouselSlots: List<HomeSlot> get() = slots + listOfNotNull(carouselOnlySlot)
     var isLoading by mutableStateOf(true)
         private set
     var loadError by mutableStateOf<String?>(null)
@@ -73,7 +82,8 @@ class HomeStore(private val scope: CoroutineScope, val view: String = HomeViews.
         // Hiding, showing or reordering a row in Settings › Home Layout republishes.
         // A row the profile turns off but this device shows loads then.
         scope.launch {
-            snapshotFlow { Triple(HomeLayoutStore.hiddenOverrides, HomeLayoutStore.shelfOrder, HomeLayoutStore.shelves) }.collect {
+            // So does a carousel row chosen that this device doesn't show as a row.
+            snapshotFlow { listOf(HomeLayoutStore.hiddenOverrides, HomeLayoutStore.shelfOrder, HomeLayoutStore.shelves, carouselOnlyId) }.collect {
                 publish()
                 val missing = loadablePlan.filter { it.id !in rows && it.id !in loading }
                 if (settings != null && missing.isNotEmpty() && loadsRunning == 0) loadRows(missing, generation)
@@ -315,7 +325,11 @@ class HomeStore(private val scope: CoroutineScope, val view: String = HomeViews.
         }
 
     /** The rows Home loads: all but those the profile turns off and this device doesn't show. */
-    private val loadablePlan get() = plan.filterNot { HomeLayoutStore.isHidden(it.id) && HomeLayoutStore.serverHides(it.id) }
+    private val loadablePlan get() = plan.filterNot { it.id != carouselOnlyId && HomeLayoutStore.isHidden(it.id) && HomeLayoutStore.serverHides(it.id) }
+
+    /** The Top Carousel's chosen row while the carousel is on, if this device doesn't show it as a row. */
+    private val carouselOnlyId: String?
+        get() = HomeLayoutStore.carouselRow?.takeIf { id -> HomeLayoutStore.topCarousel && HomeLayoutStore.isHidden(id) && plan.any { it.id == id } }
 
     /** The rows Home shows: this device's order (Row Order), minus those hidden in Settings › Home Layout. */
     private val visiblePlan get() = HomeLayoutStore.ordered(plan) { it.id }.filterNot { HomeLayoutStore.isHidden(it.id) }
@@ -328,16 +342,20 @@ class HomeStore(private val scope: CoroutineScope, val view: String = HomeViews.
     }
 
     private fun publish() {
-        val next = visiblePlan.mapNotNull { shelf ->
-            val row = rows[shelf.id]
-            when {
-                row != null -> visible(row).let { if (it.cards.isEmpty()) null else HomeSlot.Shelf(it) }
-                shelf.id in loading -> HomeSlot.Loading(shelf.id, shelf.config.title)
-                shelf.id in failed -> HomeSlot.Failed(shelf.id, shelf.config.title)
-                else -> null
-            }
-        }
+        val next = visiblePlan.mapNotNull(::slot)
         if (next != slots) slots = next
+        val carouselOnly = carouselOnlyId?.let { id -> plan.firstOrNull { it.id == id } }?.let(::slot)
+        if (carouselOnly != carouselOnlySlot) carouselOnlySlot = carouselOnly
+    }
+
+    private fun slot(shelf: PlannedShelf): HomeSlot? {
+        val row = rows[shelf.id]
+        return when {
+            row != null -> visible(row).let { if (it.cards.isEmpty()) null else HomeSlot.Shelf(it) }
+            shelf.id in loading -> HomeSlot.Loading(shelf.id, shelf.config.title)
+            shelf.id in failed -> HomeSlot.Failed(shelf.id, shelf.config.title)
+            else -> null
+        }
     }
 
     private companion object {

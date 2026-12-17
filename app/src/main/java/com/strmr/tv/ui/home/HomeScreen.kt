@@ -144,8 +144,8 @@ private fun HomePage(store: HomeStore, memory: HomeFocusMemory, tabsFocused: () 
     }
     val shelves = store.slots.filterIsInstance<HomeSlot.Shelf>()
     // Top Carousel: one row feeds the carousel and isn't shown again below it.
-    val carouselId = if (layout.topCarousel) CarouselPick.pick(store.slots, layout.carouselRow) else null
-    val carouselShelf = (store.slots.firstOrNull { it.id == carouselId } as? HomeSlot.Shelf)?.shelf
+    val carouselId = if (layout.topCarousel) CarouselPick.pick(store.carouselSlots, layout.carouselRow) else null
+    val carouselShelf = (store.carouselSlots.firstOrNull { it.id == carouselId } as? HomeSlot.Shelf)?.shelf
     val slides = remember(carouselShelf) { carouselShelf?.let(CarouselPick::slides).orEmpty() }
     val slideCount = slides.size
     val hasSlides = slideCount > 0
@@ -157,7 +157,7 @@ private fun HomePage(store: HomeStore, memory: HomeFocusMemory, tabsFocused: () 
     LaunchedEffect(shelves.isNotEmpty(), hasSlides) {
         if (focusedOnce || shelves.isEmpty()) return@LaunchedEffect
         // The carousel takes focus at launch once its row is in; it waits for a row still loading.
-        if (carouselId != null && !hasSlides && store.slots.any { it.id == carouselId && it is HomeSlot.Loading }) return@LaunchedEffect
+        if (carouselId != null && !hasSlides && store.carouselSlots.any { it.id == carouselId && it is HomeSlot.Loading }) return@LaunchedEffect
         hero = shelves.first().shelf.shown.firstOrNull()?.hero()
         focusedOnce = true
         // At launch the first card takes focus; arriving from the tab bar, focus stays on the Home tab.
