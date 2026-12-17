@@ -89,9 +89,11 @@ internal fun StackedHome(
         val rowHeight by animateDpAsState(layout.fullHeroRowHeight(slots, shownRow) + rowsPeek, rowResize(layout.shelfTransition), label = "rowsArea")
         val infoRowTop = if (full) maxHeight - rowsBottom - rowHeight else TAB_BAR_CLEARANCE + heroHeight(size, textScale) + gap
         // The rows area, clipped as Classic's: one row tall over the safe area under hero text, else to the bottom.
-        val areaTop = if (info) infoRowTop else menuTop
+        // The on-screen keyboard (Ask AI's text field) shrinks the window under adjustResize: on a
+        // short window the row's top lands above the screen, and padding can't go negative.
+        val areaTop = (if (info) infoRowTop else menuTop).coerceIn(0.dp, maxHeight)
         val areaBottom = if (info && full) rowsBottom else 0.dp
-        val areaHeight = maxHeight - areaTop - areaBottom
+        val areaHeight = (maxHeight - areaTop - areaBottom).coerceAtLeast(0.dp)
         // Peek Next Row: the first row's top half shows under the buttons, which rise with it
         // (FOCUS_ROOM above that row); the controls' item then ends inside the rows area.
         val peek = if (layout.peekNextRow) slots.firstOrNull()?.let { layout.metrics(it.id).rowHeight / 2 } ?: 0.dp else 0.dp
@@ -114,7 +116,7 @@ internal fun StackedHome(
         // clipped there the row stopped short of the edge with the carousel's art under it.
         val header = RowsHeader(carousel.focus, active, tail = if (info) areaHeight else 0.dp, overflow = if (peeking) areaBottom else FOCUS_ROOM) { onDown ->
             if (peeking) {
-                CarouselControls(carousel.slides, carousel.state, carousel.focus, areaHeight - peek, FOCUS_ROOM, onDown)
+                CarouselControls(carousel.slides, carousel.state, carousel.focus, (areaHeight - peek).coerceAtLeast(0.dp), FOCUS_ROOM, onDown)
             } else {
                 val bottom = if (areaBottom == 0.dp) SAFE_BOTTOM else 0.dp
                 CarouselControls(carousel.slides, carousel.state, carousel.focus, areaHeight + FOCUS_ROOM, bottom + FOCUS_ROOM, onDown)
