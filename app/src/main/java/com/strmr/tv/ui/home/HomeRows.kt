@@ -22,20 +22,22 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.strmr.tv.home.ExploreCard
@@ -43,6 +45,8 @@ import com.strmr.tv.home.HomeCard
 import com.strmr.tv.home.HomeLayoutStore
 import com.strmr.tv.home.HomeShelf
 import com.strmr.tv.home.HomeSlot
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /**
@@ -133,6 +137,18 @@ internal fun HomeRows(
             fade?.snapTo(1f)
             show()
             state.animateScrollToItem(item)
+        }
+    }
+    // The full hero's rows area changes height with the shown row (Peek Next Row adds the top
+    // of the row below; the last row has none): the scroll to a row runs against the old height,
+    // and on the last row it stops short at the column's end, so the area shrinking afterwards
+    // cut that row off at its foot. Put the focused row back at the top once the height changes.
+    val focusedItem by rememberUpdatedState(if (headerFocused) 0 else focusedRow + lead)
+    LaunchedEffect(state) {
+        snapshotFlow { state.layoutInfo.viewportSize.height }.distinctUntilChanged().drop(1).collect {
+            if (state.isScrollInProgress) return@collect
+            val item = focusedItem
+            if (state.firstVisibleItemIndex != item || state.firstVisibleItemScrollOffset != 0) state.scrollToItem(item)
         }
     }
     // After a title action the rows are rebuilt (a row appearing above the focused one, as Set
