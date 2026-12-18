@@ -169,7 +169,8 @@ private fun HomePage(store: HomeStore, memory: HomeFocusMemory, tabsFocused: () 
     val rows: @Composable (List<HomeSlot>, Modifier, (HeroContent) -> Unit, RowsHeader?) -> Unit = { slots, modifier, onHero, header ->
         if (!HomeStatus(store, modifier)) {
             HomeRows(slots, memory, firstCard, modifier, onHero, onCard = onCard, onExplore = onExplore, onMenu = onMenu, refocus = refocus, header = header,
-                     onRow = { shownRow = it }, fade = rowFade.takeIf { oneShelf })
+                     onRow = { shownRow = it }, fade = rowFade.takeIf { oneShelf },
+                     bottomRoom = if (layout.focusedInfo && layout.effectiveHeroSize.oneShelf) 0.dp else SAFE_BOTTOM)
         }
     }
 

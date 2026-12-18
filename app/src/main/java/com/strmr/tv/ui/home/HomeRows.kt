@@ -100,6 +100,12 @@ internal fun HomeRows(
      * unanimated and it fades back in, rather than the rows sliding up or down. Null: rows scroll.
      */
     fade: Animatable<Float, AnimationVector1D>? = null,
+    /**
+     * Room under the last row when the rows run on to the screen's bottom edge (no hero text):
+     * the last row can't scroll to the top, so it stops at the column's end, and without this
+     * its captions sat on the very edge, where a TV that overscans cuts them off.
+     */
+    bottomRoom: Dp = 0.dp,
 ) {
     val layout = HomeLayoutStore
     val state = memory.column
@@ -283,7 +289,8 @@ internal fun HomeRows(
                     }
                 }
             }
-            if (header != null && header.tail > 0.dp) item(key = "__tail__") { Spacer(Modifier.height(header.tail)) }
+            val tail = maxOf(header?.tail ?: 0.dp, bottomRoom)
+            if (tail > 0.dp) item(key = "__tail__") { Spacer(Modifier.height(tail)) }
         } }
     } }
 }
