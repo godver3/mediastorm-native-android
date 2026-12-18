@@ -51,12 +51,16 @@ data class CarriedTracks(
         }
 
         @OptIn(UnstableApi::class)
-        fun capture(tracks: Tracks, params: TrackSelectionParameters, externalSubtitle: Boolean): CarriedTracks {
+        /**
+         * `offChosen`: the viewer turned subtitles off. Without it no subtitle on screen is the
+         * server's pick (or the switch came before it was applied), which the new stream redoes.
+         */
+        fun capture(tracks: Tracks, params: TrackSelectionParameters, externalSubtitle: Boolean, offChosen: Boolean): CarriedTracks {
             val audio = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }
             val text = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_TEXT && it.isSelected }
             val textFormat = text?.let { g -> (0 until g.length).firstOrNull { g.isTrackSelected(it) }?.let { g.getTrackFormat(it) } }
             val audioFormat = audio?.let { g -> (0 until g.length).firstOrNull { g.isTrackSelected(it) }?.let { g.getTrackFormat(it) } }
-            val off = !externalSubtitle && (C.TRACK_TYPE_TEXT in params.disabledTrackTypes || text == null)
+            val off = offChosen && !externalSubtitle && (C.TRACK_TYPE_TEXT in params.disabledTrackTypes || text == null)
             return CarriedTracks(
                 audioLanguage = audioFormat?.language,
                 // A downloaded / translated subtitle isn't carried: the new stream keeps its own choice.

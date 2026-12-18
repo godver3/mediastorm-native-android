@@ -122,7 +122,7 @@ class AutoSwitch(private val controller: PlayerController) {
 
     private fun switchTo(source: SourceResult, resolved: Pair<String, com.strmr.tv.api.TrackSelection?>, tried: Set<String>) {
         val player = controller.player
-        val carried = CarriedTracks.capture(player.currentTracks, player.trackSelectionParameters, controller.external.selected.value)
+        val carried = CarriedTracks.capture(player.currentTracks, player.trackSelectionParameters, controller.external.selected.value, controller.online.offChosen)
         AppLog.i(TAG, "-> \"${source.title}\" (${source.serviceType}) at ${player.currentPosition / 1000}s carried=$carried")
         val next = SourceSwitchRules.resumeAt(request, player.currentPosition)
             .copy(autoSwitchTried = tried, autoSwitchCount = request.autoSwitchCount + 1, speed = controller.speed.value,

@@ -18,7 +18,7 @@ fun PlayerController.select(track: PlayerTrack, byUser: Boolean = true) {
 }
 
 fun PlayerController.subtitlesOff() {
-    online.userChose()
+    online.userChose(off = true)
     external.deselect()
     disableEmbeddedSubtitles()
 }

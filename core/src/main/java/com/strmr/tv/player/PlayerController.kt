@@ -450,7 +450,7 @@ class PlayerController(
      */
     fun switchSource(source: SourceResult) {
         val position = player.currentPosition
-        val carried = CarriedTracks.capture(player.currentTracks, player.trackSelectionParameters, external.selected.value)
+        val carried = CarriedTracks.capture(player.currentTracks, player.trackSelectionParameters, external.selected.value, online.offChosen)
         AppLog.i("SourceSwitch", "switch from \"${session.releaseName}\" to \"${source.title}\" at ${position / 1000}s carried=$carried")
         switchTo.value = SourceSwitchRequest(SourceSwitchRules.resumeAt(request, position).copy(speed = speed.value), source, carried)
     }

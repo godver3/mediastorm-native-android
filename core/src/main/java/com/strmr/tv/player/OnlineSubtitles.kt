@@ -132,8 +132,16 @@ class OnlineSubtitles(private val controller: PlayerController, private val scop
         }
     }
 
-    /** The user picked a track (or Off) themselves: a running automatic search stops. */
-    fun userChose() {
+    /**
+     * The viewer turned subtitles off (or a switch carried their Off here): only then does a
+     * source switch carry Off. Off from the server's pick is left for the next source to redo.
+     */
+    var offChosen = session.carried?.subtitlesOff == true
+        private set
+
+    /** The user picked a track (or Off, `off`) themselves: a running automatic search stops. */
+    fun userChose(off: Boolean = false) {
+        offChosen = off
         if (autoJob?.isActive == true) log(TAG, "cancelled_by_user")
         autoJob?.cancel()
         translateJob?.cancel()
