@@ -228,14 +228,17 @@ class DeviceOverride<T : Any>(
     private val default: () -> T,
 ) {
     private val prefs by lazy { App.context.getSharedPreferences(prefsName, Context.MODE_PRIVATE) }
-    private var loaded = false
-    private var state by mutableStateOf<T?>(null)
+    // Created already holding the saved value, so a first read inside a read-only snapshot
+    // (derivedStateOf, snapshotFlow) never writes state.
+    private val holder by lazy { mutableStateOf(codec.read(prefs, key)) }
+    private var state: T?
+        get() = holder.value
+        set(v) { holder.value = v }
 
     /** This device's choice; null follows the server. */
     var override: T?
-        get() { ensureLoaded(); return state }
+        get() = state
         set(v) {
-            ensureLoaded()
             state = v
             prefs.edit().apply { if (v == null) remove(key) else codec.write(this, key, v) }.apply()
         }
@@ -248,12 +251,6 @@ class DeviceOverride<T : Any>(
     val isOverridden: Boolean get() = override != null
 
     fun clear() { override = null }
-
-    private fun ensureLoaded() {
-        if (loaded) return
-        loaded = true
-        state = codec.read(prefs, key)
-    }
 
     companion object {
         /** Every override made through [register], for "Use Server Defaults". */
