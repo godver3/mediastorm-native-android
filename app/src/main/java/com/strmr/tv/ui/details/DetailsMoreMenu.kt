@@ -45,6 +45,8 @@ fun DetailsMoreMenu(
     episodeOrder: DialogChoice? = null,
     /** Watch Together…: start a room for this title. */
     watchTogether: DialogChoice? = null,
+    /** Series: Shuffle Show and Shuffle <current season>. */
+    shuffle: List<DialogChoice> = emptyList(),
     onCustomize: () -> Unit,
     onHidden: () -> Unit,
     onDismiss: () -> Unit,
@@ -55,6 +57,7 @@ fun DetailsMoreMenu(
         inContinueWatching = runCatching { ApiClient.continueWatching() }.getOrNull().orEmpty().any { it.isTitle(target) }
     }
     val choices = buildList {
+        addAll(shuffle)
         addAll(moved)
         watchTogether?.let(::add)
         if (inContinueWatching) {

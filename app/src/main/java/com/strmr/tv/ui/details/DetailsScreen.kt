@@ -254,7 +254,8 @@ fun DetailsScreen(target: DetailsTarget, openWatchState: Boolean = false, autopl
             DialogChoice("Episode Order: ${model.currentOrdering?.name ?: "Default"}…") { episodeOrder = true }
         } else null
         val together = if (target.hasCatalogIds) DialogChoice("Watch Together…") { watchTogether = true } else null
-        DetailsMoreMenu(target, scope, moved, order, together, onCustomize = { customizingButtons = true }, onHidden = { navigator.close() }, onDismiss = { more = false })
+        val shuffle = model.shuffleChoices.map { (label, season) -> DialogChoice(label) { model.shuffle(season) } }
+        DetailsMoreMenu(target, scope, moved, order, together, shuffle, onCustomize = { customizingButtons = true }, onHidden = { navigator.close() }, onDismiss = { more = false })
     }
     if (watchTogether) {
         com.strmr.tv.ui.watchtogether.WatchTogetherCreateDialog(

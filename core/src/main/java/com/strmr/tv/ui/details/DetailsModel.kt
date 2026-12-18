@@ -312,6 +312,28 @@ class DetailsModel(val target: DetailsTarget) {
     fun play(source: SourceResult, episode: Episode?, start: StartPoint?, manual: ManualSourceTracks? = null) =
         PlaybackCoordinator.play(request(episode, start), source, manual)
 
+    /**
+     * Shuffle (the Expo More menu): a random aired episode of the show, or of [season], with the
+     * rest of them, shuffled, as what Next Episode plays. False when nothing has aired.
+     */
+    fun shuffle(season: Season?): Boolean {
+        val pool = (season?.let { listOf(it) } ?: seasons.filter { it.number > 0 })
+            .flatMap { it.episodes }.filter(::hasAired)
+        val first = pool.randomOrNull() ?: return false
+        val rest = pool.filter { it.id != first.id }.shuffled().map(::episodeInfo)
+        PlaybackCoordinator.play(request(first, null).copy(following = rest), null)
+        return true
+    }
+
+    /** The Shuffle entries for a series' More menu: Shuffle Show, then Shuffle <current season>. */
+    val shuffleChoices: List<Pair<String, Season?>>
+        get() {
+            if (target.isMovie || seasons.none { it.number > 0 }) return emptyList()
+            val season = currentSeason
+            val name = season?.let { it.name.ifBlank { if (it.number == 0) "Specials" else "Season ${it.number}" } }
+            return listOfNotNull("Shuffle Show" to null, season?.let { "Shuffle $name" to it })
+        }
+
     fun request(episode: Episode?, start: StartPoint?): PlaybackRequest {
         val primaryBackdrop = title?.backdrop?.url ?: target.backdropUrl
         val alternates = title?.backdrops?.map { it.url }.orEmpty()
