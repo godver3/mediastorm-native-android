@@ -111,9 +111,13 @@ fun ListGridScreen(list: BrowseList, query: Map<String, String> = emptyMap(), as
     val cards = model.cards
     // Nothing left to show (the last title removed, unhidden or hidden here): the status line
     // takes focus, so the page keeps it and Back still closes just this page.
+    // As a tab, only once cards have shown: a tab that opens empty (an empty Watchlist) leaves
+    // focus on the tab bar, else moving along the tabs gets pulled down into it.
+    var hadCards by remember { mutableStateOf(false) }
+    if (cards.isNotEmpty()) hadCards = true
     val settled = cards.isEmpty() && (loadError != null || total != null)
     LaunchedEffect(settled) {
-        if (!settled) return@LaunchedEffect
+        if (!settled || (asTab && !hadCards)) return@LaunchedEffect
         withFrameNanos { }
         runCatching { status.requestFocus() }
     }
