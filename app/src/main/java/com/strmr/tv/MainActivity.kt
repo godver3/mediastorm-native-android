@@ -5,8 +5,6 @@ import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.strmr.tv.app.AppSession
 import com.strmr.tv.launcher.DeepLinkRouter
 import com.strmr.tv.ui.RootScreen
@@ -29,9 +27,10 @@ class MainActivity : ComponentActivity() {
     /** Every remote press restarts the Top Carousel's 8 s. */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) RemotePresses.count++
-        // Remote mic on the Search page: our voice prompt, not a dead key. With the keyboard up
-        // the key is left to the system, whose voice typing fills the focused field directly.
-        if (RemoteMic.isMicKey(event.keyCode) && RemoteMic.handler != null && !keyboardShown()) {
+        // Remote mic on the Search page: our voice prompt, not a dead key. Also with the keyboard
+        // up: the system's voice typing doesn't pick the key up on every device (Google TV
+        // Streamer did nothing), so the prompt takes it there too.
+        if (RemoteMic.isMicKey(event.keyCode) && RemoteMic.handler != null) {
             if (event.action == KeyEvent.ACTION_UP) RemoteMic.trigger()
             return true
         }
@@ -39,10 +38,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Search key that got past dispatchKeyEvent (e.g. delivered as a search request). */
-    override fun onSearchRequested(): Boolean = (!keyboardShown() && RemoteMic.trigger()) || super.onSearchRequested()
-
-    private fun keyboardShown(): Boolean =
-        ViewCompat.getRootWindowInsets(window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+    override fun onSearchRequested(): Boolean = RemoteMic.trigger() || super.onSearchRequested()
 
     /** Already running (singleTask): a home screen row opened over whatever was showing. */
     override fun onNewIntent(intent: Intent) {
