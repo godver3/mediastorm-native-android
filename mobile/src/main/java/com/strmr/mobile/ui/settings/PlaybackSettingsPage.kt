@@ -61,10 +61,13 @@ fun PlaybackSettingsPage() {
                 o.chooseLosslessAudio(it == 1)
             }
         }
-        SettingsSection("Player", "Follow Device Rotation starts the player the way the phone is held and turns with it. Tablets always turn freely.") {
+        SettingsSection("Player", "Follow Device Rotation starts the player or trailer the way the phone is held and turns with it. Tablets always turn freely.") {
             val orientations = PlayerPrefs.Orientation.entries
             PickerRow("Player Orientation", orientations.map { it.title }, orientations.indexOf(PlayerPrefs.orientation)) {
                 PlayerPrefs.orientation = orientations[it]
+            }
+            PickerRow("Trailer Orientation", orientations.map { it.title }, orientations.indexOf(PlayerPrefs.trailerOrientation)) {
+                PlayerPrefs.trailerOrientation = orientations[it]
             }
             EnumOverrideRow("Background Playback", listOf(false, true), PlayerPrefs.backgroundSetting) { onOff(it) }
             OverrideRow(

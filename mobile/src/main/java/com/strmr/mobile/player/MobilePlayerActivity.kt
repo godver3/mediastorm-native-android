@@ -67,6 +67,7 @@ class MobilePlayerActivity : ComponentActivity() {
             finish()
             return
         }
+        PlayerPrefs.trailerPlaying = session.request.title.titleId == "trailer"
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             window.attributes = window.attributes.apply {
@@ -86,7 +87,7 @@ class MobilePlayerActivity : ComponentActivity() {
             combine(c.isPlaying, c.videoAspect, c.error) { _, _, _ -> }.collect { p.update() }
         }
         lifecycleScope.launch {
-            snapshotFlow { PlayerPrefs.orientation }.collect { applyOrientation() }
+            snapshotFlow { PlayerPrefs.current }.collect { applyOrientation() }
         }
         setContent {
             MediaStormTheme {
@@ -205,7 +206,7 @@ class MobilePlayerActivity : ComponentActivity() {
     }
 
     private fun applyOrientation() {
-        requestedOrientation = playerOrientation(tablet, PlayerPrefs.orientation)
+        requestedOrientation = playerOrientation(tablet, PlayerPrefs.current)
     }
 
     private fun hideSystemBars() {

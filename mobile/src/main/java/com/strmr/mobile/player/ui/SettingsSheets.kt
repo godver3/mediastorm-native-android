@@ -63,7 +63,7 @@ fun SettingsSheet(controller: PlayerController, ui: PlayerUiState, tablet: Boole
         SettingRow(Icons.Filled.Info, if (live) "Channel Info" else "Stream Info", null) { ui.sheet = PlayerSheet.INFO }
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         // A tablet always turns with the device.
-        if (!tablet) SettingRow(Icons.Filled.ScreenRotation, "Player Orientation", PlayerPrefs.orientation.title) { ui.sheet = PlayerSheet.ORIENTATION }
+        if (!tablet) SettingRow(Icons.Filled.ScreenRotation, if (PlayerPrefs.trailerPlaying) "Trailer Orientation" else "Player Orientation", PlayerPrefs.current.title) { ui.sheet = PlayerSheet.ORIENTATION }
         ListItem(
             headlineContent = { Text("Background Audio") },
             supportingContent = { Text("Keep playing when you leave the app") },
@@ -97,7 +97,7 @@ private fun SettingRow(icon: ImageVector, title: String, value: String?, onClick
 fun OrientationSheet(onDone: () -> Unit) {
     val choices = PlayerPrefs.Orientation.entries.map { o ->
         MenuChoice(o.title, if (o == PlayerPrefs.Orientation.DEVICE) "Turns with the phone" else null,
-                   selected = o == PlayerPrefs.orientation) { PlayerPrefs.orientation = o; onDone() }
+                   selected = o == PlayerPrefs.current) { PlayerPrefs.current = o; onDone() }
     }
     ChoiceSheet("Player Orientation", choices, "")
 }
