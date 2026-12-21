@@ -1,5 +1,6 @@
 package com.strmr.tv.api
 
+import com.strmr.tv.app.tr
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.ceil
@@ -44,7 +45,7 @@ sealed class ApiError(message: String) : Exception(message) {
     class Http(val response: HttpFailure) : ApiError(describe(response))
     class NotReady(message: String) : ApiError(message)
     /** The session is gone and could not be refreshed; the app returns to sign-in. */
-    class SignedOut : ApiError("Your session has ended. Sign in again.")
+    class SignedOut : ApiError(tr("Your session has ended. Sign in again."))
 
     /** Stable `code` values from the server's error envelope. */
     object Code {
@@ -100,19 +101,19 @@ sealed class ApiError(message: String) : Exception(message) {
 
     companion object {
         /** What the viewer is told when the server admin stops their playback. */
-        const val STOPPED_BY_ADMIN = "The server admin stopped this playback."
+        val STOPPED_BY_ADMIN: String get() = tr("The server admin stopped this playback.")
 
         private fun describe(f: HttpFailure): String = when {
             f.code == Code.RATE_LIMITED || (f.code == null && f.status == 429) -> rateLimitMessage(f.retryAfter)
-            f.code == Code.PROFILE_LOCKED -> "This profile is locked. Enter its PIN to continue."
-            else -> serverMessage(f) ?: "Server returned ${f.status}: ${f.body.take(200)}"
+            f.code == Code.PROFILE_LOCKED -> tr("This profile is locked. Enter its PIN to continue.")
+            else -> serverMessage(f) ?: tr("Server returned %d: %s", f.status, f.body.take(200))
         }
 
         fun rateLimitMessage(retryAfter: Double?): String {
-            if (retryAfter == null || retryAfter <= 0) return "Too many attempts. Wait a minute and try again."
+            if (retryAfter == null || retryAfter <= 0) return tr("Too many attempts. Wait a minute and try again.")
             val seconds = ceil(retryAfter).toInt()
-            if (seconds >= 90) return "Too many attempts. Try again in ${ceil(seconds / 60.0).toInt()} minutes."
-            return "Too many attempts. Try again in $seconds seconds."
+            if (seconds >= 90) return tr("Too many attempts. Try again in %d minutes.", ceil(seconds / 60.0).toInt())
+            return tr("Too many attempts. Try again in %d seconds.", seconds)
         }
 
         /** The envelope's message, or a short plain-text body. */

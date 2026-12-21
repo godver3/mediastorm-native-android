@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import com.strmr.tv.api.Episode
 import com.strmr.tv.api.SourceResult
 import com.strmr.tv.api.StartPoint
+import com.strmr.tv.app.tr
 import com.strmr.tv.library.LibraryVersion
 import com.strmr.tv.player.ManualSourceTracks
 import com.strmr.tv.player.PlaybackCoordinator
@@ -56,7 +57,7 @@ class DetailsPageState(val model: DetailsModel) {
             if (model.target.isMovie) return model.primary
             val ep = activeEpisode ?: return null
             val at = model.resumePoint(ep)
-            return DetailsModel.Primary(ep, at, if (at != null) "Resume ${ep.code}" else "Play ${ep.code}")
+            return DetailsModel.Primary(ep, at, if (at != null) tr("Resume %s", ep.code) else tr("Play %s", ep.code))
         }
 
     fun heading(episode: Episode?) = episode?.let { "${model.target.name} · ${it.code}" } ?: model.target.name

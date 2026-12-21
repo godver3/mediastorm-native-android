@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.toSize
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.FilterChip
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import com.strmr.tv.ui.MinimalScroll
 import com.strmr.tv.ui.sports.SportsLive
 import com.strmr.tv.ui.sports.SportsMuted
@@ -84,7 +86,7 @@ fun SportsDrivesPanel(page: SportsGamePage) {
     CompositionLocalProvider(LocalBringIntoViewSpec provides MinimalScroll) {
         SportsColumns(Modifier.onSizeChanged { whole.size = it.toSize() }.bringIntoViewResponder(whole)) {
             Column(Modifier.weight(1f).height(height).focusGroup()) {
-                SportsPanel("Drives", Modifier.fillMaxHeight(), note = "Newest first · ${listed.size} drives") {
+                SportsPanel(tr("Drives"), Modifier.fillMaxHeight(), note = trCount(listed.size, "Newest first · %d drive", "Newest first · %d drives")) {
                     SportsChipRow(focus.chip) {
                         listOf(null, page.game.awayTeam, page.game.homeTeam).forEach { team ->
                             val chosen = team?.id == teamId
@@ -92,7 +94,7 @@ fun SportsDrivesPanel(page: SportsGamePage) {
                                 selected = chosen, onClick = { teamId = team?.id },
                                 leadingIcon = team?.let { { SportsTeamLogo(it, 16.dp) } },
                                 modifier = if (chosen) Modifier.focusRequester(focus.chip) else Modifier,
-                            ) { Text(team?.shortName ?: "Both Teams") }
+                            ) { Text(team?.shortName ?: tr("Both Teams")) }
                         }
                     }
                     Column(
@@ -101,7 +103,7 @@ fun SportsDrivesPanel(page: SportsGamePage) {
                             .focusGroup().verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
-                        if (listed.isEmpty()) SportsReadout { Text("No drives supplied for this team.", fontSize = 14.sp, color = SportsMuted) }
+                        if (listed.isEmpty()) SportsReadout { Text(tr("No drives supplied for this team."), fontSize = 14.sp, color = SportsMuted) }
                         listed.forEach { drive ->
                             key(drive.id) {
                                 val result = SportsDriveResult.of(drive, possession)
@@ -136,7 +138,7 @@ fun SportsDrivesPanel(page: SportsGamePage) {
                         )
                     } else {
                         SportsReadout(Modifier.focusRequester(focus.field)) {
-                            Text("No drives supplied for this team.", fontSize = 14.sp, color = SportsMuted)
+                            Text(tr("No drives supplied for this team."), fontSize = 14.sp, color = SportsMuted)
                         }
                     }
                 }

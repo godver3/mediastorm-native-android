@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.AudioOffsetStore
 import com.strmr.tv.player.MenuChoice
 import com.strmr.tv.player.audioOffsetChoices
@@ -74,21 +75,24 @@ fun PlayerSheetHost(
                     onTranslate = { ui.sheet = PlayerSheet.TRANSLATE }.takeIf { !live },
                     onAudioOffset = { ui.sheet = PlayerSheet.AUDIO_OFFSET },
                 )
-                ChoiceSheet(if (audio) "Audio" else "Subtitles", choices, if (audio) "No audio tracks" else "No subtitles")
+                ChoiceSheet(
+                    if (audio) tr("Audio") else tr("Subtitles"), choices,
+                    if (audio) tr("No audio tracks") else tr("No subtitles"),
+                )
             }
             PlayerSheet.AUDIO_OFFSET -> {
                 val offset = AudioOffsetStore.offsetMs
                 ChoiceSheet(audioOffsetTitle(offset), audioOffsetChoices(offset), "")
             }
-            PlayerSheet.SUBTITLE_STYLE -> ChoiceSheet("Subtitle Style", subtitleStyleChoices(), "")
+            PlayerSheet.SUBTITLE_STYLE -> ChoiceSheet(tr("Subtitle Style"), subtitleStyleChoices(), "")
             PlayerSheet.SUBTITLE_SEARCH -> SubtitleSearchSheet(controller, done)
             PlayerSheet.TRANSLATE -> TranslateSheet(controller, done)
             PlayerSheet.SPEED -> {
                 val speed by controller.speed.collectAsState()
-                ChoiceSheet("Playback Speed", speedChoices(controller, speed, done), "")
+                ChoiceSheet(tr("Playback Speed"), speedChoices(controller, speed, done), "")
             }
             PlayerSheet.ASPECT -> ChoiceSheet(
-                "Aspect Ratio",
+                tr("Aspect Ratio"),
                 AspectMode.entries.map { m -> MenuChoice(m.title, m.detail, selected = m == aspectMode) { onAspectMode(m); done() } },
                 "",
             )
@@ -96,7 +100,7 @@ fun PlayerSheetHost(
             PlayerSheet.SOURCES -> {
                 val candidates = remember { SourceSwitchCandidates(controller) }
                 LaunchedEffect(Unit) { candidates.load() }
-                ChoiceSheet("Switch Source", candidates.choices(done), candidates.emptyText)
+                ChoiceSheet(tr("Switch Source"), candidates.choices(done), candidates.emptyText)
             }
             PlayerSheet.SETTINGS -> SettingsSheet(controller, ui, tablet, aspectMode)
             PlayerSheet.INFO -> InfoSheet(controller)
@@ -128,7 +132,7 @@ fun ChoiceSheet(title: String, choices: List<MenuChoice>, empty: String) {
                 supportingContent = choice.detail?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
                 leadingContent = {
                     Icon(
-                        Icons.Filled.Check, contentDescription = if (choice.selected) "Selected" else null,
+                        Icons.Filled.Check, contentDescription = if (choice.selected) tr("Selected") else null,
                         tint = if (choice.selected) Accent else Color.Transparent,
                     )
                 },

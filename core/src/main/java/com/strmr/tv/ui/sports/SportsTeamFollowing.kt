@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.ApiError
 import com.strmr.tv.sports.SportsPreferencesEnvelope
@@ -45,7 +46,7 @@ object SportsTeamFollowing {
             } catch (e: Exception) {
                 pending -= change
                 hub.preferences = hub.preferences?.let { apply(it, league, teamId, !follow) }
-                AppToast.show("Couldn't ${if (follow) "follow" else "unfollow"} $name.")
+                AppToast.show(if (follow) tr("Couldn't follow %s.", name) else tr("Couldn't unfollow %s.", name))
             }
         }
     }

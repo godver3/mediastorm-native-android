@@ -10,6 +10,7 @@ import com.strmr.tv.api.prequeueStatus
 import com.strmr.tv.api.startPrequeue
 import com.strmr.tv.app.AppLog
 import com.strmr.tv.app.Config
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.details.QualityPresetPicks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -248,11 +249,11 @@ internal class PrequeueResolver(
             val status = ApiClient.prequeueStatus(id)
             if (episode != null && (status.targetEpisode?.seasonNumber != episode.season ||
                     status.targetEpisode.episodeNumber != episode.episode)) {
-                throw ApiError.NotReady("Prequeue is for a different episode")
+                throw ApiError.NotReady(tr("Prequeue is for a different episode"))
             }
             when (status.status) {
                 "ready" -> {
-                    if (status.streamPath.isNullOrEmpty()) throw ApiError.NotReady("Stream resolved without a path")
+                    if (status.streamPath.isNullOrEmpty()) throw ApiError.NotReady(tr("Stream resolved without a path"))
                     return status
                 }
                 "failed", "expired" -> throw ApiError.NotReady(failureMessage(titleId, status.error))
@@ -260,27 +261,27 @@ internal class PrequeueResolver(
             }
             delay(750)
         }
-        throw ApiError.NotReady("Timed out waiting for a stream")
+        throw ApiError.NotReady(tr("Timed out waiting for a stream"))
     }
 
     /** The prequeue's error; when a quality preset ranked the title, says that nothing matched it. */
     private fun failureMessage(titleId: String, error: String?): String {
         QualityPresetPicks.activeName(titleId)?.let { return QualityPresetPicks.noMatchMessage(it) }
-        return error ?: "No playable stream found"
+        return error ?: tr("No playable stream found")
     }
 
     /** A friendly line for the prequeue's stage, plus the release being tried when there is one. */
     private fun describe(s: PrequeueStatus): Pair<String, String?> {
         val d = s.progressDetail?.ifEmpty { null }
         return when (s.progressStage ?: s.status) {
-            "queued", "metadata" -> "Starting…" to null
-            "searching" -> "Searching…" to null
-            "ranking", "preparing_candidates" -> "Ranking…" to null
-            "resolving_candidate", "waiting_provider" -> "Fetching…" to d
-            "validating_candidate" -> "Checking…" to d
-            "analyzing_media", "probing", "selecting_tracks" -> "Inspecting…" to null
-            "preparing_playback" -> "Preparing…" to null
-            else -> "Searching…" to null
+            "queued", "metadata" -> tr("Starting…") to null
+            "searching" -> tr("Searching…") to null
+            "ranking", "preparing_candidates" -> tr("Ranking…") to null
+            "resolving_candidate", "waiting_provider" -> tr("Fetching…") to d
+            "validating_candidate" -> tr("Checking…") to d
+            "analyzing_media", "probing", "selecting_tracks" -> tr("Inspecting…") to null
+            "preparing_playback" -> tr("Preparing…") to null
+            else -> tr("Searching…") to null
         }
     }
 }

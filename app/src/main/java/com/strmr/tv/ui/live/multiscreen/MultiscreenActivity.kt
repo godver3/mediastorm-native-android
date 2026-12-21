@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.live.multiscreen
 
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -8,6 +9,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import com.strmr.tv.app.AppLanguage
 import com.strmr.tv.app.AppLog
 import com.strmr.tv.ui.StrmrTheme
 
@@ -20,6 +22,11 @@ import com.strmr.tv.ui.StrmrTheme
 class MultiscreenActivity : ComponentActivity() {
     private var model: MultiscreenModel? = null
     private var focusRequest: AudioFocusRequest? = null
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        AppLanguage.attach(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,10 +86,10 @@ fun EpisodesSection(
         ChoiceDialog(
             title = "${ep.code} · ${ep.name}",
             choices = listOfNotNull(
-                DialogChoice("Choose Version") { onChooseVersion(ep) }.takeIf { model.libraryVersions(ep).isNotEmpty() },
-                DialogChoice("Choose Source") { onChooseSource(ep) },
-                DialogChoice(if (model.isWatched(ep)) "Mark as Unwatched" else "Mark as Watched") { onToggleWatched(ep) },
-                DialogChoice("Cancel") {},
+                DialogChoice(tr("Choose Version")) { onChooseVersion(ep) }.takeIf { model.libraryVersions(ep).isNotEmpty() },
+                DialogChoice(tr("Choose Source")) { onChooseSource(ep) },
+                DialogChoice(if (model.isWatched(ep)) tr("Mark as Unwatched") else tr("Mark as Watched")) { onToggleWatched(ep) },
+                DialogChoice(tr("Cancel")) {},
             ),
             onDismiss = { menuFor = null },
         )
@@ -117,12 +118,12 @@ fun EpisodesSection(
                         selected = selected, onClick = { model.selectedSeason = season.number },
                         modifier = if (selected) Modifier.focusRequester(selectedChip) else Modifier,
                     ) {
-                        Text(if (season.number == 0) "Specials" else "Season ${season.number}")
+                        Text(if (season.number == 0) tr("Specials") else tr("Season %d", season.number))
                     }
                 }
             }
         } else {
-            Text(current.name.ifEmpty { "Episodes" }, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = ContentMargin))
+            Text(current.name.ifEmpty { tr("Episodes") }, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = ContentMargin))
         }
         key(current.number) {
             val entryIndex = current.episodes.indexOfFirst { it.id == model.primaryEpisode?.id }.coerceAtLeast(0)
@@ -187,7 +188,7 @@ private fun EpisodeCard(
                 val still = Artwork.url(episode.image?.url ?: fallbackImage, "w500")
                 AsyncImage(
                     model = if (blurStill) blurredStillRequest(still) else still,
-                    contentDescription = episode.name + (episode.runtimeMinutes?.takeIf { it > 0 }?.let { ", $it minutes" } ?: ""),
+                    contentDescription = episode.runtimeMinutes?.takeIf { it > 0 }?.let { tr("%s, %d minutes", episode.name, it) } ?: episode.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize().background(Color(0xFF1C1C1E)).then(if (blurStill) Modifier.blurredStill() else Modifier),
                 )
@@ -195,13 +196,13 @@ private fun EpisodeCard(
                     Box(
                         Modifier.align(Alignment.TopEnd).padding(8.dp).size(22.dp).background(Color.Black.copy(alpha = 0.6f), CircleShape),
                         contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Filled.Check, contentDescription = "Watched", tint = Color.White, modifier = Modifier.size(14.dp)) }
+                    ) { Icon(Icons.Filled.Check, contentDescription = tr("Watched"), tint = Color.White, modifier = Modifier.size(14.dp)) }
                 }
                 if (inLibrary) {
                     Box(
                         Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = if (showsProgress(progress)) 16.dp else 8.dp)
                             .background(Color.Black.copy(alpha = 0.85f), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 3.dp),
-                    ) { Icon(AppIcons.Library, contentDescription = "In your library", tint = Color.White, modifier = Modifier.size(13.dp)) }
+                    ) { Icon(AppIcons.Library, contentDescription = tr("In your library"), tint = Color.White, modifier = Modifier.size(13.dp)) }
                 }
                 if (showsProgress(progress)) ProgressLine(progress, Modifier.align(Alignment.BottomStart).padding(8.dp))
             }

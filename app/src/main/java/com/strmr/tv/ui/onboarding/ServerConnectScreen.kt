@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.onboarding
 
+import com.strmr.tv.app.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -120,8 +121,8 @@ fun ServerConnectScreen() {
     }
 
     OnboardingLayout(
-        title = "Connect to Your Server",
-        subtitle = "Enter the address of your MediaStorm server. Local addresses use port ${ServerAddress.DEFAULT_PORT} unless you add one.",
+        title = tr("Connect to Your Server"),
+        subtitle = tr("Enter the address of your MediaStorm server. Local addresses use port %d unless you add one.", ServerAddress.DEFAULT_PORT),
     ) {
         if (servers.isNotEmpty()) {
             DiscoveredServerList(servers, connectingId, enabled = !connecting, onPick = ::connect)
@@ -129,36 +130,36 @@ fun ServerConnectScreen() {
         FormField(
             value = address,
             onValueChange = { address = it; error = null },
-            label = "Server Address",
-            placeholder = "192.168.1.10 or media.example.com",
+            label = tr("Server Address"),
+            placeholder = tr("192.168.1.10 or media.example.com"),
             keyboardType = KeyboardType.Uri,
             imeAction = ImeAction.Go,
             onSubmit = ::connect,
             modifier = Modifier.focusRequester(fieldFocus),
         )
         if (resolved != null) {
-            Text("Connects to ${resolved.toString().trimEnd('/')}", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.6f))
+            Text(tr("Connects to %s", resolved.toString().trimEnd('/')), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.6f))
         }
         error?.let { OnboardingError(it) }
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            BusyButton("Connect", busy = connecting && connectingId == null, enabled = resolved != null,
+            BusyButton(tr("Connect"), busy = connecting && connectingId == null, enabled = resolved != null,
                        modifier = Modifier.focusRequester(connectFocus), onClick = ::connect)
             if (canCancel) {
-                OutlinedButton(onClick = { session.cancelServerChange() }, enabled = !connecting && !pairing) { Text("Cancel") }
+                OutlinedButton(onClick = { session.cancelServerChange() }, enabled = !connecting && !pairing) { Text(tr("Cancel")) }
             }
         }
         // Away from home: the server's admin UI (Remote Access) issues a connection code.
-        Text("Away From Home", style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.6f),
+        Text(tr("Away From Home"), style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.6f),
              modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
         FormField(
             value = code,
             onValueChange = { code = it; error = null },
-            label = "Connection Code",
+            label = tr("Connection Code"),
             placeholder = "mshost-ABC123-DEF456-GHJ789",
             imeAction = ImeAction.Go,
             onSubmit = ::pair,
         )
-        BusyButton("Connect with Code", busy = pairing, enabled = RemoteAccess.normalize(code) != null && !connecting, onClick = ::pair)
+        BusyButton(tr("Connect with Code"), busy = pairing, enabled = RemoteAccess.normalize(code) != null && !connecting, onClick = ::pair)
     }
 }
 
@@ -166,7 +167,7 @@ fun ServerConnectScreen() {
 @Composable
 private fun DiscoveredServerList(servers: List<DiscoveredServer>, busyId: String?, enabled: Boolean, onPick: (DiscoveredServer) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("On Your Network", style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.6f))
+        Text(tr("On Your Network"), style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.6f))
         servers.forEach { server ->
             ListItem(
                 selected = false,

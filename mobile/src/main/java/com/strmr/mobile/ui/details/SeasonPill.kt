@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.strmr.tv.api.Season
+import com.strmr.tv.app.tr
 
 /** The iPhone page's season button: "Season 1 (8)" as a pill that opens a picker when there are others. */
 @Composable
@@ -56,7 +57,7 @@ fun SeasonPill(seasons: List<Season>, current: Season, onSelect: (Int) -> Unit) 
                 DropdownMenuItem(
                     text = { Text("${label(season)} (${season.episodes.size})") },
                     leadingIcon = if (season.number == current.number) {
-                        { Icon(Icons.Filled.Check, contentDescription = "Selected") }
+                        { Icon(Icons.Filled.Check, contentDescription = tr("Selected")) }
                     } else null,
                     onClick = { open = false; onSelect(season.number) },
                 )

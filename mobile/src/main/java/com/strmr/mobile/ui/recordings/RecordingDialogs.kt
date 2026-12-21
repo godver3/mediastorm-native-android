@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.Recording
 import com.strmr.tv.live.RecordingPadding
 import com.strmr.tv.live.RecordingRules
@@ -63,8 +64,8 @@ class RecordingConfirmations(private val state: RecordingsState) {
 fun RecordingConfirmationDialog(c: RecordingConfirmations) {
     c.paddingFor?.let { r ->
         PaddingDialog(
-            title = "Recording padding", message = RecordingRules.title(r),
-            before = r.paddingBeforeSeconds, after = r.paddingAfterSeconds, confirm = "Save",
+            title = tr("Recording padding"), message = RecordingRules.title(r),
+            before = r.paddingBeforeSeconds, after = r.paddingAfterSeconds, confirm = tr("Save"),
             beforeLocked = RecordingPadding.beforeLocked(r),
             onConfirm = { b, a -> c.adjustPadding(r, b, a) }, onDismiss = { c.paddingFor = null },
         )
@@ -76,16 +77,16 @@ fun RecordingConfirmationDialog(c: RecordingConfirmations) {
     val keep: String
     if (kind == RecordingActionKind.CANCEL_SERIES) {
         val rule = c.ruleFor(r)
-        title = "Cancel series recording?"
-        message = "Stop recording ${rule?.summary ?: RecordingRules.title(r)}? Its scheduled airings will not start; one recording now keeps going."
-        confirm = "Cancel Series"
-        keep = "Keep Series"
+        title = tr("Cancel series recording?")
+        message = tr("Stop recording %s? Its scheduled airings will not start; one recording now keeps going.", rule?.summary ?: RecordingRules.title(r))
+        confirm = tr("Cancel Series")
+        keep = tr("Keep Series")
     } else {
         val t = RecordingRules.confirmation(r, delete = kind == RecordingActionKind.DELETE)
         title = t.title
         message = t.message
         confirm = t.confirm
-        keep = "Keep Recording"
+        keep = tr("Keep Recording")
     }
     AlertDialog(
         onDismissRequest = c::dismiss,

@@ -4,6 +4,7 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.ContinueWatchingItem
 import com.strmr.tv.api.DetailsTarget
 import com.strmr.tv.api.episodeCode
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.epgEnabled
 import com.strmr.tv.live.epgNow
 import com.strmr.tv.live.liveChannelLists
@@ -74,10 +75,10 @@ data class CalendarGroup(val first: CalendarItem, val count: Int = 1) {
             val day = Instant.ofEpochMilli(at).atZone(zone)
             val today = ZonedDateTime.now(zone).toLocalDate()
             val label = when (day.toLocalDate()) {
-                today -> "Today"
-                today.plusDays(1) -> "Tomorrow"
-                today.minusDays(1) -> "Yesterday"
-                else -> day.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault()))
+                today -> tr("Today")
+                today.plusDays(1) -> tr("Tomorrow")
+                today.minusDays(1) -> tr("Yesterday")
+                else -> day.format(DateTimeFormatter.ofPattern(tr("EEE, MMM d"), Locale.getDefault()))
             }
             val time = first.airTime?.let { day.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)) }
             return listOfNotNull(label, time).joinToString(" ")
@@ -121,13 +122,13 @@ data class CalendarGroup(val first: CalendarItem, val count: Int = 1) {
         }
 
         private fun releaseLabel(type: String) = when (type) {
-            "premiere" -> "Premiere"
-            "theatricalLimited" -> "Limited Theatrical"
-            "theatrical" -> "In Theaters"
-            "digital" -> "Digital"
-            "physical" -> "Physical"
+            "premiere" -> tr("Premiere")
+            "theatricalLimited" -> tr("Limited Theatrical")
+            "theatrical" -> tr("In Theaters")
+            "digital" -> tr("Digital")
+            "physical" -> tr("Physical")
             "tv" -> "TV"
-            "streaming" -> "Streaming"
+            "streaming" -> tr("Streaming")
             else -> type.replaceFirstChar { it.uppercase() }
         }
     }
@@ -146,7 +147,7 @@ fun DashboardStream.card(): HomeCard? {
     val who = profileNames?.joinToString(", ")?.ifEmpty { null }
     return HomeCard(
         id = id, link = HomeLink.Details(target), title = name,
-        subtitle = listOfNotNull(if (isPaused == true) "Paused" else "Playing", who, episode).joinToString(" · "),
+        subtitle = listOfNotNull(if (isPaused == true) tr("Paused") else tr("Playing"), who, episode).joinToString(" · "),
         overview = episodeName, backdropUrl = backdropUrl, artworkUrl = backdropUrl ?: posterUrl, posterUrl = posterUrl,
         progress = ((percentWatched ?: 0.0) / 100).toFloat().coerceIn(0f, 1f),
     )
@@ -201,7 +202,7 @@ suspend fun ApiClient.favoriteChannelCards(limit: Int): List<HomeCard> {
             id = "live-channel:${channel.id}",
             link = HomeLink.Channel(channel, airing),
             title = airing?.title ?: channel.name,
-            subtitle = if (airing != null) channel.name else channel.group ?: "Live TV",
+            subtitle = if (airing != null) channel.name else channel.group ?: tr("Live TV"),
             overview = airing?.description,
             backdropUrl = airing?.icon,
             // No programme art: the channel logo on a plain tile.

@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,22 +62,22 @@ fun DetailsMoreMenu(
         addAll(moved)
         watchTogether?.let(::add)
         if (inContinueWatching) {
-            add(DialogChoice("Set Aside") { scope.launch { TitleActions.setAside(target) } })
-            add(DialogChoice("Remove from Continue Watching") { scope.launch { TitleActions.hideFromContinueWatching(target) } })
+            add(DialogChoice(tr("Set Aside")) { scope.launch { TitleActions.setAside(target) } })
+            add(DialogChoice(tr("Remove from Continue Watching")) { scope.launch { TitleActions.hideFromContinueWatching(target) } })
         }
-        if (SetAsideStore.contains(target)) add(DialogChoice("Remove from Set Aside") { scope.launch { TitleActions.removeFromSetAside(target) } })
+        if (SetAsideStore.contains(target)) add(DialogChoice(tr("Remove from Set Aside")) { scope.launch { TitleActions.removeFromSetAside(target) } })
         if (HiddenItemsStore.isHidden(target)) {
-            add(DialogChoice("Unhide") { scope.launch { TitleActions.unhide(target) } })
+            add(DialogChoice(tr("Unhide")) { scope.launch { TitleActions.unhide(target) } })
         } else {
-            add(DialogChoice("Hide from this profile") { scope.launch { if (TitleActions.hide(target)) onHidden() } })
+            add(DialogChoice(tr("Hide from this profile")) { scope.launch { if (TitleActions.hide(target)) onHidden() } })
         }
         episodeOrder?.let(::add)
-        add(DialogChoice("Customize Buttons…", onCustomize))
+        add(DialogChoice(tr("Customize Buttons…"), onCustomize))
     }
     val first = remember { FocusRequester() }
     // The rows change once Continue Watching is read; focus the first one each time.
     LaunchedEffect(choices.map { it.label }) { withFrameNanos { }; runCatching { first.requestFocus() } }
-    SidePanelDialog("More Options", target.name, onDismiss) {
+    SidePanelDialog(tr("More Options"), target.name, onDismiss) {
         itemsIndexed(choices) { index, choice ->
             ListItem(
                 selected = false,
@@ -110,31 +111,31 @@ fun movedActions(
     val primary = model.primary
     val inWatchlist = WatchlistStore.contains(target, model.serverInWatchlist)
     return buildList {
-        if (DetailsAction.START_OVER in more && primary?.start != null) add(DialogChoice("Start Over") { onStartOver(primary) })
-        if (DetailsAction.VERSIONS in more && model.primaryVersions.isNotEmpty()) add(DialogChoice("Versions", onVersions))
+        if (DetailsAction.START_OVER in more && primary?.start != null) add(DialogChoice(tr("Start Over")) { onStartOver(primary) })
+        if (DetailsAction.VERSIONS in more && model.primaryVersions.isNotEmpty()) add(DialogChoice(tr("Versions"), onVersions))
         if (DetailsAction.CHOOSE_SOURCE in more && (target.isMovie || model.primaryEpisode != null)) {
-            add(DialogChoice("Choose Source", onChooseSource))
+            add(DialogChoice(tr("Choose Source"), onChooseSource))
         }
         if (DetailsAction.QUALITY in more && model.quality.visible) add(DialogChoice("${model.quality.label}…", onQuality))
         if (DetailsAction.TRACKS in more && prequeueTracks.visible(warm)?.tracks != null) {
-            add(DialogChoice("Audio & Subtitles") { prequeueTracks.open = true })
+            add(DialogChoice(tr("Audio & Subtitles")) { prequeueTracks.open = true })
         }
         if (DetailsAction.TRAILER in more && trailer.available) {
-            add(DialogChoice(if (trailer.showing && !trailer.paused) "Pause Trailer" else "Play Trailer") { trailer.buttonPressed(target.name) })
+            add(DialogChoice(if (trailer.showing && !trailer.paused) tr("Pause Trailer") else tr("Play Trailer")) { trailer.buttonPressed(target.name) })
         }
         if (DetailsAction.WATCHLIST in more) {
-            add(DialogChoice(if (inWatchlist) "Remove from Watchlist" else "Add to Watchlist") {
+            add(DialogChoice(if (inWatchlist) tr("Remove from Watchlist") else tr("Add to Watchlist")) {
                 scope.launch { runCatching { WatchlistStore.toggle(target, model.serverInWatchlist) } }
             })
         }
-        if (DetailsAction.LISTS in more) add(DialogChoice("Manage Lists…") { CustomListsStore.picking = target })
+        if (DetailsAction.LISTS in more) add(DialogChoice(tr("Manage Lists…")) { CustomListsStore.picking = target })
         if (DetailsAction.WATCHED in more) {
             if (target.isMovie) {
-                add(DialogChoice(if (model.movieWatched == true) "Mark as Unwatched" else "Mark as Watched") {
+                add(DialogChoice(if (model.movieWatched == true) tr("Mark as Unwatched") else tr("Mark as Watched")) {
                     scope.launch { model.toggleMovieWatched() }
                 })
             } else if (model.seasons.isNotEmpty()) {
-                add(DialogChoice("Watch State…", onWatchState))
+                add(DialogChoice(tr("Watch State…"), onWatchState))
             }
         }
     }

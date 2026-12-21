@@ -1,6 +1,7 @@
 package com.strmr.mobile
 
 import android.app.Application
+import android.content.res.Configuration
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
@@ -14,6 +15,7 @@ import com.strmr.mobile.ui.details.DetailsExtras
 import com.strmr.mobile.ui.downloads.DownloadDetailsExtras
 import com.strmr.tv.api.ServerArtwork
 import com.strmr.tv.app.App
+import com.strmr.tv.app.AppLanguage
 import com.strmr.tv.app.Platform
 import com.strmr.tv.update.AppForeground
 import com.strmr.tv.update.AppUpdater
@@ -35,6 +37,7 @@ class MobileApplication : Application(), ImageLoaderFactory {
                 playerActivity = MobilePlayerActivity::class.java,
             ),
         )
+        AppLanguage.apply()
         com.strmr.tv.diagnostics.CrashReporter.install()
         AppForeground.register(this)
         com.strmr.tv.diagnostics.MainThreadWatchdog.start()
@@ -52,6 +55,11 @@ class MobileApplication : Application(), ImageLoaderFactory {
         Downloads.start()
         DetailsExtras.register(DownloadDetailsExtras)
         DetailsExtras.register(com.strmr.mobile.ui.watchtogether.DetailsWatchTogetherActions)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppLanguage.apply()
     }
 
     /**

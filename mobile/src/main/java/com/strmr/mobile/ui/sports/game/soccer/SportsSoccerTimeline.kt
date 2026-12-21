@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.soccer
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -66,11 +67,11 @@ object SportsSoccerTimeline {
 fun SportsSoccerTimelinePanel(page: SportsGamePage) {
     val goals = SportsSoccerTimeline.goals(page)
     val title = when {
-        page.lifecycle == SportsLifecycle.FINAL -> "Last Reported Event"
-        page.isStale() -> "Last Available Event"
-        else -> "Latest Event"
+        page.lifecycle == SportsLifecycle.FINAL -> tr("Last Reported Event")
+        page.isStale() -> tr("Last Available Event")
+        else -> tr("Latest Event")
     }
-    SportsPanel(title, note = "Latest update · Full history in Commentary") {
+    SportsPanel(title, note = tr("Latest update · Full history in Commentary")) {
         if (goals.isNotEmpty()) {
             run {
                 Row(Modifier.focusGroup().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -98,7 +99,7 @@ private fun Goal(page: SportsGamePage, play: SportsPlay) {
             team?.let { Text(it.shortName, fontSize = 12.sp, color = SportsMuted) }
         }
         Text(scorer, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (SportsGameFormat.matches("own", play.title)) Text("Own goal", fontSize = 11.sp, color = SportsAccent)
+        if (SportsGameFormat.matches("own", play.title)) Text(tr("Own goal"), fontSize = 11.sp, color = SportsAccent)
     }
 }
 
@@ -111,10 +112,10 @@ private fun Event(page: SportsGamePage, play: SportsPlay) {
             SportsSoccerEventIcon(play, color(page, play), 20.dp)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    listOfNotNull(time.ifEmpty { "Time not supplied" }, team?.shortName, if (play.shootout) "Shootout" else null).joinToString(" · "),
+                    listOfNotNull(time.ifEmpty { tr("Time not supplied") }, team?.shortName, if (play.shootout) tr("Shootout") else null).joinToString(" · "),
                     fontSize = 12.sp, color = SportsAccent, style = SportsDigits,
                 )
-                Text(play.title.ifEmpty { "Reported event" }, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(play.title.ifEmpty { tr("Reported event") }, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 when {
                     play.description != null -> Text(play.description!!, fontSize = 12.sp, color = SportsMuted, maxLines = 3)
                     play.participants.isNotEmpty() -> Text(play.participants.joinToString(" · ") { it.name }, fontSize = 12.sp, color = SportsMuted)

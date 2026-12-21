@@ -5,6 +5,7 @@ import com.strmr.tv.api.StartPoint
 import com.strmr.tv.api.castStreamUrl
 import com.strmr.tv.api.startCastHls
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlaybackRequest
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -32,8 +33,10 @@ internal fun requireReachableServer() {
     val host = ApiClient.baseUrl.host.lowercase()
     if (host == "localhost" || host == "::1" || host == "[::1]" || host.startsWith("127.")) {
         throw CastException(
-            "Casting needs the server's network address. Over remote access the TV can't reach the server; " +
-                "connect on your home network first.",
+            tr(
+                "Casting needs the server's network address. Over remote access the TV can't reach the server; " +
+                    "connect on your home network first.",
+            ),
         )
     }
 }
@@ -88,7 +91,7 @@ internal suspend fun dlnaMedia(
     // 3. Progressive MPEG-TS, announced as `video/mpeg` with the `_ISO` profile (a Sony BRAVIA of
     //    2010 plays it only that way). A live mux: no byte offsets, so no Seek.
     val tsInfo = DlnaProtocol.protocolInfo("video/mpeg", profile = "AVC_TS_HD_24_AC3_ISO", operation = "00", converted = true)
-    if (!DlnaProtocol.accepts(sinks, tsInfo)) throw CastException("${transport.device.name} doesn't accept any format the server can send.")
+    if (!DlnaProtocol.accepts(sinks, tsInfo)) throw CastException(tr("%s doesn't accept any format the server can send.", transport.device.name))
     AppLog.i(CastController.TAG, "DLNA: progressive MPEG-TS")
     val ts = ApiClient.castStreamUrl(path, metadata, mapOf("dlnaProfile" to "avc-ts"))
     return media(ts, tsInfo, streamDuration(direct), seekable = false) to null

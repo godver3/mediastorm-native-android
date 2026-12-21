@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.Recording
 import com.strmr.tv.live.RecordingFilter
 import com.strmr.tv.live.RecordingRules
@@ -76,7 +77,7 @@ class RecordingsState(private val scope: CoroutineScope) {
             throw e
         } catch (e: Exception) {
             AppLog.w("Recordings", "load failed: ${e.message}")
-            error = e.message ?: "Failed to load recordings."
+            error = e.message ?: tr("Failed to load recordings.")
         } finally {
             loading = false
             refreshing = false
@@ -86,7 +87,7 @@ class RecordingsState(private val scope: CoroutineScope) {
     fun refresh() = scope.launch { load() }
 
     /** Cancels a scheduled recording or stops one in progress. */
-    fun cancel(r: Recording) = act(r, "cancel", "Cancelled", "Failed to cancel recording.") { ApiClient.cancelRecording(r.id) }
+    fun cancel(r: Recording) = act(r, "cancel", { tr("Cancelled %s.", it) }, tr("Failed to cancel recording.")) { ApiClient.cancelRecording(r.id) }
 
     /** The rule that scheduled a recording still to come or in progress (else null). */
     fun ruleFor(r: Recording): SeriesRule? =
@@ -95,11 +96,11 @@ class RecordingsState(private val scope: CoroutineScope) {
     /** Deletes the recording's rule; the server cancels the airings it scheduled. */
     fun cancelSeries(r: Recording) {
         val rule = ruleFor(r) ?: return
-        act(r, "cancel series", "Cancelled the series", "Failed to cancel the series recording.") { ApiClient.deleteRecordingRule(rule.id) }
+        act(r, "cancel series", { tr("Cancelled the series %s.", it) }, tr("Failed to cancel the series recording.")) { ApiClient.deleteRecordingRule(rule.id) }
     }
 
     /** The deleted row's neighbour (the next, else the previous) becomes the selection, so its actions aren't a different recording's by surprise. */
-    fun delete(r: Recording) = act(r, "delete", "Deleted", "Failed to delete recording.") {
+    fun delete(r: Recording) = act(r, "delete", { tr("Deleted %s.", it) }, tr("Failed to delete recording.")) {
         ApiClient.deleteRecording(r.id)
         val list = visible
         val i = list.indexOfFirst { it.id == r.id }
@@ -113,7 +114,7 @@ class RecordingsState(private val scope: CoroutineScope) {
      * started (the server refuses it). Errors (e.g. a recording that finished meanwhile) toast.
      */
     fun adjustPadding(r: Recording, before: Int, after: Int) =
-        act(r, "padding", "Padding updated for", "Failed to change the padding.") {
+        act(r, "padding", { tr("Padding updated for %s.", it) }, tr("Failed to change the padding.")) {
             val updated = ApiClient.updateRecordingPadding(
                 r.id, before = before.takeUnless { com.strmr.tv.live.RecordingPadding.beforeLocked(r) || it == r.paddingBeforeSeconds },
                 after = after,
@@ -121,14 +122,14 @@ class RecordingsState(private val scope: CoroutineScope) {
             recordings = recordings.map { if (it.id == updated.id) updated else it }
         }
 
-    private fun act(r: Recording, verb: String, done: String, failed: String, call: suspend () -> Unit) {
+    private fun act(r: Recording, verb: String, done: (String) -> String, failed: String, call: suspend () -> Unit) {
         if (busyId != null) return
         busyId = r.id
         scope.launch {
             try {
                 call()
                 AppLog.i("Recordings", "$verb ${r.id} (${r.status})")
-                AppToast.show("$done ${RecordingRules.title(r)}.")
+                AppToast.show(done(RecordingRules.title(r)))
                 load(quiet = true)
             } catch (e: CancellationException) {
                 throw e

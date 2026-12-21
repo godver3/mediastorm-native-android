@@ -1,6 +1,7 @@
 package com.strmr.tv.api
 
 import com.strmr.tv.app.Config
+import com.strmr.tv.app.tr
 import com.strmr.tv.auth.AuthSession
 import java.io.IOException
 import java.net.ConnectException
@@ -28,7 +29,7 @@ suspend fun ApiClient.checkHealth(server: HttpUrl) {
     val health = runCatching { json.decodeFromString<Health>(text) }.getOrNull()
     if (status != 200 || health?.status != "ok") {
         throw ApiError.NotReady(
-            "${server.host} answered, but it doesn't look like a MediaStorm server (HTTP $status). Check the address and port.",
+            tr("%s answered, but it doesn't look like a MediaStorm server (HTTP %d). Check the address and port.", server.host, status),
         )
     }
 }
@@ -37,7 +38,7 @@ suspend fun ApiClient.checkHealth(server: HttpUrl) {
 suspend fun ApiClient.checkVersion(server: HttpUrl): ServerVersion {
     val (status, text) = probe(server, "/api/version", 6_000)
     return runCatching { json.decodeFromString<ServerVersion>(text) }.getOrNull()?.takeIf { status == 200 }
-        ?: throw ApiError.NotReady("${server.host} answered, but it doesn't look like a MediaStorm server.")
+        ?: throw ApiError.NotReady(tr("%s answered, but it doesn't look like a MediaStorm server.", server.host))
 }
 
 private suspend fun ApiClient.probe(server: HttpUrl, path: String, timeoutMs: Long): Pair<Int, String> {
@@ -53,15 +54,15 @@ private suspend fun ApiClient.probe(server: HttpUrl, path: String, timeoutMs: Lo
 
 /** A transport failure in words for the server screen. */
 fun describe(e: IOException, host: String): String = when (e) {
-    is SocketTimeoutException -> "$host didn't respond in time. Check that the server is running and reachable from this TV."
-    is UnknownHostException -> "Couldn't find $host. Check the address."
-    is ConnectException -> "$host refused the connection. Check the port and that the server is running."
-    is NoRouteToHostException -> "This TV can't reach $host. Check its network connection."
-    is SSLException -> "Couldn't make a secure connection to $host. Try http:// if the server has no certificate."
+    is SocketTimeoutException -> tr("%s didn't respond in time. Check that the server is running and reachable from this TV.", host)
+    is UnknownHostException -> tr("Couldn't find %s. Check the address.", host)
+    is ConnectException -> tr("%s refused the connection. Check the port and that the server is running.", host)
+    is NoRouteToHostException -> tr("This TV can't reach %s. Check its network connection.", host)
+    is SSLException -> tr("Couldn't make a secure connection to %s. Try http:// if the server has no certificate.", host)
     else -> if (e.message?.contains("timeout", ignoreCase = true) == true) {
-        "$host didn't respond in time. Check that the server is running and reachable from this TV."
+        tr("%s didn't respond in time. Check that the server is running and reachable from this TV.", host)
     } else {
-        e.message ?: "Couldn't reach $host."
+        e.message ?: tr("Couldn't reach %s.", host)
     }
 }
 

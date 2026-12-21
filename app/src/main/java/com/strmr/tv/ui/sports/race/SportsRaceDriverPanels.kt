@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports.race
 
+import com.strmr.tv.app.trMark
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -46,7 +48,7 @@ fun SportsRaceDriverCard(driver: SportsRaceDriver) {
     SportsPanel(title = null) {
         Column(Modifier.padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
-                Text(driver.name + (driver.position?.let { " · P$it" } ?: ""), fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                Text(driver.position?.let { tr("%s · P%d", driver.name, it) } ?: driver.name, fontSize = 18.sp, fontWeight = FontWeight.Bold,
                      maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val line = listOfNotNull(driver.team?.ifEmpty { null }, driver.number?.let { "#$it" }, driver.result?.ifEmpty { null })
                 if (line.isNotEmpty()) Text(line.joinToString(" · "), fontSize = 13.sp, color = SportsMuted)
@@ -58,7 +60,7 @@ fun SportsRaceDriverCard(driver: SportsRaceDriver) {
                 }
             }
             if (secondary.isNotEmpty()) {
-                OutlinedButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Fewer Details" else "More Details") }
+                OutlinedButton(onClick = { expanded = !expanded }) { Text(if (expanded) tr("Fewer Details") else tr("More Details")) }
             }
         }
     }
@@ -82,33 +84,32 @@ fun SportsRaceComparison(drivers: List<SportsRaceDriver>, selected: SportsRaceDr
     val options = drivers.filter { it.id != selected.id }
     if (options.isEmpty()) return
     val other = options.firstOrNull { it.id == otherId }
-    val noun = if (session.riders) "rider" else "driver"
-    SportsPanel(title = "Compare ${noun.replaceFirstChar(Char::uppercase)}s") {
+    SportsPanel(title = if (session.riders) tr("Compare Riders") else tr("Compare Drivers")) {
         Column(Modifier.padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (other == null) {
-                Text("Choose a second $noun to compare with ${selected.name}.", fontSize = 13.sp, color = SportsMuted)
+                Text(if (session.riders) tr("Choose a second rider to compare with %s.", selected.name) else tr("Choose a second driver to compare with %s.", selected.name), fontSize = 13.sp, color = SportsMuted)
                 OutlinedButton(onClick = { picking = true }, modifier = Modifier.focusRequester(lead)) {
-                    Text("Choose a ${noun.replaceFirstChar(Char::uppercase)}")
+                    Text(if (session.riders) tr("Choose a Rider") else tr("Choose a Driver"))
                 }
             } else {
-                ComparisonRow("Statistic", selected.name, other.name, heading = true)
+                ComparisonRow(tr("Statistic"), selected.name, other.name, heading = true)
                 val fields = if (SportsRaceFormat.isQualifying(session)) QUALIFYING else RACE
-                ComparisonRow("Position", selected.position?.let { "P$it" } ?: "—", other.position?.let { "P$it" } ?: "—")
-                fields.forEach { (name, label) -> ComparisonRow(label, selected.stat(name) ?: "—", other.stat(name) ?: "—") }
-                Text("Same session · — means not supplied. Gaps are to the leader, not between these entries.",
+                ComparisonRow(tr("Position"), selected.position?.let { tr("P%d", it) } ?: "—", other.position?.let { tr("P%d", it) } ?: "—")
+                fields.forEach { (name, label) -> ComparisonRow(tr(label), selected.stat(name) ?: "—", other.stat(name) ?: "—") }
+                Text(tr("Same session · — means not supplied. Gaps are to the leader, not between these entries."),
                      fontSize = 11.sp, color = SportsMuted)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(onClick = { picking = true }, modifier = Modifier.focusRequester(lead)) {
-                        Text("Change ${noun.replaceFirstChar(Char::uppercase)}")
+                        Text(if (session.riders) tr("Change Rider") else tr("Change Driver"))
                     }
-                    OutlinedButton(onClick = { otherId = null; refocus = true }) { Text("Close") }
+                    OutlinedButton(onClick = { otherId = null; refocus = true }) { Text(tr("Close")) }
                 }
             }
         }
     }
     if (picking) {
         PickerDialog(
-            title = "Compare with", options = options.map { it.name },
+            title = tr("Compare with"), options = options.map { it.name },
             selected = options.indexOfFirst { it.id == otherId },
             onPick = { otherId = options[it].id; refocus = true }, onDismiss = { picking = false },
         )
@@ -132,7 +133,7 @@ private fun ComparisonRow(label: String, first: String, second: String, heading:
 private val PRIORITY = listOf("behindTime", "behindLaps", "lapsCompleted", "fastestLap", "pitsTaken", "totalTime")
 
 private val RACE = listOf(
-    "behindTime" to "Gap to leader", "behindLaps" to "Laps behind", "lapsCompleted" to "Laps",
-    "fastestLap" to "Fastest lap", "pitsTaken" to "Pit stops",
+    "behindTime" to trMark("Gap to leader"), "behindLaps" to trMark("Laps behind"), "lapsCompleted" to trMark("Laps"),
+    "fastestLap" to trMark("Fastest lap"), "pitsTaken" to trMark("Pit stops"),
 )
 private val QUALIFYING = listOf("qual1TimeMS" to "Q1", "qual2TimeMS" to "Q2", "qual3TimeMS" to "Q3")

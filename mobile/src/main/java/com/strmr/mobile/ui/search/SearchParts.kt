@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.strmr.mobile.ui.components.ArtImage
 import com.strmr.tv.api.PersonRef
+import com.strmr.tv.app.tr
 
 /**
  * The search field, with the profile's recent searches dropping down under it while it is
@@ -58,7 +59,7 @@ fun SearchField(
     onClearRecents: () -> Unit,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
-    placeholder: String = "Movies, shows and people",
+    placeholder: String = tr("Movies, shows and people"),
     /** An extra trailing action (the AI search toggle). */
     extraAction: (@Composable () -> Unit)? = null,
 ) {
@@ -80,7 +81,7 @@ fun SearchField(
                 leadingIcon = { Icon(Icons.Filled.Search, null) },
                 trailingIcon = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (query.isNotEmpty()) IconButton(onClick = { onQuery("") }) { Icon(Icons.Filled.Close, "Clear") }
+                        if (query.isNotEmpty()) IconButton(onClick = { onQuery("") }) { Icon(Icons.Filled.Close, tr("Clear")) }
                         extraAction?.invoke()
                     }
                 },
@@ -92,8 +93,8 @@ fun SearchField(
         modifier = modifier,
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Recent Searches", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TextButton(onClick = onClearRecents) { Text("Clear") }
+            Text(tr("Recent Searches"), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = onClearRecents) { Text(tr("Clear")) }
         }
         recents.forEach { recent ->
             ListItem(
@@ -129,6 +130,6 @@ fun PersonCell(person: PersonRef, onClick: () -> Unit) {
             person.name, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
         )
-        Text("Person", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("Person"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

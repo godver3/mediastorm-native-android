@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trKey
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -80,18 +82,18 @@ fun RelatedRows(model: DetailsModel, modifier: Modifier = Modifier) {
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
         model.title?.collection?.let { collection ->
-            if (model.collectionMovies.isNotEmpty()) RelatedRow("Part of ${collection.name}") { posters(model.collectionMovies) }
+            if (model.collectionMovies.isNotEmpty()) RelatedRow(tr("Part of %s", collection.name)) { posters(model.collectionMovies) }
         }
-        if (!kids && model.similar.isNotEmpty()) RelatedRow("More Like This") { posters(model.similar.take(20)) }
+        if (!kids && model.similar.isNotEmpty()) RelatedRow(tr("More Like This")) { posters(model.similar.take(20)) }
         val cast = model.cast
-        if (!kids && cast.isNotEmpty()) RelatedRow("Cast") {
+        if (!kids && cast.isNotEmpty()) RelatedRow(trKey("cast.people", "Cast")) {
             items(cast, key = { it.id }) { member ->
                 CastCard(member) { navigator.open(Page.Person(PersonRef(member.id, member.name, member.profileUrl))) }
             }
         }
     }
     menuFor?.let { card -> TitleMenu(card, scope, onError = { menuError = it }) { menuFor = null } }
-    menuError?.let { MessageDialog("Couldn't Update", it) { menuError = null } }
+    menuError?.let { MessageDialog(tr("Couldn't Update"), it) { menuError = null } }
 }
 
 @Composable

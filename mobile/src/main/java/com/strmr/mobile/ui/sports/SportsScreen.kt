@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -84,7 +85,7 @@ fun SportsScreen(asPage: Boolean) {
     LaunchedEffect(state.cyclingEnabled, state.retries) { if (state.cyclingEnabled) state.pollCycling() }
     LaunchedEffect(state.games) { state.loadRecords() }
 
-    PageScaffold("Sports", showBack = asPage, actions = { SportsHubMenu(state, navigator) }) { padding ->
+    PageScaffold(tr("Sports"), showBack = asPage, actions = { SportsHubMenu(state, navigator) }) { padding ->
         PullToRefreshBox(
             isRefreshing = state.loading && state.games.isNotEmpty(), onRefresh = { state.retry() },
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -101,9 +102,9 @@ fun SportsScreen(asPage: Boolean) {
                 full("search") {
                     OutlinedTextField(
                         query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Teams, competitions and events") },
+                        placeholder = { Text(tr("Teams, competitions and events")) },
                         leadingIcon = { Icon(Icons.Filled.Search, null) },
-                        trailingIcon = if (query.isNotEmpty()) { { IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, "Clear") } } } else null,
+                        trailingIcon = if (query.isNotEmpty()) { { IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, tr("Clear")) } } } else null,
                     )
                 }
                 full("summary") { SportsFilterSummary(state, navigator) }
@@ -122,14 +123,14 @@ private fun LazyGridScope.content(state: SportsHubState, sections: List<SportsSe
         (state.loading && state.games.isEmpty() || pending) && sections.isEmpty() -> full("loading") {
             Box(Modifier.fillMaxWidth().padding(top = 60.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         }
-        state.error != null && state.sections.isEmpty() -> full("error") { Notice(state.error.orEmpty(), "Try Again") { state.retry() } }
+        state.error != null && state.sections.isEmpty() -> full("error") { Notice(state.error.orEmpty(), tr("Try Again")) { state.retry() } }
         sections.isEmpty() -> full("empty") {
             if (query.isNotBlank()) {
-                Notice("No matching events. Try another team, competition or event.", null) {}
+                Notice(tr("No matching events. Try another team, competition or event."), null) {}
             } else {
                 val filtered = state.sport != SportsHubFilters.ALL || state.league != SportsHubFilters.ALL
                 val narrowed = state.followingOnly || state.myTeamsOnly
-                Notice(emptyText(state, filtered), if (filtered) "Clear Filters" else if (narrowed) "Show All Events" else null) {
+                Notice(emptyText(state, filtered), if (filtered) tr("Clear Filters") else if (narrowed) tr("Show All Events") else null) {
                     if (filtered) state.clearFilters() else {
                         state.followingOnly = false
                         state.myTeamsOnly = false
@@ -139,9 +140,9 @@ private fun LazyGridScope.content(state: SportsHubState, sections: List<SportsSe
         }
         else -> {
             val delayed = listOfNotNull(
-                state.error?.let { "Scores may be delayed: $it" },
-                "Racing updates delayed or unavailable".takeIf { state.racingDelayed },
-                "Cycling updates delayed or unavailable".takeIf { state.cyclingDelayed },
+                state.error?.let { tr("Scores may be delayed: %s", it) },
+                tr("Racing updates delayed or unavailable").takeIf { state.racingDelayed },
+                tr("Cycling updates delayed or unavailable").takeIf { state.cyclingDelayed },
             )
             if (delayed.isNotEmpty()) full("delayed") {
                 Text(delayed.joinToString(" · "), color = SportsAmber, style = MaterialTheme.typography.bodySmall)
@@ -195,14 +196,14 @@ private fun Notice(text: String, action: String?, onAction: () -> Unit) {
 }
 
 private fun emptyText(state: SportsHubState, filtered: Boolean): String {
-    if (state.myTeamsOnly && state.teamIds.isEmpty()) return SportsMyTeams.NO_TEAMS
+    if (state.myTeamsOnly && state.teamIds.isEmpty()) return tr("Follow a team from its game page or Customize to see only its games.")
     val day = state.day.label.lowercase()
-    if (filtered) return "Nothing in this selection $day."
-    if (state.followingOnly) return "Nothing from the competitions you follow $day."
+    if (filtered) return tr("Nothing in this selection %s.", day)
+    if (state.followingOnly) return tr("Nothing from the competitions you follow %s.", day)
     return when (state.filter) {
-        SportsFilter.LIVE -> "Nothing is live right now."
-        SportsFilter.UPCOMING -> "Nothing else is scheduled $day."
-        SportsFilter.RESULTS -> "No results yet $day."
-        SportsFilter.ALL -> "No events $day."
+        SportsFilter.LIVE -> tr("Nothing is live right now.")
+        SportsFilter.UPCOMING -> tr("Nothing else is scheduled %s.", day)
+        SportsFilter.RESULTS -> tr("No results yet %s.", day)
+        SportsFilter.ALL -> tr("No events %s.", day)
     }
 }

@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.BrowseKind
 import com.strmr.tv.home.BrowseList
 import com.strmr.tv.home.BrowseOptions
@@ -75,7 +76,7 @@ fun BrowseFilterChips(model: ListGridModel, modifier: Modifier = Modifier) {
         }
         if (list.filters) {
             val kinds = listOf(null) + BrowseKind.entries
-            MenuChip(options.kind?.noun ?: "Movies & Shows", options.kind != null, kinds.map { it?.noun ?: "Movies & Shows" }, kinds.indexOf(options.kind)) {
+            MenuChip(options.kind?.noun ?: tr("Movies & Shows"), options.kind != null, kinds.map { it?.noun ?: tr("Movies & Shows") }, kinds.indexOf(options.kind)) {
                 set(options.copy(kind = kinds[it]))
             }
             val watch = WatchFilter.entries
@@ -113,7 +114,7 @@ private fun MenuChip(label: String, selected: Boolean, choices: List<String>, cu
 @Composable
 private fun GenreChip(genres: List<String>, chosen: Set<String>, onChange: (Set<String>) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val label = when (chosen.size) { 0 -> "Any Genre"; 1 -> chosen.first(); else -> "${chosen.size} Genres" }
+    val label = when (chosen.size) { 0 -> tr("Any Genre"); 1 -> chosen.first(); else -> tr("%d Genres", chosen.size) }
     Accented { FilterChip(
         selected = chosen.isNotEmpty(), onClick = { open = true }, label = { Text(label) },
         trailingIcon = { Icon(Icons.Filled.ArrowDropDown, null) },
@@ -121,8 +122,8 @@ private fun GenreChip(genres: List<String>, chosen: Set<String>, onChange: (Set<
     if (!open) return
     ModalBottomSheet(onDismissRequest = { open = false }) {
         Row(Modifier.padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Genres", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-            if (chosen.isNotEmpty()) TextButton(onClick = { onChange(emptySet()) }) { Text("Clear") }
+            Text(tr("Genres"), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            if (chosen.isNotEmpty()) TextButton(onClick = { onChange(emptySet()) }) { Text(tr("Clear")) }
         }
         LazyColumn(Modifier.navigationBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
             items(genres, key = { it }) { genre ->
@@ -141,7 +142,7 @@ private fun GenreChip(genres: List<String>, chosen: Set<String>, onChange: (Set<
 @Composable
 fun LetterStrip(modifier: Modifier, letters: List<String>, selected: String?, onSelect: (String?) -> Unit) {
     LazyRow(modifier, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        item { Accented { FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text("All") }) } }
+        item { Accented { FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text(tr("All")) }) } }
         items(letters, key = { it }) { letter ->
             Accented { FilterChip(selected = selected == letter, onClick = { onSelect(letter) }, label = { Text(letter) }) }
         }

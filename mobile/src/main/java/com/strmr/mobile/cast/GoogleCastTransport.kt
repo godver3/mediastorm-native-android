@@ -10,6 +10,7 @@ import com.google.android.gms.cast.MediaTrack
 import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.media.RemoteMediaClient
 import com.google.android.gms.common.images.WebImage
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.TrackPreferences
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -22,7 +23,7 @@ class GoogleCastTransport(override val device: CastDevice, val session: CastSess
     private var appliedSubtitle = false
 
     private val client: RemoteMediaClient
-        get() = session.remoteMediaClient ?: throw CastException("The Chromecast disconnected.")
+        get() = session.remoteMediaClient ?: throw CastException(tr("The Chromecast disconnected."))
 
     /**
      * A Chromecast lists a default subtitle rendition inactive and never fetches it until a
@@ -68,8 +69,8 @@ class GoogleCastTransport(override val device: CastDevice, val session: CastSess
                 if (result.status.isSuccess) {
                     cont.resume(Unit)
                 } else {
-                    val why = result.status.statusMessage ?: "error ${result.status.statusCode}"
-                    cont.resumeWithException(CastException("The Chromecast couldn't play this stream ($why)."))
+                    val why = result.status.statusMessage ?: tr("error %d", result.status.statusCode)
+                    cont.resumeWithException(CastException(tr("The Chromecast couldn't play this stream (%s).", why)))
                 }
             }
         }

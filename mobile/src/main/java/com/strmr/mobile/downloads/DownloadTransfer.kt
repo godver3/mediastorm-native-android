@@ -4,6 +4,7 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.mediaHeaders
 import com.strmr.tv.api.streamUrl
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -33,7 +34,7 @@ class DownloadTransfer(
         data class Failed(val message: String, val retryable: Boolean) : Outcome
     }
 
-    private class HttpFailure(val code: Int) : IOException("The server answered $code.")
+    private class HttpFailure(val code: Int) : IOException(tr("The server answered %d.", code))
 
     suspend fun run(): Outcome = withContext(Dispatchers.IO) {
         val part = DownloadStorage.partFile(item.id)
@@ -46,7 +47,7 @@ class DownloadTransfer(
                     val bytes = attempt(part)
                     val target = DownloadStorage.file(item.fileName)
                     target.delete()
-                    if (!part.renameTo(target)) throw IOException("The download couldn't be saved.")
+                    if (!part.renameTo(target)) throw IOException(tr("The download couldn't be saved."))
                     return@withContext Outcome.Completed(bytes)
                 } catch (e: HttpFailure) {
                     // An expired session: refresh once and ask again.
@@ -55,15 +56,15 @@ class DownloadTransfer(
                         if (ApiClient.refreshSession() == ApiClient.RefreshOutcome.REFRESHED) continue
                     }
                     if (e.code == 416 && attempts < 3) continue // the partial was dropped; ask for the whole file
-                    return@withContext Outcome.Failed(e.message ?: "Download failed", RangeResume.retryable(e.code))
+                    return@withContext Outcome.Failed(e.message ?: tr("Download failed"), RangeResume.retryable(e.code))
                 }
             }
             @Suppress("UNREACHABLE_CODE")
-            Outcome.Failed("Download failed", true)
+            Outcome.Failed(tr("Download failed"), true)
         } catch (e: IOException) {
             currentCoroutineContext().ensureActive()
             AppLog.w("Downloads", "${item.displayTitle}: ${e.message}")
-            Outcome.Failed(e.message ?: "Connection lost", retryable = true)
+            Outcome.Failed(e.message ?: tr("Connection lost"), retryable = true)
         }
     }
 
@@ -79,7 +80,7 @@ class DownloadTransfer(
         val cancel = job.invokeOnCompletion { call.cancel() }
         try {
             call.execute().use { response ->
-                val body = response.body ?: throw IOException("The server sent nothing.")
+                val body = response.body ?: throw IOException(tr("The server sent nothing."))
                 val decision = RangeResume.decide(existing, response.code, response.header("Content-Range"), body.contentLength())
                 val (offset, total) = when (decision) {
                     is RangeResume.Decision.Append -> decision.offset to decision.total
@@ -112,7 +113,7 @@ class DownloadTransfer(
                         }
                     }
                 }
-                if (total != null && written < total) throw IOException("The connection closed early.")
+                if (total != null && written < total) throw IOException(tr("The connection closed early."))
                 onProgress(written, total ?: written)
                 return written
             }

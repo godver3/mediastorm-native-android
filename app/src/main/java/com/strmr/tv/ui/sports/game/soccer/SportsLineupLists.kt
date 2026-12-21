@@ -22,6 +22,9 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.FilterChip
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
+import com.strmr.tv.app.trMark
 import com.strmr.tv.sports.SportsLineup
 import com.strmr.tv.sports.SportsLineupPlayer
 import com.strmr.tv.sports.SportsTeam
@@ -61,12 +64,15 @@ fun SportsLineupLists(page: SportsGamePage) {
         SportsColumns {
             page.teams.forEach { team -> SportsColumn { TeamList(team, lineups.firstOrNull { it.teamId == team.id }, selection) } }
         }
-        Text("Reported match selection · Starting roles remain unchanged after substitutions", fontSize = 11.sp, color = SportsMuted)
+        Text(tr("Reported match selection · Starting roles remain unchanged after substitutions"), fontSize = 11.sp, color = SportsMuted)
     }
 }
 
-private enum class LineupView(val label: String, val heading: String) {
-    STARTERS("Starters", "Starting XI"), BENCH("Substitutes", "Substitutes"), CHANGES("Changes", "Reported changes");
+private enum class LineupView(private val englishLabel: String, private val englishHeading: String) {
+    STARTERS(trMark("Starters"), trMark("Starting XI")), BENCH(trMark("Substitutes"), trMark("Substitutes")), CHANGES(trMark("Changes"), trMark("Reported changes"));
+
+    val label: String get() = tr(englishLabel)
+    val heading: String get() = tr(englishHeading)
 
     fun includes(player: SportsLineupPlayer) = when (this) {
         STARTERS -> player.starter
@@ -84,13 +90,13 @@ private fun TeamList(team: SportsTeam, lineup: SportsLineup?, selection: LineupV
                 SportsTeamLogo(team, 24.dp)
                 Text(team.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(lineup?.formation?.let { "Formation · $it" } ?: "Formation unavailable", fontSize = 12.sp, color = SportsMuted)
-            Text("${selection.heading} · ${if (players.size == 1) "1 player" else "${players.size} players"}", fontSize = 12.sp, color = SportsMuted)
+            Text(lineup?.formation?.let { tr("Formation · %s", it) } ?: tr("Formation unavailable"), fontSize = 12.sp, color = SportsMuted)
+            Text(trCount(players.size, "%s · %d player", "%s · %d players", selection.heading, players.size), fontSize = 12.sp, color = SportsMuted)
         }
         if (players.isEmpty()) {
             SportsReadout {
                 Text(
-                    if (selection == LineupView.CHANGES) "No substitution changes supplied for this team." else "This selection is not available from the feed.",
+                    if (selection == LineupView.CHANGES) tr("No substitution changes supplied for this team.") else tr("This selection is not available from the feed."),
                     fontSize = 14.sp, color = SportsMuted,
                 )
             }
@@ -101,9 +107,9 @@ private fun TeamList(team: SportsTeam, lineup: SportsLineup?, selection: LineupV
                     Text(player.number ?: "–", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Accent, modifier = Modifier.width(28.dp))
                     Column(Modifier.weight(1f)) {
                         Text(player.name, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(player.position ?: "Position unavailable", fontSize = 11.sp, color = SportsMuted)
+                        Text(player.position ?: tr("Position unavailable"), fontSize = 11.sp, color = SportsMuted)
                     }
-                    val changes = listOfNotNull(if (player.subbedIn) "↑ Came on" else null, if (player.subbedOut) "↓ Went off" else null)
+                    val changes = listOfNotNull(if (player.subbedIn) tr("↑ Came on") else null, if (player.subbedOut) tr("↓ Went off") else null)
                     if (changes.isNotEmpty()) Text(changes.joinToString(" · "), fontSize = 11.sp, color = Accent)
                 }
             }

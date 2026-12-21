@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.watchtogether
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,7 +70,7 @@ fun WatchTogetherCreateDialog(target: DetailsTarget, onCreated: (String) -> Unit
                 onDismiss()
                 onCreated(room.id)
                 warning?.let { com.strmr.tv.ui.AppToast.show(it) }
-            }.onFailure { error = it.message ?: "Couldn't create the room." }
+            }.onFailure { error = it.message ?: tr("Couldn't create the room.") }
         }
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -78,10 +79,10 @@ fun WatchTogetherCreateDialog(target: DetailsTarget, onCreated: (String) -> Unit
                 Modifier.width(520.dp).background(Color(0xFF1C1C1E), RoundedCornerShape(20.dp)).padding(28.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("Watch Together", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(tr("Watch Together"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 Text(target.name, color = Color.White.copy(alpha = 0.7f))
                 if (others.isNotEmpty()) {
-                    Text("Invite profiles", color = Color.White.copy(alpha = 0.6f))
+                    Text(tr("Invite profiles"), color = Color.White.copy(alpha = 0.6f))
                     LazyColumn(Modifier.heightIn(max = 220.dp)) {
                         items(others, key = { it.id }) { p ->
                             val on = p.id in picked
@@ -96,15 +97,15 @@ fun WatchTogetherCreateDialog(target: DetailsTarget, onCreated: (String) -> Unit
                     }
                 }
                 FormField(
-                    username, { username = it }, label = "Another account (optional)", placeholder = "Username",
+                    username, { username = it }, label = tr("Another account (optional)"), placeholder = tr("Username"),
                     imeAction = ImeAction.Done,
                     modifier = if (others.isEmpty()) Modifier.focusRequester(first) else Modifier,
                 )
-                Text("Guests without an account can join from the lobby's guest link.", color = Color.White.copy(alpha = 0.5f))
+                Text(tr("Guests without an account can join from the lobby's guest link."), color = Color.White.copy(alpha = 0.5f))
                 error?.let { Text(it, color = Color(0xFFFF6B6B)) }
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Button(onClick = ::create, enabled = !busy) { Text(if (busy) "Creating…" else "Create Room") }
-                    OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+                    Button(onClick = ::create, enabled = !busy) { Text(if (busy) tr("Creating…") else tr("Create Room")) }
+                    OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) }
                 }
             }
         }
@@ -128,12 +129,12 @@ fun InviteAccountDialog(onInvite: (String) -> Unit, onDismiss: () -> Unit) {
                 Modifier.width(480.dp).background(Color(0xFF1C1C1E), RoundedCornerShape(20.dp)).padding(28.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text("Invite an Account", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                FormField(username, { username = it }, label = "Username", imeAction = ImeAction.Done, onSubmit = ::invite,
+                Text(tr("Invite an Account"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                FormField(username, { username = it }, label = tr("Username"), imeAction = ImeAction.Done, onSubmit = ::invite,
                           modifier = Modifier.focusRequester(field))
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Button(onClick = ::invite, enabled = username.isNotBlank()) { Text("Invite") }
-                    OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+                    Button(onClick = ::invite, enabled = username.isNotBlank()) { Text(tr("Invite")) }
+                    OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) }
                 }
             }
         }

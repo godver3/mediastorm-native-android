@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.sports.SportsHubItem
 import com.strmr.tv.ui.sports.SportsSection
 
@@ -15,7 +16,7 @@ object SportsHubSearch {
                 item.game.homeTeam.abbreviation, item.game.awayTeam.abbreviation, league(item.game.league),
             )
             is SportsHubItem.Race -> listOfNotNull(item.listing.weekend.title, item.listing.session.sessionType, league(item.listing.session.league))
-            is SportsHubItem.Cycling -> listOfNotNull(item.listing.race.name, item.listing.stage?.name, "Cycling")
+            is SportsHubItem.Cycling -> listOfNotNull(item.listing.race.name, item.listing.stage?.name, tr("Cycling"))
         }
         return fields.any { it.contains(query, ignoreCase = true) }
     }

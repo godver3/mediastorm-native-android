@@ -13,6 +13,8 @@ import com.strmr.mobile.downloads.DownloadItem
 import com.strmr.mobile.downloads.DownloadPlayback
 import com.strmr.mobile.downloads.Downloads
 import com.strmr.tv.api.StartPoint
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import com.strmr.tv.ui.AppToast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -46,12 +48,12 @@ class DownloadPrompts(private val scope: CoroutineScope) {
     }
 
     fun confirmDelete(item: DownloadItem) {
-        deletion = Deletion(listOf(item.id), if (item.isActive) "Cancel this download?" else "Delete “${item.displayTitle}”?")
+        deletion = Deletion(listOf(item.id), if (item.isActive) tr("Cancel this download?") else tr("Delete “%s”?", item.displayTitle))
     }
 
     fun confirmDelete(ids: List<String>) {
         if (ids.isEmpty()) return
-        deletion = Deletion(ids, if (ids.size == 1) "Delete 1 download?" else "Delete ${ids.size} downloads?")
+        deletion = Deletion(ids, trCount(ids.size, "Delete %d download?", "Delete %d downloads?"))
     }
 }
 
@@ -68,33 +70,33 @@ fun DownloadPromptDialogs(prompts: DownloadPrompts, onDeleted: () -> Unit = {}) 
         AlertDialog(
             onDismissRequest = { prompts.deletion = null },
             title = { Text(d.title) },
-            text = { Text(if (d.ids.size == 1) "The file is removed from this device." else "The files are removed from this device.") },
+            text = { Text(if (d.ids.size == 1) tr("The file is removed from this device.") else tr("The files are removed from this device.")) },
             confirmButton = {
                 TextButton(onClick = {
                     prompts.deletion = null
                     Downloads.delete(d.ids)
                     onDeleted()
-                }) { Text("Delete") }
+                }) { Text(tr("Delete")) }
             },
-            dismissButton = { TextButton(onClick = { prompts.deletion = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { prompts.deletion = null }) { Text(tr("Cancel")) } },
         )
     }
     prompts.resume?.let { r ->
         AlertDialog(
             onDismissRequest = { prompts.resume = null },
             title = { Text(r.item.displayTitle) },
-            text = { Text("Resume from ${r.start.label} or start over?") },
+            text = { Text(tr("Resume from %s or start over?", r.start.label)) },
             confirmButton = {
                 TextButton(onClick = {
                     prompts.resume = null
                     prompts.start(r.item, r.start)
-                }) { Text("Resume") }
+                }) { Text(tr("Resume")) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     prompts.resume = null
                     prompts.start(r.item, null)
-                }) { Text("Start Over") }
+                }) { Text(tr("Start Over")) }
             },
         )
     }

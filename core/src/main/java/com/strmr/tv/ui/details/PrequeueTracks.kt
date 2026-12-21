@@ -8,6 +8,7 @@ import com.strmr.tv.api.Episode
 import com.strmr.tv.api.PlaybackSettings
 import com.strmr.tv.api.PrequeueStatus
 import com.strmr.tv.api.TrackProbe
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.EffectiveTracks
 import com.strmr.tv.player.ManualSourceTracks
 import com.strmr.tv.player.ManualTrackChoice
@@ -106,7 +107,7 @@ class PrequeueTracks(
     /** "English · EAC3 · Subtitles Off", for the picks or else what Play would pick. */
     fun caption(status: PrequeueStatus): String {
         val picked = selected(status)
-        return listOfNotNull(picked.audio, picked.subtitle?.let { "$it Subtitles" } ?: "Subtitles Off").joinToString(" · ")
+        return listOfNotNull(picked.audio, picked.subtitle?.let { tr("%s Subtitles", it) } ?: tr("Subtitles Off")).joinToString(" · ")
     }
 
     /** The tracks Play will use (the picks, else its own): the audio's "English · EAC3" and the subtitles' language, null when off. */

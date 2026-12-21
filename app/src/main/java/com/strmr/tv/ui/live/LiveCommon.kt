@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.live
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -90,37 +91,37 @@ fun ChannelMenu(store: LiveStore, channel: LiveChannel, program: EpgProgram? = n
         val asProgram = program != null && program.stopMs > now
         listOfNotNull(
             if (existing != null) {
-                DialogChoice(if (existing.status == "pending") "Cancel Scheduled Recording" else "Stop Recording") { rec.cancel(existing) }
+                DialogChoice(if (existing.status == "pending") tr("Cancel Scheduled Recording") else tr("Stop Recording")) { rec.cancel(existing) }
             } else {
-                DialogChoice(if (!asProgram) "Record Current Program" else if (p.isAiring(now)) "Record" else "Record Once") { rec.record(p, channel) }
+                DialogChoice(if (!asProgram) tr("Record Current Program") else if (p.isAiring(now)) tr("Record") else tr("Record Once")) { rec.record(p, channel) }
             },
-            if (existing == null) DialogChoice("Record with Padding…") { rec.askPadding(p, channel) } else null,
+            if (existing == null) DialogChoice(tr("Record with Padding…")) { rec.askPadding(p, channel) } else null,
         ) + (rec.seriesRule(p, channel)?.let { rule ->
             // Already a series: switch it, or cancel it (the rule and the airings it scheduled).
             listOf(
-                if (rule.newOnly) DialogChoice("Record Every Airing Instead") { rec.setSeries(rule, newOnly = false) }
-                else DialogChoice("Record New Episodes Only Instead") { rec.setSeries(rule, newOnly = true) },
-                DialogChoice(if (rule.isRegex) "Delete Rule \"${rule.pattern}\"" else "Cancel Series Recording") { rec.cancelSeries(rule) },
+                if (rule.newOnly) DialogChoice(tr("Record Every Airing Instead")) { rec.setSeries(rule, newOnly = false) }
+                else DialogChoice(tr("Record New Episodes Only Instead")) { rec.setSeries(rule, newOnly = true) },
+                DialogChoice(if (rule.isRegex) tr("Delete Rule \"%s\"", rule.pattern) else tr("Cancel Series Recording")) { rec.cancelSeries(rule) },
             )
         } ?: listOf(
-            DialogChoice(if (asProgram) "Record Series" else "Record Every Airing") { rec.recordSeries(p, channel) },
-            DialogChoice("Record New Episodes Only") { rec.recordSeries(p, channel, newOnly = true) },
+            DialogChoice(if (asProgram) tr("Record Series") else tr("Record Every Airing")) { rec.recordSeries(p, channel) },
+            DialogChoice(tr("Record New Episodes Only")) { rec.recordSeries(p, channel, newOnly = true) },
         ))
     }.orEmpty()
     ChoiceDialog(
         title = program?.takeIf { it.stopMs > now }?.title ?: channel.name,
-        message = program?.takeIf { it.stopMs > now }?.let { "${channel.name} · ${if (it.isAiring(now)) "On now" else timeRange(it.startMs, it.endMs)}" },
+        message = program?.takeIf { it.stopMs > now }?.let { "${channel.name} · ${if (it.isAiring(now)) tr("On now") else timeRange(it.startMs, it.endMs)}" },
         choices = listOfNotNull(
             // The provider's catch-up: a past programme, or the one on air from its start.
             program?.takeIf { LiveCatchups.canReplay(channel, it, now) }?.let { p ->
-                DialogChoice(if (p.stopMs <= now) "Watch from Start" else "Start Over") { PlaybackCoordinator.playCatchup(channel, p) }
+                DialogChoice(if (p.stopMs <= now) tr("Watch from Start") else tr("Start Over")) { PlaybackCoordinator.playCatchup(channel, p) }
             },
         ) + recordChoices + listOfNotNull(
-            DialogChoice("Record 2 Hour Block") { rec.recordTwoHours(channel) },
-            if (channel.hasStremioSources) DialogChoice("Choose Source") { store.chooseSource(channel) } else null,
-            DialogChoice(if (channel.id in store.favorites) "Remove from Favorites" else "Add to Favorites") { store.toggleFavorite(channel) },
-            DialogChoice(if (channel.id in store.hidden) "Show Channel" else "Hide Channel") { store.toggleHidden(channel) },
-            DialogChoice("Cancel") {},
+            DialogChoice(tr("Record 2 Hour Block")) { rec.recordTwoHours(channel) },
+            if (channel.hasStremioSources) DialogChoice(tr("Choose Source")) { store.chooseSource(channel) } else null,
+            DialogChoice(if (channel.id in store.favorites) tr("Remove from Favorites") else tr("Add to Favorites")) { store.toggleFavorite(channel) },
+            DialogChoice(if (channel.id in store.hidden) tr("Show Channel") else tr("Hide Channel")) { store.toggleHidden(channel) },
+            DialogChoice(tr("Cancel")) {},
         ),
         onDismiss = onDismiss,
     )
@@ -132,8 +133,8 @@ fun RecordPaddingHost(store: LiveStore) {
     val rec = store.recordings
     val req = rec.paddingRequest ?: return
     com.strmr.tv.ui.recordings.PaddingDialog(
-        title = "Record with Padding", message = "${req.program.title} · ${req.channel.name}",
-        before = req.defaults.paddingBeforeSeconds, after = req.defaults.paddingAfterSeconds, confirm = "Record",
+        title = tr("Record with Padding"), message = "${req.program.title} · ${req.channel.name}",
+        before = req.defaults.paddingBeforeSeconds, after = req.defaults.paddingAfterSeconds, confirm = tr("Record"),
         onConfirm = { b, a -> rec.record(req.program, req.channel, com.strmr.tv.live.RecordingSettings(b, a)) },
         onDismiss = { rec.dismissPadding() },
     )
@@ -158,10 +159,10 @@ fun RecordingBadge(recording: Recording, modifier: Modifier = Modifier) {
 @Composable
 fun NewAiringTag(prominent: Boolean = false) {
     if (prominent) {
-        Text("NEW", fontSize = 9.sp, fontWeight = FontWeight.Black, color = Color.White,
+        Text(tr("NEW"), fontSize = 9.sp, fontWeight = FontWeight.Black, color = Color.White,
              modifier = Modifier.background(com.strmr.tv.ui.Accent, RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 1.dp))
     } else {
-        Text("NEW", fontSize = 9.sp, fontWeight = FontWeight.Black, color = com.strmr.tv.ui.Accent)
+        Text(tr("NEW"), fontSize = 9.sp, fontWeight = FontWeight.Black, color = com.strmr.tv.ui.Accent)
     }
 }
 

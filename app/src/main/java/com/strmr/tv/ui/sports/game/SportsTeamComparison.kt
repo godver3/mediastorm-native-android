@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsComparison
 import com.strmr.tv.ui.sports.SportsMuted
 import com.strmr.tv.ui.sports.SportsPanel
@@ -132,10 +133,10 @@ object SportsTeamStats {
     }
 
     fun title(kind: SportsKind): String = when (kind) {
-        SportsKind.SOCCER, SportsKind.HOCKEY -> "Match Stats"
-        SportsKind.TENNIS -> "Serve & Return"
-        SportsKind.RUGBY_UNION, SportsKind.RUGBY_LEAGUE -> "Match Comparison"
-        else -> "Team Comparison"
+        SportsKind.SOCCER, SportsKind.HOCKEY -> tr("Match Stats")
+        SportsKind.TENNIS -> tr("Serve & Return")
+        SportsKind.RUGBY_UNION, SportsKind.RUGBY_LEAGUE -> tr("Match Comparison")
+        else -> tr("Team Comparison")
     }
 
     /** The sport's six key statistics first, in the feed's order otherwise. */

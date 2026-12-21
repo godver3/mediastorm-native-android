@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
+import com.strmr.tv.app.tr
 
 /**
  * A page's frame: a Material top app bar (a large, collapsing one for section roots) with a
@@ -37,7 +38,7 @@ fun PageScaffold(
     val navigator = LocalNavigator.current
     val navigation: @Composable () -> Unit = {
         if (showBack) {
-            IconButton(onClick = { onBack?.invoke() ?: navigator.pop() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+            IconButton(onClick = { onBack?.invoke() ?: navigator.pop() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Back")) }
         }
     }
     val behavior = if (large) TopAppBarDefaults.exitUntilCollapsedScrollBehavior()

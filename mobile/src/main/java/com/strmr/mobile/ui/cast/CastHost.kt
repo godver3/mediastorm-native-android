@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.strmr.mobile.cast.ActiveCast
 import com.strmr.mobile.cast.CastController
 import com.strmr.mobile.cast.CastDevice
+import com.strmr.tv.app.tr
 
 /** The picker asked for from the app's pages (the details page's Cast); the player opens its own. */
 object CastUi {
@@ -87,7 +88,7 @@ fun CastNowPlayingBar() {
                          maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (cast.isLive) {
-                            Text("LIVE", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = Color(0xFFE53935))
+                            Text(tr("LIVE"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = Color(0xFFE53935))
                         }
                         Text(barStatus(cast), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                              maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -96,7 +97,7 @@ fun CastNowPlayingBar() {
                 if (cast.phase == ActiveCast.Phase.Active) {
                     val playing = cast.state.isPlaying
                     IconButton(onClick = { CastController.togglePlayPause() }) {
-                        Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (playing) "Pause" else "Play")
+                        Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (playing) tr("Pause") else tr("Play"))
                     }
                 }
             }
@@ -105,7 +106,7 @@ fun CastNowPlayingBar() {
 }
 
 private fun barStatus(cast: ActiveCast) = when (cast.phase) {
-    ActiveCast.Phase.Connecting -> "Connecting to ${cast.device.name}…"
-    is ActiveCast.Phase.Failed -> "Couldn't cast to ${cast.device.name}"
-    ActiveCast.Phase.Active -> "Casting to ${cast.device.name}"
+    ActiveCast.Phase.Connecting -> tr("Connecting to %s…", cast.device.name)
+    is ActiveCast.Phase.Failed -> tr("Couldn't cast to %s", cast.device.name)
+    ActiveCast.Phase.Active -> tr("Casting to %s", cast.device.name)
 }

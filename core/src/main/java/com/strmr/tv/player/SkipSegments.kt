@@ -6,6 +6,7 @@ import com.strmr.tv.api.VideoChapter
 import com.strmr.tv.api.skipSegments
 import com.strmr.tv.api.videoChapters
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -128,17 +129,17 @@ sealed interface SkipAction {
     val label: String
 
     data class Skip(val segment: SkipSegment) : SkipAction {
-        override val label = when (segment.type) {
-            "intro" -> "Skip Intro"
-            "recap" -> "Skip Recap"
-            "outro" -> "Skip Credits"
-            "commercial" -> "Skip Commercial"
-            else -> "Skip Preview"
+        override val label: String get() = when (segment.type) {
+            "intro" -> tr("Skip Intro")
+            "recap" -> tr("Skip Recap")
+            "outro" -> tr("Skip Credits")
+            "commercial" -> tr("Skip Commercial")
+            else -> tr("Skip Preview")
         }
     }
 
     /** `countdown` is the seconds left when it will play by itself (credits auto-skip on). */
     data class NextEpisode(val next: PlaybackRequest, val countdown: Int?) : SkipAction {
-        override val label = countdown?.let { "Next Episode in $it" } ?: "Next Episode"
+        override val label: String get() = countdown?.let { tr("Next Episode in %d", it) } ?: tr("Next Episode")
     }
 }

@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.onboarding
 
+import com.strmr.tv.app.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -112,7 +113,7 @@ fun ProfilePickerScreen() {
     ) {
         BrandMark(height = 110.dp, profiles = true)
         Spacer(Modifier.height(14.dp))
-        Text("Who's Watching?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(tr("Who's Watching?"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
         when {
             profiles.isNotEmpty() -> {
@@ -138,18 +139,18 @@ fun ProfilePickerScreen() {
             loadError != null -> {
                 OnboardingError(loadError!!)
                 Spacer(Modifier.height(16.dp))
-                OutlinedButton(onClick = { scope.launch { reload() } }) { Text("Try Again") }
+                OutlinedButton(onClick = { scope.launch { reload() } }) { Text(tr("Try Again")) }
             }
             else -> CircularProgressIndicator(color = Color.White)
         }
         actionError?.let { OnboardingError(it) }
         if (session.canCancelProfilePick) {
             Spacer(Modifier.height(16.dp))
-            OutlinedButton(onClick = { session.cancelProfilePick() }) { Text("Cancel") }
+            OutlinedButton(onClick = { session.cancelProfilePick() }) { Text(tr("Cancel")) }
         } else {
             // Escape hatch when every profile needs a PIN nobody here knows.
             Spacer(Modifier.height(16.dp))
-            OutlinedButton(onClick = { session.changeServer() }) { Text("Change Server") }
+            OutlinedButton(onClick = { session.changeServer() }) { Text(tr("Change Server")) }
         }
     }
 
@@ -165,7 +166,7 @@ fun ProfilePickerScreen() {
                         PinVerification.Wrong
                     }
                 } catch (e: Exception) {
-                    PinVerification.Failed(e.message ?: "Couldn't check the PIN.")
+                    PinVerification.Failed(e.message ?: tr("Couldn't check the PIN."))
                 }
             },
             onCancel = { pinTarget = null },
@@ -186,7 +187,7 @@ private fun AutoSelectCheckbox(checked: Boolean, onToggle: () -> Unit) {
             if (checked) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.Black, modifier = Modifier.size(14.dp))
         }
         Spacer(Modifier.width(10.dp))
-        Text("Use this profile automatically")
+        Text(tr("Use this profile automatically"))
     }
 }
 
@@ -211,7 +212,7 @@ private fun ProfileButton(profile: Profile, busy: Boolean, onClick: () -> Unit, 
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             val tint = if (focused) Color.White else Color.White.copy(alpha = 0.6f)
             Text(profile.name, color = tint)
-            if (profile.requiresPin) Icon(Icons.Filled.Lock, contentDescription = "Requires a PIN", tint = tint, modifier = Modifier.size(14.dp))
+            if (profile.requiresPin) Icon(Icons.Filled.Lock, contentDescription = tr("Requires a PIN"), tint = tint, modifier = Modifier.size(14.dp))
         }
     }
 }

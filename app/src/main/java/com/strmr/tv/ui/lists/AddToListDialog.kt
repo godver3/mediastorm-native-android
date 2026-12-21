@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.lists
 
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -96,7 +98,7 @@ fun AddToListDialog(target: DetailsTarget) {
         }
     }
 
-    SidePanelDialog("Manage Lists", target.name, close) {
+    SidePanelDialog(tr("Manage Lists"), target.name, close) {
         error?.let { item { Text(it, fontSize = 14.sp, color = Color(0xFFFF6B6B)) } }
         val loaded = memberships
         if (loaded == null) {
@@ -108,10 +110,10 @@ fun AddToListDialog(target: DetailsTarget) {
                     selected = member, onClick = { toggle(list) },
                     modifier = if (list == CustomListsStore.userLists.first()) Modifier.focusRequester(first) else Modifier,
                     headlineContent = { Text(list.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    supportingContent = list.itemCount?.let { { Text(if (it == 1) "1 title" else "$it titles") } },
+                    supportingContent = list.itemCount?.let { { Text(trCount(it, "%d title", "%d titles")) } },
                     trailingContent = when {
                         list.id in busy -> { { CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp) } }
-                        member -> { { Icon(Icons.Filled.Check, contentDescription = "In list") } }
+                        member -> { { Icon(Icons.Filled.Check, contentDescription = tr("In list")) } }
                         else -> null
                     },
                 )
@@ -122,16 +124,16 @@ fun AddToListDialog(target: DetailsTarget) {
                 selected = false, onClick = { naming = true },
                 modifier = if (loaded != null && CustomListsStore.userLists.isEmpty()) Modifier.focusRequester(first) else Modifier,
                 leadingContent = { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                headlineContent = { Text("New List…") },
+                headlineContent = { Text(tr("New List…")) },
             )
         }
     }
 
     if (naming) {
         ListNameDialog(
-            title = "New List",
-            message = "The new list will start with ${target.name}.",
-            confirm = "Create and Add",
+            title = tr("New List"),
+            message = tr("The new list will start with %s.", target.name),
+            confirm = tr("Create and Add"),
             onDismiss = { naming = false },
         ) { name ->
             val list = CustomListsStore.create(name)
@@ -184,11 +186,11 @@ fun ListNameDialog(
             ) {
                 Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 message?.let { Text(it, color = Color.White.copy(alpha = 0.7f)) }
-                FormField(name, { name = it; problem = null }, "Name", imeAction = ImeAction.Done, onSubmit = ::submit, modifier = Modifier.focusRequester(field))
+                FormField(name, { name = it; problem = null }, tr("Name"), imeAction = ImeAction.Done, onSubmit = ::submit, modifier = Modifier.focusRequester(field))
                 problem?.let { Text(it, fontSize = 14.sp, color = Color(0xFFFF6B6B)) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
-                    OutlinedButton(onClick = onDismiss) { Text("Cancel") }
-                    Button(onClick = ::submit) { Text(if (working) "Saving…" else confirm) }
+                    OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) }
+                    Button(onClick = ::submit) { Text(if (working) tr("Saving…") else confirm) }
                 }
             }
         }

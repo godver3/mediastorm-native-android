@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.watchtogether
 
+import com.strmr.tv.app.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -70,9 +71,9 @@ fun WatchRoomScreen(roomId: String, accountInviteId: String?) {
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.9f), Color.Black.copy(alpha = 0.5f)))))
         Row(Modifier.fillMaxSize().padding(horizontal = ContentMargin, vertical = 48.dp), horizontalArrangement = Arrangement.spacedBy(48.dp)) {
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("Watch Together", color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.titleMedium)
+                Text(tr("Watch Together"), color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    room?.title ?: model.accountInvitation?.title ?: "Loading…",
+                    room?.title ?: model.accountInvitation?.title ?: tr("Loading…"),
                     style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold, maxLines = 2,
                 )
                 Text(statusLine(model), color = Color.White.copy(alpha = 0.75f))
@@ -88,11 +89,11 @@ fun WatchRoomScreen(roomId: String, accountInviteId: String?) {
     if (confirmExit) {
         val host = model.isHost
         ChoiceDialog(
-            title = if (host) "End this room?" else "Leave this room?",
-            message = if (host) "Everyone in the room stops watching." else "The others keep watching without you.",
+            title = if (host) tr("End this room?") else tr("Leave this room?"),
+            message = if (host) tr("Everyone in the room stops watching.") else tr("The others keep watching without you."),
             choices = listOf(
-                DialogChoice(if (host) "End Room" else "Leave Room") { model.exit() },
-                DialogChoice("Stay") {},
+                DialogChoice(if (host) tr("End Room") else tr("Leave Room")) { model.exit() },
+                DialogChoice(tr("Stay")) {},
             ),
             onDismiss = { confirmExit = false },
         )
@@ -101,14 +102,15 @@ fun WatchRoomScreen(roomId: String, accountInviteId: String?) {
 
 private fun statusLine(model: WatchLobbyModel): String {
     val room = model.room
-    model.accountInvitation?.let { return "${it.creatorName ?: "Someone"} invited your account. Accept with this profile to join." }
-    room ?: return if (model.busy) "Joining…" else ""
+    model.accountInvitation?.let { return it.creatorName?.let { name -> tr("%s invited your account. Accept with this profile to join.", name) }
+        ?: tr("Someone invited your account. Accept with this profile to join.") }
+    room ?: return if (model.busy) tr("Joining…") else ""
     room.endedMessage?.let { return it }
-    val host = if (model.isHost) "You're the host" else "${room.creatorName} is the host"
+    val host = if (model.isHost) tr("You're the host") else tr("%s is the host", room.creatorName)
     val state = when (room.status) {
-        WatchRoomStatus.LOBBY -> if (model.isHost) "start when everyone's here" else "waiting for the host to start"
-        WatchRoomStatus.PLAYING -> "playing"
-        WatchRoomStatus.PAUSED -> "paused"
+        WatchRoomStatus.LOBBY -> if (model.isHost) tr("start when everyone's here") else tr("waiting for the host to start")
+        WatchRoomStatus.PLAYING -> tr("playing")
+        WatchRoomStatus.PAUSED -> tr("paused")
         else -> room.status
     }
     return "$host · $state"
@@ -126,22 +128,22 @@ private fun LobbyActions(model: WatchLobbyModel, onExit: () -> Unit, onClose: ()
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         when {
             invite != null -> {
-                Button(onClick = model::acceptInvitation, enabled = !model.busy, modifier = Modifier.focusRequester(first)) { Text("Accept") }
-                OutlinedButton(onClick = model::declineInvitation, enabled = !model.busy) { Text("Decline") }
+                Button(onClick = model::acceptInvitation, enabled = !model.busy, modifier = Modifier.focusRequester(first)) { Text(tr("Accept")) }
+                OutlinedButton(onClick = model::declineInvitation, enabled = !model.busy) { Text(tr("Decline")) }
             }
-            room == null -> OutlinedButton(onClick = onClose, modifier = Modifier.focusRequester(first)) { Text("Close") }
-            model.ended -> Button(onClick = onClose, modifier = Modifier.focusRequester(first)) { Text("Close") }
+            room == null -> OutlinedButton(onClick = onClose, modifier = Modifier.focusRequester(first)) { Text(tr("Close")) }
+            model.ended -> Button(onClick = onClose, modifier = Modifier.focusRequester(first)) { Text(tr("Close")) }
             else -> {
                 when {
                     room.status != WatchRoomStatus.LOBBY ->
                         Button(onClick = model::rejoinPlayback, modifier = Modifier.focusRequester(first)) { Text(model.rejoinLabel) }
                     model.isHost ->
-                        Button(onClick = model::start, enabled = !model.busy, modifier = Modifier.focusRequester(first)) { Text("Start") }
+                        Button(onClick = model::start, enabled = !model.busy, modifier = Modifier.focusRequester(first)) { Text(tr("Start")) }
                     else -> Button(onClick = model::toggleReady, enabled = !model.busy, modifier = Modifier.focusRequester(first)) {
-                        Text(if (model.me?.ready == true) "Not Ready" else "I'm Ready")
+                        Text(if (model.me?.ready == true) tr("Not Ready") else tr("I'm Ready"))
                     }
                 }
-                OutlinedButton(onClick = onExit) { Text(if (model.isHost) "End Room" else "Leave Room") }
+                OutlinedButton(onClick = onExit) { Text(if (model.isHost) tr("End Room") else tr("Leave Room")) }
             }
         }
     }

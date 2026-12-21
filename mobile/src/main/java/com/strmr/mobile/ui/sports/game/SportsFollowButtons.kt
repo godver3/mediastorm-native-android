@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.*
@@ -41,7 +42,7 @@ fun SportsFollowButtons(game: SportsGame, kind: SportsKind) {
                 Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
             }
-            Text("${if (followed) "Following" else "Follow"} ${team.followName}")
+            Text(if (followed) tr("Following %s", team.followName) else tr("Follow %s", team.followName))
         }
     }
 }

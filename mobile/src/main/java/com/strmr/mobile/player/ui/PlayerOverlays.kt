@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.strmr.tv.api.Artwork
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlaybackRequest
 import com.strmr.tv.player.PlayerController
 import com.strmr.tv.player.SkipAction
@@ -71,15 +72,15 @@ fun UpNextCard(action: SkipAction.NextEpisode, onPlay: () -> Unit, onDismiss: ()
                 modifier = Modifier.width(112.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)).background(Color.Black),
             )
             Column(Modifier.weight(1f)) {
-                Text("Up Next", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text(tr("Up Next"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text(next.episode?.let { listOfNotNull(it.code, it.name).joinToString(" · ") } ?: next.title.name,
                      style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.Close, "Dismiss") }
+            IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.Close, tr("Dismiss")) }
         }
         Button(onClick = onPlay, modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, bottom = 10.dp)) {
             Icon(Icons.Filled.SkipNext, contentDescription = null)
-            Text(action.countdown?.let { "  Play in $it" } ?: "  Play Next Episode")
+            Text("  " + (action.countdown?.let { tr("Play in %s", it) } ?: tr("Play Next Episode")))
         }
     }
 }
@@ -104,7 +105,7 @@ fun ReconnectingCover(request: PlaybackRequest, note: String?, modifier: Modifie
              maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 32.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
-            Text(note ?: "Reconnecting…", color = Color.White.copy(alpha = 0.75f))
+            Text(note ?: tr("Reconnecting…"), color = Color.White.copy(alpha = 0.75f))
         }
     }
 }
@@ -113,9 +114,9 @@ fun ReconnectingCover(request: PlaybackRequest, note: String?, modifier: Modifie
 fun PlaybackErrorDialog(message: String, onClose: () -> Unit) {
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("Playback Error") },
+        title = { Text(tr("Playback Error")) },
         text = { Text(message) },
-        confirmButton = { TextButton(onClick = onClose) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onClose) { Text(tr("Close")) } },
     )
 }
 

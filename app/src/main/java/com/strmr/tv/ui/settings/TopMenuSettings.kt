@@ -25,6 +25,7 @@ import androidx.tv.material3.Text
 import com.strmr.tv.app.MenuStyle
 import com.strmr.tv.app.MenuTab
 import com.strmr.tv.app.MenuTabs
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.HomeViewStore
 import com.strmr.tv.ui.LocalNavigator
 import com.strmr.tv.ui.Page
@@ -46,15 +47,15 @@ fun TopMenuSettings() {
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 36.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            item { Text("Menu", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
+            item { Text(tr("Menu"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
             item(key = "style") {
                 // Default (the profile's) → Side Menu → Top Bar → Default.
-                OverrideToggleRow("Menu Style", null, MenuStyle.setting, Modifier.focusRequester(first),
-                                  name = { if (it) "Side Menu" else "Top Bar" }, set = MenuStyle::chooseSide)
+                OverrideToggleRow(tr("Menu Style"), null, MenuStyle.setting, Modifier.focusRequester(first),
+                                  name = { if (it) tr("Side Menu") else tr("Top Bar") }, set = MenuStyle::chooseSide)
             }
             if (MenuStyle.side) item(key = "rail") { RailChoice() }
             item {
-                Text("Entries", style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.6f),
+                Text(tr("Entries"), style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.6f),
                      modifier = Modifier.padding(top = 14.dp, start = 4.dp))
             }
             item(key = "order") {
@@ -62,15 +63,15 @@ fun TopMenuSettings() {
                 ListItem(
                     selected = false,
                     onClick = { navigator.open(Page.TabOrder) },
-                    headlineContent = { Text("Tab Order") },
-                    supportingContent = { Text(if (MenuTabs.tabOrder.isEmpty()) "Default" else "Custom") },
+                    headlineContent = { Text(tr("Tab Order")) },
+                    supportingContent = { Text(if (MenuTabs.tabOrder.isEmpty()) tr("Default") else tr("Custom")) },
                 )
             }
             items(MenuTab.entries, key = { it.key }) { tab -> TabChoice(tab.key, tab.label) }
             val views = HomeViewStore.pageIds
             if (views.isNotEmpty()) {
                 item {
-                    Text("Home Views", style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.6f),
+                    Text(tr("Home Views"), style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.6f),
                          modifier = Modifier.padding(top = 14.dp, start = 4.dp))
                 }
                 items(views, key = { "view:$it" }) { view -> TabChoice(view, HomeViewStore.label(view)) }
@@ -84,14 +85,14 @@ fun TopMenuSettings() {
 private fun RailChoice() {
     val override = MenuStyle.railOverride
     val value = when (override) {
-        null -> "Default (${if (MenuStyle.profileHidesRail) "Hidden" else "Shown"})"
-        true -> "Shown"
-        false -> "Hidden"
+        null -> tr("Default (%s)", if (MenuStyle.profileHidesRail) tr("Hidden") else tr("Shown"))
+        true -> tr("Shown")
+        false -> tr("Hidden")
     }
     ListItem(
         selected = false,
         onClick = { MenuStyle.chooseRail(when (override) { null -> true; true -> false; false -> null }) },
-        headlineContent = { Text("Show Rail When Closed") },
+        headlineContent = { Text(tr("Show Rail When Closed")) },
         supportingContent = { Text(value) },
     )
 }
@@ -101,9 +102,9 @@ private fun RailChoice() {
 private fun TabChoice(key: String, label: String, modifier: Modifier = Modifier) {
     val override = MenuTabs.overrides[key]
     val value = when (override) {
-        null -> "Default (${if (MenuTabs.profileShows(key)) "Shown" else "Hidden"})"
-        true -> "Shown"
-        false -> "Hidden"
+        null -> tr("Default (%s)", if (MenuTabs.profileShows(key)) tr("Shown") else tr("Hidden"))
+        true -> tr("Shown")
+        false -> tr("Hidden")
     }
     ListItem(
         selected = false,

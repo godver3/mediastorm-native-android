@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.charts
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.charts.*
@@ -40,8 +41,8 @@ fun SportsWinProbabilityChart(page: SportsGamePage, series: SportsWinProbability
     val home = SportsTeamColors.parse(pair.home) ?: Color.Yellow
     val away = SportsTeamColors.parse(pair.away) ?: Color.Cyan
     val latest = series.latest
-    val spoken = "ESPN win probability. ${game.homeTeam.name} ${sportsPercent(latest.home)}. ${game.awayTeam.name} ${sportsPercent(1 - latest.home)}."
-    SportsPanel("Win Probability") {
+    val spoken = tr("ESPN win probability. %s %s. %s %s.", game.homeTeam.name, sportsPercent(latest.home), game.awayTeam.name, sportsPercent(1 - latest.home))
+    SportsPanel(tr("Win Probability")) {
         SportsReadout(Modifier.semantics { contentDescription = spoken }) {
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 Text("${game.homeTeam.shortName} ${sportsPercent(latest.home)}", color = home, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
@@ -63,7 +64,7 @@ fun SportsWinProbabilityChart(page: SportsGamePage, series: SportsWinProbability
                 drawText(label, topLeft = Offset((point.x - label.size.width).coerceAtLeast(area.plot.left), top))
             }
             val at = listOf(latest.periodLabel, latest.clock).filter { it.isNotEmpty() }.joinToString(" ")
-            Text("ESPN model · $at · Latest available estimate", fontSize = 12.sp, color = SportsMuted)
+            Text(tr("ESPN model · %s · Latest available estimate", at), fontSize = 12.sp, color = SportsMuted)
         }
     }
 }

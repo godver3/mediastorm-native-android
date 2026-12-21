@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports.cards
 
+import com.strmr.tv.app.tr
 import com.strmr.mobile.ui.sports.*
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
@@ -62,7 +63,7 @@ fun SportsCardHeading(leagueName: String, lifecycle: SportsLifecycle) {
 /** The amber "Updates delayed" under a card whose league is serving older data. */
 @Composable
 fun SportsCardDelayed() {
-    Text("Updates delayed", fontSize = 11.sp, color = SportsAmber)
+    Text(tr("Updates delayed"), fontSize = 11.sp, color = SportsAmber)
 }
 
 /**
@@ -76,7 +77,7 @@ fun SportsFieldCard(game: SportsGame, leagueName: String, kind: SportsKind, spoi
     val rows = if (spoilers || game.lifecycle == SportsLifecycle.SCHEDULED) emptyList() else SportsFieldLeaders.of(game)
     val progress = when {
         game.lifecycle == SportsLifecycle.SCHEDULED -> SportsFormat.statusLine(game, spoilers)
-        spoilers -> "Results hidden"
+        spoilers -> tr("Results hidden")
         else -> game.statusDetail?.ifEmpty { null } ?: game.lifecycle.pill.lowercase().replaceFirstChar { it.uppercase() }
     }
     Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -90,9 +91,9 @@ fun SportsFieldCard(game: SportsGame, leagueName: String, kind: SportsKind, spoi
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (rows.isEmpty()) {
             val empty = when {
-                spoilers && game.lifecycle != SportsLifecycle.SCHEDULED -> "Hide Scores is on"
-                kind == SportsKind.BOXING -> "Schedule coverage · open for details"
-                else -> "Leaderboard not yet available"
+                spoilers && game.lifecycle != SportsLifecycle.SCHEDULED -> tr("Hide Scores is on")
+                kind == SportsKind.BOXING -> tr("Schedule coverage · open for details")
+                else -> tr("Leaderboard not yet available")
             }
             Text(empty, fontSize = 11.sp, color = SportsMuted)
         }
@@ -114,7 +115,7 @@ object SportsFieldLeaders {
         val board = game.detail?.leaderboard.orEmpty()
         if (board.isNotEmpty()) {
             return board.take(2).map { entry ->
-                val value = listOfNotNull(entry.score, entry.latestRound?.let { "R$it" }).joinToString(" · ")
+                val value = listOfNotNull(entry.score, entry.latestRound?.let { tr("R%d", it) }).joinToString(" · ")
                 Row(entry.id, entry.name, value.ifEmpty { null })
             }
         }

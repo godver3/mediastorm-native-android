@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.live
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.settings.AccentColor
 import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.background
@@ -83,8 +84,8 @@ fun Pill(text: String, container: Color, content: Color) {
 /** "NEW" on a programme the guide flags as a first airing. */
 @Composable
 fun NewTag(prominent: Boolean = false) {
-    if (prominent) Pill("NEW", Accent, AccentColor.onColor(Accent))
-    else Text("NEW", fontSize = 9.sp, fontWeight = FontWeight.Black, color = Accent)
+    if (prominent) Pill(tr("NEW"), Accent, AccentColor.onColor(Accent))
+    else Text(tr("NEW"), fontSize = 9.sp, fontWeight = FontWeight.Black, color = Accent)
 }
 
 /** "9:00 PM" in the device's clock format. */
@@ -109,12 +110,12 @@ fun programDetails(p: EpgProgram, now: Long, zone: ZoneId = ZoneId.systemDefault
         else "${day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())} $range",
     )
     parts += when {
-        p.isAiring(now) -> "${(p.endMs - now) / 60_000} min left"
-        p.startMs > now -> "in ${(p.startMs - now) / 60_000} min"
-        else -> "${(now - p.startMs) / 3_600_000}h ago"
+        p.isAiring(now) -> tr("%d min left", (p.endMs - now) / 60_000)
+        p.startMs > now -> tr("in %d min", (p.startMs - now) / 60_000)
+        else -> tr("%dh ago", (now - p.startMs) / 3_600_000)
     }
     p.episode?.takeIf { it.isNotEmpty() }?.let { parts += it }
-    if (p.isRerun && !p.isNew) parts += "Rerun"
+    if (p.isRerun && !p.isNew) parts += tr("Rerun")
     p.categories?.firstOrNull()?.let { parts += it }
     return parts.joinToString(" · ")
 }

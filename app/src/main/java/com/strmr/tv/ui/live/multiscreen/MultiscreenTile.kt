@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.live.multiscreen
 
+import com.strmr.tv.app.tr
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.OptIn
@@ -70,7 +71,7 @@ fun MultiscreenTile(
         if (slot.loading || (buffering && slot.source != null && slot.error == null)) {
             CircularProgressIndicator(Modifier.align(Alignment.Center).size(32.dp), color = Color.White, strokeWidth = 2.dp)
         }
-        val status = if (slot.loading) "Tuning…" else slot.error
+        val status = if (slot.loading) tr("Tuning…") else slot.error
         if (overlay || status != null) {
             TileOverlay(slot.channel, model.epg[slot.channel?.guideKey], model.streamInfo[index], audible && slot.source != null,
                         status, wide = frame.width >= 300f, Modifier.align(Alignment.BottomStart))
@@ -125,11 +126,13 @@ fun EpgNowPlaying?.airing(now: Long = System.currentTimeMillis()): EpgProgram? =
 /** "1 hr 5 min remaining". */
 fun remaining(program: EpgProgram, now: Long = System.currentTimeMillis()): String {
     val minutes = ((program.stopMs - now + 59_999) / 60_000).coerceAtLeast(0)
-    return listOfNotNull(
-        (minutes / 60).takeIf { it > 0 }?.let { "$it hr" },
-        (minutes % 60).takeIf { it > 0 || minutes < 60 }?.let { "$it min" },
-        "remaining",
-    ).joinToString(" ")
+    val hours = minutes / 60
+    val rest = minutes % 60
+    return when {
+        hours > 0 && rest > 0 -> tr("%d hr %d min remaining", hours, rest)
+        hours > 0 -> tr("%d hr remaining", hours)
+        else -> tr("%d min remaining", rest)
+    }
 }
 
 /** A tile's caption: logo, programme (or channel), channel and stream info when wide, the speaker, status. */
@@ -147,7 +150,7 @@ private fun TileOverlay(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 channel?.let { ChannelLogo(it, 28.dp, 20.dp, 8.sp, namesChannel = false) }
                 Column(Modifier.weight(1f)) {
-                    Text(current?.title ?: channel?.name ?: "Add channel", fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    Text(current?.title ?: channel?.name ?: tr("Add channel"), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                          maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (wide && channel != null) {
                         Text(listOf(channel.name, info?.label.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · "),
@@ -155,7 +158,7 @@ private fun TileOverlay(
                     }
                 }
                 if (audible && channel != null) {
-                    Icon(AppIcons.VolumeUp, contentDescription = "Playing audio", tint = Accent, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.VolumeUp, contentDescription = tr("Playing audio"), tint = Accent, modifier = Modifier.size(16.dp))
                 }
             }
             status?.let { Text(it, fontSize = 10.sp, color = Color.White.copy(alpha = 0.75f), maxLines = 2) }

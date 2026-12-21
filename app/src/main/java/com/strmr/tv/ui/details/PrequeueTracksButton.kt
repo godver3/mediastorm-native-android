@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
@@ -49,10 +50,10 @@ fun PrequeueTracksButton(state: PrequeueTracks, warm: WarmPrequeue?) {
             if (status == null) {
                 CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
             } else {
-                Icon(AppIcons.Waveform, contentDescription = "Audio & Subtitles")
+                Icon(AppIcons.Waveform, contentDescription = tr("Audio & Subtitles"))
             }
         }
-        if (focused) FocusCaption(if (status == null) "Finding a source…" else state.caption(status))
+        if (focused) FocusCaption(if (status == null) tr("Finding a source…") else state.caption(status))
     }
 }
 

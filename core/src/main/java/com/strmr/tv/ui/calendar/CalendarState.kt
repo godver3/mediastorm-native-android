@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.calendar.CalendarCategory
 import com.strmr.tv.calendar.CalendarEnrichment
 import com.strmr.tv.calendar.CalendarItemDetail
@@ -63,7 +64,7 @@ class CalendarState(private val scope: CoroutineScope) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = e.message?.takeIf { it.isNotBlank() } ?: "Unable to load calendar."
+                error = e.message?.takeIf { it.isNotBlank() } ?: tr("Unable to load calendar.")
                 AppLog.e(LOG, "load failed (source=${source.raw ?: "all"})", e)
             }
             loading = false

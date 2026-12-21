@@ -1,6 +1,7 @@
 package com.strmr.tv.search
 
 import com.strmr.tv.api.Title
+import com.strmr.tv.app.tr
 import java.text.Normalizer
 import kotlinx.serialization.Serializable
 
@@ -53,10 +54,10 @@ object SearchRanking {
     /** The notice for searches that failed, by `type=`; null when none did. */
     fun failureNotice(failed: Set<String>): String? {
         if (failed.isEmpty()) return null
-        if (failed.size == types.size) return "Search couldn’t complete. Please try again."
-        val names = listOf("movie" to "Movie", "series" to "TV show", "person" to "Actor")
-            .filter { it.first in failed }.joinToString(" and ") { it.second }
-        return "$names search is unavailable. Results may be incomplete."
+        if (failed.size == types.size) return tr("Search couldn’t complete. Please try again.")
+        val names = listOf("movie" to tr("Movie"), "series" to tr("TV show"), "person" to tr("Actor"))
+            .filter { it.first in failed }.joinToString(tr(" and ")) { it.second }
+        return tr("%s search is unavailable. Results may be incomplete.", names)
     }
 
     /** The query as Expo keeps it: at most 40 characters. */

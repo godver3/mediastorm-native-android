@@ -12,6 +12,8 @@ import androidx.tvprovider.media.tv.PreviewProgram
 import androidx.tvprovider.media.tv.TvContractCompat
 import androidx.tvprovider.media.tv.WatchNextProgram
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 
 /**
  * The Android TV home screen's rows, written through the TV provider as the Expo app's
@@ -27,9 +29,12 @@ class TvLauncher(private val context: Context) {
     private val helper = PreviewChannelHelper(context)
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private enum class Channel(val prefsKey: String, val internalId: String, val displayName: String, val description: String) {
-        CONTINUE_WATCHING("continue_watching_channel_id", "strmr-continue-watching", "Continue Watching", "Resume titles from MediaStorm"),
-        WATCHLIST("watchlist_channel_id", "strmr-watchlist", "Watchlist", "Saved titles from your MediaStorm watchlist"),
+    private enum class Channel(val prefsKey: String, val internalId: String, private val englishName: String, private val englishSummary: String) {
+        CONTINUE_WATCHING("continue_watching_channel_id", "strmr-continue-watching", trMark("Continue Watching"), trMark("Resume titles from MediaStorm")),
+        WATCHLIST("watchlist_channel_id", "strmr-watchlist", trMark("Watchlist"), trMark("Saved titles from your MediaStorm watchlist"));
+
+        val displayName: String get() = tr(englishName)
+        val description: String get() = tr(englishSummary)
     }
 
     fun write(payload: LauncherPayload) {

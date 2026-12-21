@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.live
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,7 +53,7 @@ fun LiveSourceChoiceDialog(choice: LiveSourceChoice, onDismiss: () -> Unit, onPi
                         ChannelLogo(choice.channel, 96.dp, 54.dp, 14.sp, namesChannel = false)
                         Column(Modifier.padding(start = 20.dp)) {
                             Text(choice.channel.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                            Text("Choose stream source", color = Color.White.copy(alpha = 0.6f))
+                            Text(tr("Choose stream source"), color = Color.White.copy(alpha = 0.6f))
                         }
                     }
                 }

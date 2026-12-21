@@ -5,10 +5,11 @@ import androidx.compose.ui.Modifier
 import androidx.tv.material3.ListItem
 import androidx.tv.material3.Text
 import com.strmr.tv.app.DeviceOverride
+import com.strmr.tv.app.tr
 
 /** What a [DeviceOverride] row shows: this device's choice, else "Default (the server's value)". */
 internal fun <T : Any> DeviceOverride<T>.label(name: (T) -> String): String =
-    override?.let(name) ?: "Default (${name(serverValue)})"
+    override?.let(name) ?: tr("Default (%s)", name(serverValue))
 
 /** Null (Default) → each of [all] → null: Select steps through a synced setting's choices. */
 internal fun <T> nextOverride(current: T?, all: List<T>): T? {
@@ -17,7 +18,7 @@ internal fun <T> nextOverride(current: T?, all: List<T>): T? {
     return if (next >= all.size) null else all[next]
 }
 
-internal fun onOffName(value: Boolean) = if (value) "On" else "Off"
+internal fun onOffName(value: Boolean) = if (value) tr("On") else tr("Off")
 
 /**
  * A synced on / off setting: Select steps Default (the server's value) → On → Off → Default,

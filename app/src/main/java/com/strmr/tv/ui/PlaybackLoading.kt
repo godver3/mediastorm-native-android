@@ -1,5 +1,6 @@
 package com.strmr.tv.ui
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,5 +86,5 @@ fun PlaybackOverlays() {
     val resolving by PlaybackCoordinator.resolving.collectAsState()
     val error by PlaybackCoordinator.errorMessage.collectAsState()
     resolving?.let { PlaybackLoading(it) }
-    error?.let { MessageDialog("Playback Error", it) { PlaybackCoordinator.errorMessage.value = null } }
+    error?.let { MessageDialog(tr("Playback Error"), it) { PlaybackCoordinator.errorMessage.value = null } }
 }

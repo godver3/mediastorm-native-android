@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.basketball
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.basketball.*
@@ -83,7 +84,7 @@ private enum class Panel {
             LEADERS -> SportsGameLeaders(page)
             PERIODS -> SportsPeriodBreakdown(page)
             PLAYS -> SportsKeyPlays(page)
-            INFO -> SportsMatchInfo(page, "Game Information")
+            INFO -> SportsMatchInfo(page, tr("Game Information"))
         }
     }
 }

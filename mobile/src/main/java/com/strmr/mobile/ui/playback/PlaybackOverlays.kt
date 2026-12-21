@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.strmr.tv.api.Artwork
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlaybackCoordinator
 import com.strmr.tv.player.PlaybackRequest
 
@@ -50,9 +51,9 @@ fun PlaybackOverlays() {
     error?.let {
         AlertDialog(
             onDismissRequest = { PlaybackCoordinator.errorMessage.value = null },
-            title = { Text("Playback Error") },
+            title = { Text(tr("Playback Error")) },
             text = { Text(it) },
-            confirmButton = { TextButton(onClick = { PlaybackCoordinator.errorMessage.value = null }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = { PlaybackCoordinator.errorMessage.value = null }) { Text(tr("OK")) } },
         )
     }
 }
@@ -111,7 +112,7 @@ private fun StreamStartCover(request: PlaybackRequest) {
                      style = MaterialTheme.typography.bodySmall, textAlign = if (wide) TextAlign.Start else TextAlign.Center)
             }
             OutlinedButton(onClick = { PlaybackCoordinator.cancelResolve() }, modifier = Modifier.padding(top = 8.dp)) {
-                Text("Cancel", color = Color.White)
+                Text(tr("Cancel"), color = Color.White)
             }
         }
     }

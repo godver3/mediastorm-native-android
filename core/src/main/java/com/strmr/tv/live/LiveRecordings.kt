@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.api.ApiClient
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -58,11 +59,11 @@ class LiveRecordings(private val scope: CoroutineScope, private val notify: (Str
 
     /** Deletes the rule; the server cancels the airings it scheduled (one recording now keeps going). */
     fun cancelSeries(rule: SeriesRule) =
-        perform("Series recording cancelled for ${rule.summary}.") { ApiClient.deleteRecordingRule(rule.id) }
+        perform(tr("Series recording cancelled for %s.", rule.summary)) { ApiClient.deleteRecordingRule(rule.id) }
 
     /** Switches an existing rule between every airing and new episodes only. */
     fun setSeries(rule: SeriesRule, newOnly: Boolean) =
-        perform(if (newOnly) "Now recording only new episodes of ${rule.summary}." else "Now recording every airing of ${rule.summary}.") {
+        perform(if (newOnly) tr("Now recording only new episodes of %s.", rule.summary) else tr("Now recording every airing of %s.", rule.summary)) {
             ApiClient.setRecordingRuleNewOnly(rule.id, newOnly)
         }
 
@@ -75,21 +76,21 @@ class LiveRecordings(private val scope: CoroutineScope, private val notify: (Str
 
     /** [padding]: this recording's own padding; null takes the profile's default. */
     fun record(program: EpgProgram, channel: LiveChannel, padding: RecordingSettings? = null) =
-        perform("Recording scheduled for ${program.title}.") { ApiClient.recordProgram(program, channel, padding) }
+        perform(tr("Recording scheduled for %s.", program.title)) { ApiClient.recordProgram(program, channel, padding) }
 
     /** [newOnly] skips airings the guide flags as reruns; re-recording with the other choice switches the rule. */
     fun recordSeries(program: EpgProgram, channel: LiveChannel, newOnly: Boolean = false) =
-        perform(if (newOnly) "Recording new episodes of \"${program.title}\" on ${channel.name}."
-                else "Series recording set for \"${program.title}\" on ${channel.name}.") {
+        perform(if (newOnly) tr("Recording new episodes of \"%s\" on %s.", program.title, channel.name)
+                else tr("Series recording set for \"%s\" on %s.", program.title, channel.name)) {
             ApiClient.recordSeries(program.title, channel, newOnly)
         }
 
     fun recordTwoHours(channel: LiveChannel) =
-        perform("2 hour recording scheduled for ${channel.name}.") { ApiClient.recordTimeBlock(channel, 2 * 3_600_000L) }
+        perform(tr("2 hour recording scheduled for %s.", channel.name)) { ApiClient.recordTimeBlock(channel, 2 * 3_600_000L) }
 
     /** Stops a recording in progress (what was captured is kept) or cancels a scheduled one. */
     fun cancel(recording: Recording) =
-        perform(if (recording.status == "pending") "Scheduled recording cancelled." else "Recording stopped.") {
+        perform(if (recording.status == "pending") tr("Scheduled recording cancelled.") else tr("Recording stopped.")) {
             ApiClient.cancelRecording(recording.id)
         }
 
@@ -103,7 +104,7 @@ class LiveRecordings(private val scope: CoroutineScope, private val notify: (Str
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                notify(e.message ?: "The recording could not be changed.")
+                notify(e.message ?: tr("The recording could not be changed."))
             }
         }
     }

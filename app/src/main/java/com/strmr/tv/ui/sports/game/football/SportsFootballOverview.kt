@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.ui.sports.SportsMuted
 import com.strmr.tv.ui.sports.game.SportsAvailabilityNotice
@@ -60,7 +61,7 @@ fun SportsFootballOverview(page: SportsGamePage) {
         } else if (lower.any { it.isNotEmpty() }) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = SportsMuted, modifier = Modifier.size(16.dp))
-                Text("More game details below", fontSize = 12.sp, color = SportsMuted)
+                Text(tr("More game details below"), fontSize = 12.sp, color = SportsMuted)
             }
         }
         if (lower.any { it.isNotEmpty() }) {
@@ -96,11 +97,11 @@ private enum class Panel {
             AVAILABILITY -> SportsAvailabilityNotice(page)
             FIELD -> possession?.let { SportsFootballPossessionField(page, it) }
             PLAYS -> SportsKeyPlays(page, teamMarks = true)
-            COMPARISON -> SportsTeamComparison(page, page.detail.comparisons.take(5), "Team Comparison", SportsComparisonStyle.SHARE)
+            COMPARISON -> SportsTeamComparison(page, page.detail.comparisons.take(5), tr("Team Comparison"), SportsComparisonStyle.SHARE)
             QUARTERS -> SportsPeriodBreakdown(page)
             DRIVES -> SportsRecentDrives(page, possession)
             LEADERS -> SportsGameLeaders(page)
-            INFO -> SportsMatchInfo(page, "Game Information")
+            INFO -> SportsMatchInfo(page, tr("Game Information"))
         }
     }
 }

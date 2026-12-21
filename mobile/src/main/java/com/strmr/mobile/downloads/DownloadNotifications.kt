@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.strmr.mobile.MainActivity
 import com.strmr.tv.app.App
+import com.strmr.tv.app.tr
 
 /**
  * The download notifications: the ongoing one the foreground service shows (what is running,
@@ -29,10 +30,10 @@ object DownloadNotifications {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_PROGRESS, "Download progress", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL_PROGRESS, tr("Download progress"), NotificationManager.IMPORTANCE_LOW)
                 .apply { setShowBadge(false) },
         )
-        manager.createNotificationChannel(NotificationChannel(CHANNEL_DONE, "Finished downloads", NotificationManager.IMPORTANCE_DEFAULT))
+        manager.createNotificationChannel(NotificationChannel(CHANNEL_DONE, tr("Finished downloads"), NotificationManager.IMPORTANCE_DEFAULT))
     }
 
     private fun openApp(): PendingIntent = PendingIntent.getActivity(
@@ -53,15 +54,15 @@ object DownloadNotifications {
             .setContentIntent(openApp())
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
         if (running.isEmpty()) {
-            val waiting = queued.firstOrNull()?.let(DownloadFormat::progressLine) ?: "Queued"
-            return builder.setContentTitle(if (queued.size == 1) queued[0].displayTitle else "${queued.size} downloads queued")
+            val waiting = queued.firstOrNull()?.let(DownloadFormat::progressLine) ?: tr("Queued")
+            return builder.setContentTitle(if (queued.size == 1) queued[0].displayTitle else tr("%d downloads queued", queued.size))
                 .setContentText(waiting).setProgress(0, 0, false).build()
         }
         val total = running.sumOf { it.expectedBytes }
         val written = running.sumOf { it.bytesWritten }
         val percent = if (total > 0) (written * 100 / total).toInt() else 0
-        val title = if (running.size == 1) running[0].displayTitle else "Downloading ${running.size} items"
-        val more = if (queued.isNotEmpty()) " · ${queued.size} queued" else ""
+        val title = if (running.size == 1) running[0].displayTitle else tr("Downloading %d items", running.size)
+        val more = if (queued.isNotEmpty()) " · " + tr("%d queued", queued.size) else ""
         val speed = DownloadFormat.speed(running.sumOf { it.bytesPerSecond })
         return builder.setContentTitle(title)
             .setContentText(listOfNotNull("$percent%", speed).joinToString(" · ") + more)
@@ -74,13 +75,13 @@ object DownloadNotifications {
     fun completed(item: DownloadItem) = post(
         item.id.hashCode(),
         NotificationCompat.Builder(context, CHANNEL_DONE).setSmallIcon(android.R.drawable.stat_sys_download_done)
-            .setContentTitle("Downloaded").setContentText(item.displayTitle).setAutoCancel(true).setContentIntent(openApp()).build(),
+            .setContentTitle(tr("Downloaded")).setContentText(item.displayTitle).setAutoCancel(true).setContentIntent(openApp()).build(),
     )
 
     fun failed(item: DownloadItem) = post(
         item.id.hashCode(),
         NotificationCompat.Builder(context, CHANNEL_DONE).setSmallIcon(android.R.drawable.stat_notify_error)
-            .setContentTitle("Download failed").setContentText(item.displayTitle + (item.errorMessage?.let { " · $it" } ?: ""))
+            .setContentTitle(tr("Download failed")).setContentText(item.displayTitle + (item.errorMessage?.let { " · $it" } ?: ""))
             .setAutoCancel(true).setContentIntent(openApp()).build(),
     )
 

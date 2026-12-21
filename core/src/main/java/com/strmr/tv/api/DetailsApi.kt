@@ -2,6 +2,7 @@ package com.strmr.tv.api
 
 import com.strmr.tv.adaptive.ThroughputStore
 import com.strmr.tv.app.Config
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -100,7 +101,7 @@ suspend fun ApiClient.resolveSourceFull(result: SourceResult, titleId: String, s
     while (resolution.webdavPath.isNullOrEmpty()) {
         val queueId = resolution.queueId
         if (queueId == null || queueId <= 0 || System.currentTimeMillis() > deadline) {
-            throw ApiError.NotReady("Source could not be resolved")
+            throw ApiError.NotReady(tr("Source could not be resolved"))
         }
         delay(1_000)
         val q = mapOf("includeTrackSelection" to "true", "profileId" to profileId, "titleId" to titleId, "clientId" to Config.clientId)

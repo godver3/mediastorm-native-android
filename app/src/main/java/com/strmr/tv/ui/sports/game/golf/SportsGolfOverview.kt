@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.FilterChip
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import com.strmr.tv.sports.SportsGolfEntry
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.ui.sports.SportsMuted
@@ -73,7 +75,7 @@ private fun Leaderboard(
     val pages = maxOf(1, ceil(players.size / PageSize.toDouble()).toInt())
     val current = minOf(pageIndex, pages - 1)
     val visible = players.drop(current * PageSize).take(PageSize)
-    SportsPanel("Leaderboard", note = if (players.isEmpty()) null else "${players.size} golfers · Provider order") {
+    SportsPanel(tr("Leaderboard"), note = if (players.isEmpty()) null else trCount(players.size, "%d golfer · Provider order", "%d golfers · Provider order")) {
         if (pages > 1) {
             // Dimmed, not disabled, at either end: the chip keeps the remote's focus.
             Row(
@@ -81,31 +83,31 @@ private fun Leaderboard(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 FilterChip(selected = false, onClick = { onPage(maxOf(0, current - 1)) }, modifier = Modifier.alpha(if (current == 0) 0.45f else 1f)) {
-                    Text("Previous Golfers")
+                    Text(tr("Previous Golfers"))
                 }
                 FilterChip(
                     selected = false, onClick = { onPage(minOf(pages - 1, current + 1)) },
                     modifier = Modifier.alpha(if (current == pages - 1) 0.45f else 1f),
-                ) { Text("Next Golfers") }
+                ) { Text(tr("Next Golfers")) }
                 Text("${current + 1} / $pages", fontSize = 12.sp, color = SportsMuted)
             }
         }
         Row(Modifier.padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Player", fontSize = 12.sp, color = SportsMuted, modifier = Modifier.weight(1f))
-            (1..4).forEach { Text("R$it", fontSize = 12.sp, color = SportsMuted, textAlign = TextAlign.Center, modifier = Modifier.width(RoundWidth)) }
-            Text("To par", fontSize = 12.sp, color = SportsMuted, textAlign = TextAlign.Center, modifier = Modifier.width(50.dp))
+            Text(tr("Player"), fontSize = 12.sp, color = SportsMuted, modifier = Modifier.weight(1f))
+            (1..4).forEach { Text(tr("R%d", it), fontSize = 12.sp, color = SportsMuted, textAlign = TextAlign.Center, modifier = Modifier.width(RoundWidth)) }
+            Text(tr("To par"), fontSize = 12.sp, color = SportsMuted, textAlign = TextAlign.Center, modifier = Modifier.width(50.dp))
         }
         if (visible.isEmpty()) {
             SportsReadout {
                 Text(
-                    if (page.lifecycle == SportsLifecycle.SCHEDULED) "Scores will appear when play begins." else "Leaderboard not available yet.",
+                    if (page.lifecycle == SportsLifecycle.SCHEDULED) tr("Scores will appear when play begins.") else tr("Leaderboard not available yet."),
                     fontSize = 14.sp, color = SportsMuted,
                 )
             }
         }
         visible.forEach { golfer ->
             SportsReadout(
-                Modifier.semantics { contentDescription = "${golfer.name}, ${golfer.score ?: "score unavailable"}, view scorecard" },
+                Modifier.semantics { contentDescription = tr("%s, %s, view scorecard", golfer.name, golfer.score ?: tr("score unavailable")) },
                 selected = golfer.id == chosen?.id, onClick = { onPick(golfer.id) },
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

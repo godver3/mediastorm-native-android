@@ -8,6 +8,7 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.ApiError
 import com.strmr.tv.api.DetailsTarget
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
@@ -28,7 +29,7 @@ data class HiddenItem(
     val isMovie: Boolean get() = mediaType == "movie"
 
     /** The name, or what it is when the server had none for it. */
-    val displayName: String get() = name.ifBlank { if (isMovie) "Unknown movie" else "Unknown show" }
+    val displayName: String get() = name.ifBlank { if (isMovie) tr("Unknown movie") else tr("Unknown show") }
 
     /** The title as the menus and actions take it. */
     fun toTarget(): DetailsTarget = DetailsTarget(

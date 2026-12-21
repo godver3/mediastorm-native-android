@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
+import com.strmr.tv.app.tr
 
 /**
  * Before / After padding for one recording: scheduling with padding from the guide, or changing
@@ -30,15 +31,15 @@ fun PaddingDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                MinutesStepper("Before", b, enabled = !beforeLocked) { b = it }
-                MinutesStepper("After", a) { a = it }
+                MinutesStepper(tr("Before"), b, enabled = !beforeLocked) { b = it }
+                MinutesStepper(tr("After"), a) { a = it }
                 if (beforeLocked) {
-                    Text("Recording has started, so only the end can move.", style = MaterialTheme.typography.bodySmall,
+                    Text(tr("Recording has started, so only the end can move."), style = MaterialTheme.typography.bodySmall,
                          color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         },
         confirmButton = { TextButton(onClick = { onDismiss(); onConfirm(b, a) }) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }

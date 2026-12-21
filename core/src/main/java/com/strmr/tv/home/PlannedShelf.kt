@@ -5,6 +5,8 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.ContinueWatchingItem
 import com.strmr.tv.api.Profile
 import com.strmr.tv.api.libraryGroups
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
@@ -110,13 +112,13 @@ data class PlannedShelf(
                     id, config.title, cap = cap,
                     cards = listOf(
                         HomeCard(
-                            "__watch_something_ai__", HomeLink.Action(HomeAction.ASK_AI), "Ask AI", "Describe what you want",
-                            "Tell the server's AI what you're in the mood for and get a list to pick from.",
+                            "__watch_something_ai__", HomeLink.Action(HomeAction.ASK_AI), tr("Ask AI"), tr("Describe what you want"),
+                            tr("Tell the server's AI what you're in the mood for and get a list to pick from."),
                             drawable = R.drawable.watch_something_ask_ai,
                         ),
                         HomeCard(
-                            "__watch_something_surprise__", HomeLink.Action(HomeAction.SURPRISE), "Surprise Me", "A random pick",
-                            "Let the server pick something for tonight.", drawable = R.drawable.watch_something_surprise,
+                            "__watch_something_surprise__", HomeLink.Action(HomeAction.SURPRISE), tr("Surprise Me"), tr("A random pick"),
+                            tr("Let the server pick something for tonight."), drawable = R.drawable.watch_something_surprise,
                         ),
                     ),
                 )
@@ -124,7 +126,7 @@ data class PlannedShelf(
             is HomeSource.Services -> HomeShelf(
                 id, config.title, cap = cap,
                 cards = s.services.map {
-                    HomeCard("service-${it.id}", HomeLink.OpenList(BrowseList.Service(it)), it.name, "Top movies and shows",
+                    HomeCard("service-${it.id}", HomeLink.OpenList(BrowseList.Service(it)), it.name, tr("Top movies and shows"),
                              logoUrl = it.logoUrl, logoTile = true)
                 },
             )
@@ -202,12 +204,12 @@ data class PlannedShelf(
          */
         private fun withWatchTogether(shelves: List<ShelfConfig>): List<ShelfConfig> =
             if (shelves.isEmpty() || shelves.any { it.id == "watch-together" }) shelves
-            else listOf(ShelfConfig("watch-together", "Watch Together", enabled = true, order = (shelves.minOf { it.order ?: 0 }) - 1)) + shelves
+            else listOf(ShelfConfig("watch-together", trMark("Watch Together"), enabled = true, order = (shelves.minOf { it.order ?: 0 }) - 1)) + shelves
 
         /** The Expo app's `kids-list-N` shelves: MDBList rows named after the URL's last segment. */
         private fun kidsListShelves(urls: List<String>) = urls.mapIndexed { index, url ->
             val slug = url.trimEnd('/').substringAfterLast('/')
-            val name = if (slug.isEmpty()) "Kids List ${index + 1}"
+            val name = if (slug.isEmpty()) tr("Kids List %d", index + 1)
             else slug.split('-', '_').joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } }
             ShelfConfig(id = "kids-list-$index", type = "mdblist", listUrl = url, name = name, enabled = true, order = 10 + index)
         }

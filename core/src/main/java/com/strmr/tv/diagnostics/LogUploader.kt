@@ -8,6 +8,7 @@ import com.strmr.tv.app.AppLog
 import com.strmr.tv.app.AppSession
 import com.strmr.tv.app.Config
 import com.strmr.tv.app.LogFile
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlaybackCoordinator
 import java.time.Instant
 import kotlinx.coroutines.Job
@@ -80,7 +81,7 @@ object LogUploader {
             uploadedThrough = written
             status = Status.Uploaded(Instant.now())
         } catch (e: Exception) {
-            status = Status.Failed(e.message ?: "Upload failed")
+            status = Status.Failed(e.message ?: tr("Upload failed"))
             AppLog.w("LogUpload", "upload ($reason) failed: ${e.message}")
         } finally {
             inFlight = false

@@ -1,10 +1,12 @@
 package com.strmr.tv
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import com.strmr.tv.app.AppLanguage
 import com.strmr.tv.app.AppSession
 import com.strmr.tv.launcher.DeepLinkRouter
 import com.strmr.tv.ui.RootScreen
@@ -14,6 +16,11 @@ import com.strmr.tv.ui.search.RemoteMic
 import com.strmr.tv.update.AppUpdater
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        AppLanguage.attach(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // A home screen row's link, before startup so it can pick the row's profile. Not again

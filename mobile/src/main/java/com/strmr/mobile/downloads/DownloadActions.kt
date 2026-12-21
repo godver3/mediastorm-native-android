@@ -6,6 +6,7 @@ import com.strmr.tv.api.Episode
 import com.strmr.tv.api.Season
 import com.strmr.tv.api.SourceResult
 import com.strmr.tv.api.resolveSource
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.ReleaseBadge
 import com.strmr.tv.player.SourceSwitchRules
 import kotlinx.coroutines.CancellationException
@@ -22,7 +23,7 @@ data class DownloadRequest(
 ) {
     val heading: String
         get() = when {
-            season != null -> "${target.name} · " + if (season.number == 0) "Specials" else "Season ${season.number}"
+            season != null -> "${target.name} · " + if (season.number == 0) tr("Specials") else tr("Season %d", season.number)
             episode != null -> "${target.name} · ${episode.code}"
             else -> target.name
         }
@@ -47,11 +48,11 @@ object DownloadActions {
         return try {
             val (path, tracks) = ApiClient.resolveSource(result, request.target.titleId, null)
             Downloads.start(request.target, request.episode, path, releaseName(result), result.sizeBytes, tracks)
-            "Download started"
+            tr("Download started")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            e.message ?: "The download couldn't start"
+            e.message ?: tr("The download couldn't start")
         }
     }
 
@@ -60,7 +61,7 @@ object DownloadActions {
     /** Every aired episode from one pack: in one batch resolve, else one by one. */
     private suspend fun queueSeason(result: SourceResult, season: Season, target: DetailsTarget): String {
         val episodes = season.episodes.filter { ReleaseBadge.forEpisode(it.airedDate) == null }
-        if (episodes.isEmpty()) return "No episodes to download"
+        if (episodes.isEmpty()) return tr("No episodes to download")
         var queued = 0
         var failed = 0
         var lastError: String? = null
@@ -107,9 +108,9 @@ object DownloadActions {
             }
         }
         return when {
-            queued == 0 -> lastError ?: "No episodes could be downloaded"
-            failed == 0 -> "Downloading $queued episodes"
-            else -> "Downloading $queued episodes; $failed failed"
+            queued == 0 -> lastError ?: tr("No episodes could be downloaded")
+            failed == 0 -> tr("Downloading %d episodes", queued)
+            else -> tr("Downloading %d episodes; %d failed", queued, failed)
         }
     }
 

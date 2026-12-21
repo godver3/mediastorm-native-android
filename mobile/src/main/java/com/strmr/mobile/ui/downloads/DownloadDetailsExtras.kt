@@ -19,6 +19,7 @@ import com.strmr.mobile.ui.details.DetailsActionContext
 import com.strmr.mobile.ui.details.DetailsExtraActions
 import com.strmr.tv.api.DetailsTarget
 import com.strmr.tv.api.Episode
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.AppToast
 import com.strmr.tv.ui.details.DetailsModel
 
@@ -38,8 +39,8 @@ object DownloadDetailsExtras : DetailsExtraActions {
         val model = context.model
         if (model.target.isMovie) return emptyList()
         val season = model.currentSeason?.takeIf { it.episodes.isNotEmpty() } ?: return emptyList()
-        val name = if (season.number == 0) "Specials" else "Season ${season.number}"
-        return listOf(SheetAction("Download $name…", Icons.Outlined.DownloadForOffline) {
+        val name = if (season.number == 0) tr("Specials") else tr("Season %d", season.number)
+        return listOf(SheetAction(tr("Download %s…", name), Icons.Outlined.DownloadForOffline) {
             DownloadActions.pick(DownloadRequest(downloadTarget(model), season = season))
         })
     }
@@ -47,21 +48,21 @@ object DownloadDetailsExtras : DetailsExtraActions {
     override fun episodeActions(context: DetailsActionContext, episode: Episode): List<SheetAction> {
         val target = downloadTarget(context.model)
         val item = Downloads.find(target, episode)
-            ?: return listOf(SheetAction("Download ${episode.code}…", Icons.Outlined.Download) {
+            ?: return listOf(SheetAction(tr("Download %s…", episode.code), Icons.Outlined.Download) {
                 DownloadActions.pick(DownloadRequest(target, episode))
             })
         val primary = when (item.status) {
-            Status.COMPLETED -> SheetAction("Play Download", Icons.Filled.DownloadDone) {
+            Status.COMPLETED -> SheetAction(tr("Play Download"), Icons.Filled.DownloadDone) {
                 // From the sheet there is no prompt: resume from what the device knows.
                 DownloadPlayback.play(item, OfflineProgress.resumePoint(item) ?: context.model.resumePoint(episode))
                     ?.let(AppToast::show)
             }
             Status.DOWNLOADING, Status.PENDING ->
-                SheetAction("Downloading ${Math.round(item.progress * 100)}% · Pause", Icons.Outlined.Pause) { Downloads.pause(item.id) }
-            Status.PAUSED -> SheetAction("Resume Download", Icons.Outlined.Download) { Downloads.resume(item.id) }
-            Status.FAILED -> SheetAction("Retry Download", Icons.Outlined.Download) { Downloads.resume(item.id) }
+                SheetAction(tr("Downloading %d%% · Pause", Math.round(item.progress * 100)), Icons.Outlined.Pause) { Downloads.pause(item.id) }
+            Status.PAUSED -> SheetAction(tr("Resume Download"), Icons.Outlined.Download) { Downloads.resume(item.id) }
+            Status.FAILED -> SheetAction(tr("Retry Download"), Icons.Outlined.Download) { Downloads.resume(item.id) }
         }
-        val delete = SheetAction(if (item.isActive) "Cancel Download" else "Delete Download", Icons.Outlined.Delete, destructive = true) {
+        val delete = SheetAction(if (item.isActive) tr("Cancel Download") else tr("Delete Download"), Icons.Outlined.Delete, destructive = true) {
             Downloads.delete(item.id)
         }
         return listOf(primary, delete)

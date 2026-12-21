@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,7 +98,7 @@ fun SportsScreen() {
     ) {
         item {
             Row(Modifier.padding(horizontal = PageMargin), verticalAlignment = Alignment.CenterVertically) {
-                Text("Sports", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                Text(tr("Sports"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
                 state.updatedAt?.let { Text(freshness(it), color = SportsMuted, fontSize = 13.sp) }
             }
@@ -113,11 +114,11 @@ fun SportsScreen() {
                 }
             }
             // Races can still show when the scoreboard fails; the "delayed" line says so.
-            state.error != null && sections.isEmpty() -> item { Notice(state.error.orEmpty(), "Try Again") { state.retry() } }
+            state.error != null && sections.isEmpty() -> item { Notice(state.error.orEmpty(), tr("Try Again")) { state.retry() } }
             sections.isEmpty() -> item {
                 val filtered = state.sport != SportsHubFilters.ALL || state.league != SportsHubFilters.ALL
                 val narrowed = state.followingOnly || state.myTeamsOnly
-                Notice(emptyText(state, filtered), if (filtered) "Clear Filters" else if (narrowed) "Show All Events" else null) {
+                Notice(emptyText(state, filtered), if (filtered) tr("Clear Filters") else if (narrowed) tr("Show All Events") else null) {
                     if (filtered) state.clearFilters() else {
                         state.followingOnly = false
                         state.myTeamsOnly = false
@@ -125,10 +126,10 @@ fun SportsScreen() {
                 }
             }
             else -> {
-                state.error?.let { item { Text("Scores may be delayed: $it", color = SportsAmber, fontSize = 13.sp, modifier = Modifier.padding(horizontal = PageMargin)) } }
+                state.error?.let { item { Text(tr("Scores may be delayed: %s", it), color = SportsAmber, fontSize = 13.sp, modifier = Modifier.padding(horizontal = PageMargin)) } }
                 val delayed = listOfNotNull(
-                    "Racing updates delayed or unavailable".takeIf { state.racingDelayed },
-                    "Cycling updates delayed or unavailable".takeIf { state.cyclingDelayed },
+                    tr("Racing updates delayed or unavailable").takeIf { state.racingDelayed },
+                    tr("Cycling updates delayed or unavailable").takeIf { state.cyclingDelayed },
                 )
                 if (delayed.isNotEmpty()) item {
                     Text(delayed.joinToString(" · "), color = SportsAmber, fontSize = 13.sp, modifier = Modifier.padding(horizontal = PageMargin))
@@ -237,19 +238,19 @@ private fun Notice(text: String, action: String?, onAction: () -> Unit) {
 }
 
 private fun emptyText(state: SportsHubState, filtered: Boolean): String {
-    if (state.myTeamsOnly && state.teamIds.isEmpty()) return SportsMyTeams.NO_TEAMS
+    if (state.myTeamsOnly && state.teamIds.isEmpty()) return tr("Follow a team from its game page or Customize to see only its games.")
     val day = state.day.label.lowercase()
-    if (filtered) return "Nothing in this selection $day."
-    if (state.followingOnly) return "Nothing from the competitions you follow $day."
+    if (filtered) return tr("Nothing in this selection %s.", day)
+    if (state.followingOnly) return tr("Nothing from the competitions you follow %s.", day)
     return when (state.filter) {
-        SportsFilter.LIVE -> "Nothing is live right now."
-        SportsFilter.UPCOMING -> "Nothing else is scheduled $day."
-        SportsFilter.RESULTS -> "No results yet $day."
-        SportsFilter.ALL -> "No events $day."
+        SportsFilter.LIVE -> tr("Nothing is live right now.")
+        SportsFilter.UPCOMING -> tr("Nothing else is scheduled %s.", day)
+        SportsFilter.RESULTS -> tr("No results yet %s.", day)
+        SportsFilter.ALL -> tr("No events %s.", day)
     }
 }
 
 private fun freshness(updated: Instant): String {
     val minutes = Duration.between(updated, Instant.now()).toMinutes()
-    return if (minutes < 1) "Updated just now" else "Updated $minutes min ago"
+    return if (minutes < 1) tr("Updated just now") else tr("Updated %d min ago", minutes)
 }

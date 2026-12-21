@@ -9,19 +9,23 @@ import com.strmr.tv.app.App
 import com.strmr.tv.app.ServerUI
 import com.strmr.tv.app.normalizedEnumKey
 import com.strmr.tv.app.serverEnum
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 
 /** The details page's secondary actions that Customize Buttons can move to More, in row order. */
-enum class DetailsAction(val title: String) {
+enum class DetailsAction(private val english: String) {
     /** Quality presets, right of Play: only on servers that offer presets for the title. */
-    QUALITY("Quality"),
-    START_OVER("Start Over"),
-    VERSIONS("Versions"),
-    CHOOSE_SOURCE("Choose Source"),
-    TRACKS("Audio & Subtitles"),
-    TRAILER("Trailer"),
-    WATCHLIST("Watchlist"),
-    LISTS("Manage Lists"),
-    WATCHED("Watch State"),
+    QUALITY(trMark("Quality")),
+    START_OVER(trMark("Start Over")),
+    VERSIONS(trMark("Versions")),
+    CHOOSE_SOURCE(trMark("Choose Source")),
+    TRACKS(trMark("Audio & Subtitles")),
+    TRAILER(trMark("Trailer")),
+    WATCHLIST(trMark("Watchlist")),
+    LISTS(trMark("Manage Lists")),
+    WATCHED(trMark("Watch State"));
+
+    val title: String get() = tr(english)
 }
 
 /**

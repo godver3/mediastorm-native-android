@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.LiveChannel
 import com.strmr.tv.live.LiveStore
 import com.strmr.tv.player.PlaybackCoordinator
@@ -91,10 +92,10 @@ private fun ChannelRow(store: LiveStore, channel: LiveChannel, now: Long, modifi
                 Text(channel.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                      modifier = Modifier.weight(1f, fill = false))
                 if (channel.id in store.favorites) {
-                    Icon(Icons.Filled.Star, contentDescription = "Favorite", tint = FavoriteYellow, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Filled.Star, contentDescription = tr("Favorite"), tint = FavoriteYellow, modifier = Modifier.size(14.dp))
                 }
                 if (channel.id in store.hidden) {
-                    Icon(Icons.Filled.VisibilityOff, contentDescription = "Hidden", tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Icon(Icons.Filled.VisibilityOff, contentDescription = tr("Hidden"), tint = MaterialTheme.colorScheme.onSurfaceVariant,
                          modifier = Modifier.size(14.dp))
                 }
                 store.recordings.on(channel, now = now)?.let { RecordingBadge(it) }
@@ -107,7 +108,7 @@ private fun ChannelRow(store: LiveStore, channel: LiveChannel, now: Long, modifi
                 Accented { LinearProgressIndicator(progress = { current.progress(now) }, modifier = Modifier.fillMaxWidth().height(3.dp),
                                         drawStopIndicator = {}) }
                 next?.let {
-                    Text("Next: ${clock(it.startMs)} ${it.title}", style = MaterialTheme.typography.bodySmall,
+                    Text(tr("Next: %s %s", clock(it.startMs), it.title), style = MaterialTheme.typography.bodySmall,
                          color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             } else {

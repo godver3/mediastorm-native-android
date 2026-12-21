@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -74,7 +75,7 @@ fun PersonScreen(person: PersonRef) {
                         when {
                             loadError != null -> Text(loadError!!, color = Color(0xFFFF6B6B))
                             details == null -> CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
-                            titles.isEmpty() -> Text("No titles found.", color = Color.White.copy(alpha = 0.6f))
+                            titles.isEmpty() -> Text(tr("No titles found."), color = Color.White.copy(alpha = 0.6f))
                         }
                     }
                 }

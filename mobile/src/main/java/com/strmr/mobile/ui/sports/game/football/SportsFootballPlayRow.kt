@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.football
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.football.*
@@ -61,7 +62,7 @@ fun SportsFootballPlayRow(page: SportsGamePage, play: SportsPlay, modifier: Modi
                 play.description?.trim()?.takeIf { it != play.title }?.let {
                     Text(it, fontSize = 13.sp, color = SportsMuted, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 }
-                if (play.scoring) Text("Scoring Play", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SportsTeamColors.scoring)
+                if (play.scoring) Text(tr("Scoring Play"), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SportsTeamColors.scoring)
             }
         }
     }

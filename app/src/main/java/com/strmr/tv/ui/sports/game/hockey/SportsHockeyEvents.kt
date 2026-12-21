@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsPlay
 import com.strmr.tv.ui.AppIcons
 import com.strmr.tv.ui.sports.SportsAccent
@@ -68,9 +69,9 @@ data class SportsHockeyGoalBadge(val short: String, val label: String) {
         fun of(play: SportsPlay): SportsHockeyGoalBadge? {
             if (play.shootout) return null
             return when (SportsHockeyEvent.normalized(play.title)) {
-                "power play goal" -> SportsHockeyGoalBadge("PP", "Power-play goal")
-                "short handed goal", "shorthanded goal" -> SportsHockeyGoalBadge("SH", "Shorthanded goal")
-                "empty net goal" -> SportsHockeyGoalBadge("EN", "Empty-net goal")
+                "power play goal" -> SportsHockeyGoalBadge("PP", tr("Power-play goal"))
+                "short handed goal", "shorthanded goal" -> SportsHockeyGoalBadge("SH", tr("Shorthanded goal"))
+                "empty net goal" -> SportsHockeyGoalBadge("EN", tr("Empty-net goal"))
                 else -> null
             }
         }

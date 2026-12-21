@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.strmr.tv.api.SubtitleSearchResult
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.MenuChoice
 import com.strmr.tv.player.OnlineSubtitles
 import com.strmr.tv.player.PlayerController
@@ -82,13 +83,13 @@ fun SubtitleSearchSheet(controller: PlayerController, onDone: () -> Unit) {
             throw e
         } catch (e: Exception) {
             online.log(OnlineSubtitles.SEARCH_TAG, "search_error", "language=$lang error=${e.message}")
-            error = "Failed to search for subtitles"
+            error = tr("Failed to search for subtitles")
         }
         loading = false
     }
 
     Column(Modifier.fillMaxWidth().padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SheetTitle("Search Subtitles")
+        SheetTitle(tr("Search Subtitles"))
         online.releaseName?.let {
             Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                  maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 24.dp))
@@ -102,7 +103,7 @@ fun SubtitleSearchSheet(controller: PlayerController, onDone: () -> Unit) {
             when {
                 loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 error != null -> Message(error!!, Modifier.align(Alignment.Center))
-                results.isEmpty() -> Message("No subtitles found", Modifier.align(Alignment.Center))
+                results.isEmpty() -> Message(tr("No subtitles found"), Modifier.align(Alignment.Center))
                 else -> LazyColumn {
                     items(results, key = { "${it.provider}:${it.id}" }) { result ->
                         ResultRow(result) {
@@ -119,8 +120,8 @@ fun SubtitleSearchSheet(controller: PlayerController, onDone: () -> Unit) {
 @Composable
 private fun ResultRow(result: SubtitleSearchResult, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(result.release.ifEmpty { "Unnamed release" }, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        supportingContent = { Text("%,d downloads".format(result.downloads)) },
+        headlineContent = { Text(result.release.ifEmpty { tr("Unnamed release") }, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        supportingContent = { Text(tr("%s downloads", "%,d".format(result.downloads))) },
         trailingContent = {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (result.hearingImpaired) AssistChip(onClick = onClick, label = { Text("HI") })
@@ -152,7 +153,7 @@ fun TranslateSheet(controller: PlayerController, onDone: () -> Unit) {
     androidx.activity.compose.BackHandler(enabled = source != null) { source = null }
     val picked = source
     if (picked == null) {
-        ChoiceSheet("Translate From", translateSourceChoices(controller, tracks) { source = it }, "No text subtitles to translate")
+        ChoiceSheet(tr("Translate From"), translateSourceChoices(controller, tracks) { source = it }, tr("No text subtitles to translate"))
     } else {
         val choices = languages.map { option ->
             MenuChoice(option.name, selected = false) {
@@ -160,6 +161,6 @@ fun TranslateSheet(controller: PlayerController, onDone: () -> Unit) {
                 onDone()
             }
         }
-        ChoiceSheet("Translate To", choices, "Loading languages…")
+        ChoiceSheet(tr("Translate To"), choices, tr("Loading languages…"))
     }
 }

@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.baseball
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.baseball.*
@@ -81,7 +82,7 @@ private fun square(center: Offset, half: Float) = Path().apply {
 @Composable
 fun SportsBaseballCount(situation: SportsBaseballSituation?, stale: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        if (stale) Text("Last reported", fontSize = 11.sp, color = SportsMuted)
+        if (stale) Text(tr("Last reported"), fontSize = 11.sp, color = SportsMuted)
         SportsCountRow.of(situation).forEach { row ->
             Row(
                 Modifier.clearAndSetSemantics { contentDescription = "${row.label}: ${row.value}" },
@@ -104,9 +105,9 @@ fun SportsBaseballCount(situation: SportsBaseballSituation?, stale: Boolean) {
 data class SportsCountRow(val label: String, val value: Int, val top: Int, val color: Color) {
     companion object {
         fun of(situation: SportsBaseballSituation?): List<SportsCountRow> = listOf(
-            SportsCountRow("Balls", situation?.balls ?: -1, 3, Color(0xFF35CC87)),
-            SportsCountRow("Strikes", situation?.strikes ?: -1, 2, SportsRunner),
-            SportsCountRow("Outs", situation?.outs ?: -1, 2, Color(0xFFFF6474)),
+            SportsCountRow(tr("Balls"), situation?.balls ?: -1, 3, Color(0xFF35CC87)),
+            SportsCountRow(tr("Strikes"), situation?.strikes ?: -1, 2, SportsRunner),
+            SportsCountRow(tr("Outs"), situation?.outs ?: -1, 2, Color(0xFFFF6474)),
         ).filter { it.value in 0..it.top }
     }
 }

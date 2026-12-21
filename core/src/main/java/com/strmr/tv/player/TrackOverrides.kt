@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.app.App
+import com.strmr.tv.app.tr
 
 /**
  * Settings › Playback's track choices on this device: Subtitles (off / forced-only / foreign-audio / on),
@@ -57,15 +58,15 @@ object TrackOverrides {
     }
 
     fun modeName(mode: String?): String = when (mode) {
-        "off" -> "Off"
-        "forced-only" -> "Forced Only"
+        "off" -> tr("Off")
+        "forced-only" -> tr("Forced Only")
         // Forced subtitles for audio in your language, full ones for any other.
-        ClientTrackSelector.FOREIGN_AUDIO -> "Foreign Audio"
-        "on" -> "On"
-        else -> "Not set"
+        ClientTrackSelector.FOREIGN_AUDIO -> tr("Foreign Audio")
+        "on" -> tr("On")
+        else -> tr("Not set")
     }
 
-    fun languageName(code: String?): String = code?.let { SubtitleLanguages.displayName(it) } ?: "Not set"
+    fun languageName(code: String?): String = code?.let { SubtitleLanguages.displayName(it) } ?: tr("Not set")
 
     private fun string(key: String): String? = prefs.getString(key, null)?.ifEmpty { null }
 

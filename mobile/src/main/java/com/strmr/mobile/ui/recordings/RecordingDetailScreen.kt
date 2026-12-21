@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.strmr.mobile.ui.shell.LocalNavigator
 import com.strmr.mobile.ui.shell.PageScaffold
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.Recording
 import com.strmr.tv.live.RecordingPadding
 import com.strmr.tv.live.RecordingRules
@@ -59,12 +60,12 @@ fun RecordingDetailScreen(id: String) {
         }
     }
 
-    PageScaffold(r?.let { RecordingRules.title(it) } ?: "Recording", showBack = true) { padding ->
+    PageScaffold(r?.let { RecordingRules.title(it) } ?: tr("Recording"), showBack = true) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
                 r != null -> Detail(r, state, confirmations)
                 state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                else -> Text(state.error ?: "This recording is no longer on the server.", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                else -> Text(state.error ?: tr("This recording is no longer on the server."), color = MaterialTheme.colorScheme.onSurfaceVariant,
                              modifier = Modifier.align(Alignment.Center).padding(32.dp))
             }
         }
@@ -84,14 +85,14 @@ private fun Detail(r: Recording, state: RecordingsState, confirmations: Recordin
         Text(RecordingRules.title(r), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         Text(r.channelName, color = MaterialTheme.colorScheme.onSurfaceVariant)
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
-        Fact("Starts", RecordingRules.dateTime(r.startAt))
-        Fact("Ends", RecordingRules.dateTime(r.endAt))
-        RecordingRules.duration(r.startAt, r.endAt).takeIf { it.isNotEmpty() }?.let { Fact("Duration", it) }
-        RecordingRules.size(r.outputSizeBytes)?.let { Fact("Size", it) }
-        Fact("Padding", RecordingPadding.summary(r.paddingBeforeSeconds, r.paddingAfterSeconds) + if (r.paddingCustom) " (custom)" else "")
-        if (!r.ruleId.isNullOrEmpty()) Fact("Scheduled by", "A recurring rule")
+        Fact(tr("Starts"), RecordingRules.dateTime(r.startAt))
+        Fact(tr("Ends"), RecordingRules.dateTime(r.endAt))
+        RecordingRules.duration(r.startAt, r.endAt).takeIf { it.isNotEmpty() }?.let { Fact(tr("Duration"), it) }
+        RecordingRules.size(r.outputSizeBytes)?.let { Fact(tr("Size"), it) }
+        Fact(tr("Padding"), RecordingPadding.summary(r.paddingBeforeSeconds, r.paddingAfterSeconds).let { if (r.paddingCustom) tr("%s (custom)", it) else it })
+        if (!r.ruleId.isNullOrEmpty()) Fact(tr("Scheduled by"), tr("A recurring rule"))
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
-        Text(r.description?.ifBlank { null } ?: "No program description available.", style = MaterialTheme.typography.bodyMedium)
+        Text(r.description?.ifBlank { null } ?: tr("No program description available."), style = MaterialTheme.typography.bodyMedium)
         RecordingRules.visibleError(r.error)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Spacer(Modifier.size(12.dp))
         RecordingActions.of(r, state.ruleFor(r)).forEach { a ->
@@ -111,7 +112,7 @@ private fun Detail(r: Recording, state: RecordingsState, confirmations: Recordin
             }
         }
         if (!RecordingRules.canDelete(r)) {
-            Text("This recording belongs to a recurring rule. Pause or delete the rule under Rules & Buffers.",
+            Text(tr("This recording belongs to a recurring rule. Pause or delete the rule under Rules & Buffers."),
                  style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

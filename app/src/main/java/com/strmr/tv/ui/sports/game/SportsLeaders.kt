@@ -11,6 +11,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.sports.SportsPlayerStats
 import com.strmr.tv.sports.SportsStat
@@ -25,7 +26,7 @@ import com.strmr.tv.ui.sports.SportsReadout
  */
 @Composable
 fun SportsGameLeaders(page: SportsGamePage) {
-    SportsPanel("Game Leaders") {
+    SportsPanel(tr("Game Leaders")) {
         page.detail.leaders.take(4).forEach { leader ->
             val long = leader.value.length > 10
             SportsReadout {
@@ -50,7 +51,7 @@ fun SportsGameLeaders(page: SportsGamePage) {
  */
 @Composable
 fun SportsResultPerformers(page: SportsGamePage) {
-    SportsPanel(if (page.game.league == "mlb") "Batting & Pitching" else "Goalies") {
+    SportsPanel(if (page.game.league == "mlb") tr("Batting & Pitching") else tr("Goalies")) {
         page.performers.forEach { entry ->
             SportsReadout {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {

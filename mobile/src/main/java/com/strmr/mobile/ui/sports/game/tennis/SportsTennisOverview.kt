@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.tennis
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.tennis.*
@@ -64,7 +65,7 @@ fun SportsTennisOverview(page: SportsGamePage) {
  */
 private fun info(page: SportsGamePage): List<String> {
     val game = page.game
-    val format = game.bestOf?.takeIf { it == 3 || it == 5 }?.let { "Best of $it sets" }
+    val format = game.bestOf?.takeIf { it == 3 || it == 5 }?.let { tr("Best of %d sets", it) }
     return listOf(
         listOf(SportsTennis.eventContext(game), game.courtName, format),
         listOf(game.venue, game.broadcasts?.joinToString(" · ")),
@@ -90,9 +91,9 @@ private enum class Panel {
         when (this) {
             AVAILABILITY -> SportsAvailabilityNotice(page)
             SETS -> SportsTennisSetScores(page)
-            ACTION -> SportsKeyEvents(page, "Match Action")
+            ACTION -> SportsKeyEvents(page, tr("Match Action"))
             STATS -> SportsTeamComparison(page, SportsTeamStats.priorityRows(page), SportsTeamStats.title(page.kind))
-            INFO -> SportsPanel("Match Information") {
+            INFO -> SportsPanel(tr("Match Information")) {
                 val lines = info(page)
                 if (lines.isNotEmpty()) SportsReadout { lines.forEach { Text(it, fontSize = 14.sp) } }
                 page.coverageNote?.let { note -> SportsReadout { Text(note, fontSize = 12.sp, color = SportsMuted) } }

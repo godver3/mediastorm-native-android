@@ -3,6 +3,7 @@ package com.strmr.tv.launcher
 import com.strmr.tv.api.Artwork
 import com.strmr.tv.api.ContinueWatchingItem
 import com.strmr.tv.api.DetailsTarget
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.WatchlistItem
 import com.strmr.tv.home.isUpcoming
 import java.time.OffsetDateTime
@@ -72,7 +73,7 @@ data class LauncherPayload(val continueWatching: List<LauncherProgram>, val watc
             return LauncherProgram(
                 id = item.seriesId,
                 title = item.seriesTitle,
-                description = if (ep != null) "Up next: S${ep.seasonNumber} E${ep.episodeNumber}" else item.overview ?: "Continue watching",
+                description = if (ep != null) tr("Up next: S%d E%d", ep.seasonNumber, ep.episodeNumber) else item.overview ?: tr("Continue watching"),
                 kind = if (item.isMovie) LauncherProgram.Kind.MOVIE else LauncherProgram.Kind.EPISODE,
                 seasonNumber = ep?.seasonNumber,
                 episodeNumber = ep?.episodeNumber,
@@ -99,7 +100,7 @@ data class LauncherPayload(val continueWatching: List<LauncherProgram>, val watc
             return LauncherProgram(
                 id = "${item.mediaType}:${item.id}",
                 title = item.name,
-                description = item.overview?.takeIf { it.isNotBlank() } ?: "Saved in your watchlist",
+                description = item.overview?.takeIf { it.isNotBlank() } ?: tr("Saved in your watchlist"),
                 kind = if (item.isMovie) LauncherProgram.Kind.MOVIE else LauncherProgram.Kind.SERIES,
                 imageUrl = image,
                 landscape = landscape,

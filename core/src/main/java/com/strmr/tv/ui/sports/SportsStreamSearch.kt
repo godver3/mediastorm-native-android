@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports
 
+import com.strmr.tv.app.tr
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -48,7 +49,7 @@ class SportsStreamSearch(private val target: SportsWatchTarget) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            error = e.message ?: "Couldn't search channels"
+            error = e.message ?: tr("Couldn't search channels")
             loading = false
             return
         }
@@ -57,7 +58,11 @@ class SportsStreamSearch(private val target: SportsWatchTarget) {
         // Strong matches first, otherwise in the server's order.
         val found = feeds.filter { it.isStrong } + feeds.filterNot { it.isStrong }
         matches = found
-        error = if (found.isEmpty()) "No channel looks like it carries this ${if (target.kind == null) "game" else "session"}." else null
+        error = when {
+            found.isNotEmpty() -> null
+            target.kind == null -> tr("No channel looks like it carries this game.")
+            else -> tr("No channel looks like it carries this session.")
+        }
         // One clear answer for a game in progress: no need to ask (once its streams are known).
         val candidate = SportsStreamOptions.autoPlayCandidate(groups, broad, target.live)
         val urls = SportsStreamOptions.lookupUrls(found).filter { lookups[it] !is SportsStreamLookup.Found }

@@ -1,16 +1,18 @@
 package com.strmr.tv.ui.sports
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsGame
 import com.strmr.tv.sports.SportsLifecycle
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 
 object SportsFormat {
-    private val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-    private val day = DateTimeFormatter.ofPattern("EEE, MMM d")
-    private val fullDay = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
+    private val time: DateTimeFormatter get() = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault())
+    private val day: DateTimeFormatter get() = DateTimeFormatter.ofPattern(tr("EEE, MMM d"), Locale.getDefault())
+    private val fullDay: DateTimeFormatter get() = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())
 
     /** "7:05 PM · Starts in 2h 5m" (Expo's countdown), the live clock, or the final line. */
     fun statusLine(game: SportsGame, spoilers: Boolean, now: Instant = Instant.now()): String = when (game.lifecycle) {
@@ -18,9 +20,9 @@ object SportsFormat {
             val countdown = countdown(game.start, now)
             if (game.start == Instant.EPOCH) countdown else "${time.format(game.start.atZone(ZoneId.systemDefault()))} · $countdown"
         }
-        SportsLifecycle.LIVE -> if (spoilers) "In progress · scores hidden"
+        SportsLifecycle.LIVE -> if (spoilers) tr("In progress · scores hidden")
             else game.statusDetail ?: listOfNotNull(game.period, game.clock).joinToString(" · ")
-        SportsLifecycle.FINAL -> if (spoilers) "Result hidden" else game.statusDetail ?: "Final"
+        SportsLifecycle.FINAL -> if (spoilers) tr("Result hidden") else game.statusDetail ?: tr("Final")
         else -> game.statusDetail ?: startTime(game)
     }
 

@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.*
@@ -136,10 +137,10 @@ object SportsTeamStats {
     }
 
     fun title(kind: SportsKind): String = when (kind) {
-        SportsKind.SOCCER, SportsKind.HOCKEY -> "Match Stats"
-        SportsKind.TENNIS -> "Serve & Return"
-        SportsKind.RUGBY_UNION, SportsKind.RUGBY_LEAGUE -> "Match Comparison"
-        else -> "Team Comparison"
+        SportsKind.SOCCER, SportsKind.HOCKEY -> tr("Match Stats")
+        SportsKind.TENNIS -> tr("Serve & Return")
+        SportsKind.RUGBY_UNION, SportsKind.RUGBY_LEAGUE -> tr("Match Comparison")
+        else -> tr("Team Comparison")
     }
 
     /** The sport's six key statistics first, in the feed's order otherwise. */

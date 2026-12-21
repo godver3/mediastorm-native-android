@@ -1,5 +1,8 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
+
 /**
  * Regional dubs of a language (Québec French, Latin American Spanish, ...), as the server's
  * selector (`backend/services/trackselect/region.go`) sees them: a region-tagged preference
@@ -9,23 +12,25 @@ package com.strmr.tv.player
  * "French (Canadien)", "FR-CA 5.1", "Latino").
  */
 object RegionalAudio {
-    data class Variant(val language: String, val regions: Set<String>, val words: Set<String>, val name: String)
+    data class Variant(val language: String, val regions: Set<String>, val words: Set<String>, val english: String) {
+        val name: String get() = tr(english)
+    }
 
     private val variants = listOf(
-        Variant("fra", setOf("ca", "qc"), setOf("vfq", "vq", "quebec", "quebecois", "quebecoise", "canada", "canadian", "canadien", "canadienne"), "French (Canada)"),
-        Variant("fra", setOf("fr", "be", "ch"), setOf("vff", "vfi", "france", "parisian"), "French (France)"),
-        Variant("por", setOf("br"), setOf("brazil", "brazilian", "brasil", "brasileiro", "ptbr"), "Portuguese (Brazil)"),
-        Variant("por", setOf("pt"), setOf("portugal", "ptpt", "europeu"), "Portuguese (Portugal)"),
+        Variant("fra", setOf("ca", "qc"), setOf("vfq", "vq", "quebec", "quebecois", "quebecoise", "canada", "canadian", "canadien", "canadienne"), trMark("French (Canada)")),
+        Variant("fra", setOf("fr", "be", "ch"), setOf("vff", "vfi", "france", "parisian"), trMark("French (France)")),
+        Variant("por", setOf("br"), setOf("brazil", "brazilian", "brasil", "brasileiro", "ptbr"), trMark("Portuguese (Brazil)")),
+        Variant("por", setOf("pt"), setOf("portugal", "ptpt", "europeu"), trMark("Portuguese (Portugal)")),
         Variant("spa", setOf("419", "mx", "latam", "la", "ar", "co", "cl", "us"),
-                setOf("latino", "latin", "latam", "latinoamerica", "latinoamericano", "mexico", "mexican", "neutro"), "Spanish (Latin America)"),
-        Variant("spa", setOf("es"), setOf("castilian", "castellano", "spain", "espana", "iberian"), "Spanish (Spain)"),
+                setOf("latino", "latin", "latam", "latinoamerica", "latinoamericano", "mexico", "mexican", "neutro"), trMark("Spanish (Latin America)")),
+        Variant("spa", setOf("es"), setOf("castilian", "castellano", "spain", "espana", "iberian"), trMark("Spanish (Spain)")),
     )
 
     /** The audio settings' regional choices: setting code and name. */
-    val options = listOf(
-        "fr-CA" to "French (Canada)", "fr-FR" to "French (France)",
-        "es-419" to "Spanish (Latin America)", "es-ES" to "Spanish (Spain)",
-        "pt-BR" to "Portuguese (Brazil)", "pt-PT" to "Portuguese (Portugal)",
+    val options: List<Pair<String, String>> get() = listOf(
+        "fr-CA" to tr("French (Canada)"), "fr-FR" to tr("French (France)"),
+        "es-419" to tr("Spanish (Latin America)"), "es-ES" to tr("Spanish (Spain)"),
+        "pt-BR" to tr("Portuguese (Brazil)"), "pt-PT" to tr("Portuguese (Portugal)"),
     )
 
     private val folds = mapOf('é' to 'e', 'è' to 'e', 'ê' to 'e', 'ç' to 'c', 'ñ' to 'n', 'ã' to 'a', 'á' to 'a', 'í' to 'i', 'ó' to 'o', 'ú' to 'u')

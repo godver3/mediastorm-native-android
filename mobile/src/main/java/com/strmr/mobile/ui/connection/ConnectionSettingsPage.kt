@@ -33,6 +33,7 @@ import com.strmr.mobile.ui.downloads.SectionHeader
 import com.strmr.mobile.ui.shell.LocalNavigator
 import com.strmr.tv.app.AppSession
 import com.strmr.tv.app.NetworkRoutes
+import com.strmr.tv.app.tr
 import com.strmr.tv.remote.RemoteAccess
 import java.text.DateFormat
 import java.util.Date
@@ -67,68 +68,89 @@ fun ConnectionSettingsPage(onBack: (() -> Unit)? = null) {
     LaunchedEffect(Unit) { ConnectionSelector.refreshSettings() }
     val paired = RemoteAccess.pairing != null
 
-    DownloadPage("Connection", onBack = back) { padding ->
+    DownloadPage(tr("Connection"), onBack = back) { padding ->
         LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
-            item { SectionHeader("Server") }
+            item { SectionHeader(tr("Server")) }
             item {
-                Row2("Status", when (status) {
-                    ConnectionManager.Status.Online -> "Connected"
-                    ConnectionManager.Status.Offline -> "Offline"
-                    is ConnectionManager.Status.Reconnecting -> "Reconnecting"
+                Row2(tr("Status"), when (status) {
+                    ConnectionManager.Status.Online -> tr("Connected")
+                    ConnectionManager.Status.Offline -> tr("Offline")
+                    is ConnectionManager.Status.Reconnecting -> tr("Reconnecting")
                 })
             }
             item {
-                Row2("Connection", when {
-                    homeDirect -> "Home Network"
-                    remote -> "Remote Access"
-                    settings?.isConfigured == true && server == settings?.homeUrl -> "Home Address"
-                    settings?.isConfigured == true && server == settings?.remoteUrl -> "Away Address"
-                    else -> "Direct"
+                Row2(tr("Connection"), when {
+                    homeDirect -> tr("Home Network")
+                    remote -> tr("Remote Access")
+                    settings?.isConfigured == true && server == settings?.homeUrl -> tr("Home Address")
+                    settings?.isConfigured == true && server == settings?.remoteUrl -> tr("Away Address")
+                    else -> tr("Direct")
                 })
             }
-            server?.let { item { Row2("Address", if (remote) "Remote access tunnel" else it.toString().trimEnd('/')) } }
-            version?.version?.let { item { Row2("Server Version", it) } }
+            server?.let { item { Row2(tr("Address"), if (remote) tr("Remote access tunnel") else it.toString().trimEnd('/')) } }
+            version?.version?.let { item { Row2(tr("Server Version"), it) } }
 
-            item { SectionHeader("This Device") }
-            item { Row2("Network", if (offline) "Offline" else path.iface.title + if (path.metered) " · metered" else "") }
-            if (path.iface == NetworkMonitor.Interface.WIFI) item { Row2("Wi-Fi Name", ssid ?: "Unavailable") }
+            item { SectionHeader(tr("This Device")) }
+            item { Row2(tr("Network"), if (offline) tr("Offline") else path.iface.title + if (path.metered) " · " + tr("metered") else "") }
+            if (path.iface == NetworkMonitor.Interface.WIFI) item { Row2(tr("Wi-Fi Name"), ssid ?: tr("Unavailable")) }
             item {
                 when {
-                    !WifiSsid.isAllowed -> Action("Allow Wi-Fi Name Detection") { WifiSsid.requestAccess() }
-                    !WifiSsid.locationOn -> Action("Turn On Location") {
+                    !WifiSsid.isAllowed -> Action(tr("Allow Wi-Fi Name Detection")) { WifiSsid.requestAccess() }
+                    !WifiSsid.locationOn -> Action(tr("Turn On Location")) {
                         context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
                     else -> Unit
                 }
             }
             item {
-                Footer("Android shows the Wi-Fi name only with location access, which MediaStorm uses to tell your home network " +
-                    "from others. " + if (paired) "Without it, the home address is still tried and checked before use."
-                    else "Without it, the address in use is kept while on Wi-Fi.")
+                Footer(
+                    if (paired) {
+                        tr(
+                            "Android shows the Wi-Fi name only with location access, which MediaStorm uses to tell your home network " +
+                                "from others. Without it, the home address is still tried and checked before use.",
+                        )
+                    } else {
+                        tr(
+                            "Android shows the Wi-Fi name only with location access, which MediaStorm uses to tell your home network " +
+                                "from others. Without it, the address in use is kept while on Wi-Fi.",
+                        )
+                    },
+                )
             }
 
-            item { SectionHeader("Home Network") }
+            item { SectionHeader(tr("Home Network")) }
             val s = settings
             if (s != null && s.homeWifiSsid.isNotEmpty()) {
-                item { Row2("Home Wi-Fi", s.homeWifiSsid) }
-                item { Row2("Home Address", s.homeUrl?.toString()?.trimEnd('/') ?: "Not Set") }
-                item { Row2("Away Address", s.remoteUrl?.toString()?.trimEnd('/') ?: "Not Set") }
-                item { Row2("Set For", s.source.title) }
-                home?.let { item { Row2("On Home Network", if (it) "Yes" else "No") } }
+                item { Row2(tr("Home Wi-Fi"), s.homeWifiSsid) }
+                item { Row2(tr("Home Address"), s.homeUrl?.toString()?.trimEnd('/') ?: tr("Not Set")) }
+                item { Row2(tr("Away Address"), s.remoteUrl?.toString()?.trimEnd('/') ?: tr("Not Set")) }
+                item { Row2(tr("Set For"), s.source.title) }
+                home?.let { item { Row2(tr("On Home Network"), if (it) tr("Yes") else tr("No")) } }
             } else {
-                item { Row2("Not set up", "") }
+                item { Row2(tr("Not set up"), "") }
             }
             item {
-                Footer((if (paired) "On the home network the phone talks to your server directly once it confirms the address belongs " +
-                    "to the paired server; elsewhere it uses remote access. " else "On the home Wi-Fi the home address is used, " +
-                    "elsewhere the away address. ") + "Set in the web UI under Settings → Server → Network URL Switching.")
+                Footer(
+                    if (paired) {
+                        tr(
+                            "On the home network the phone talks to your server directly once it confirms the address belongs " +
+                                "to the paired server; elsewhere it uses remote access. " +
+                                "Set in the web UI under Settings → Server → Network URL Switching.",
+                        )
+                    } else {
+                        tr(
+                            "On the home Wi-Fi the home address is used, elsewhere the away address. " +
+                                "Set in the web UI under Settings → Server → Network URL Switching.",
+                        )
+                    },
+                )
             }
 
             if (paired) {
-                item { SectionHeader("Remote Access") }
-                item { Row2("Remote Access", if (homeDirect) "Standing by (on home network)" else if (status == ConnectionManager.Status.Online) "Connected" else "Reconnecting…") }
-                RemoteAccess.pairing?.connectionCode?.let { code -> item { Row2("Paired With", code.take(13) + "…") } }
-                item { Footer("Remote access stays in use away from home and never falls back to an unverified local address.") }
+                item { SectionHeader(tr("Remote Access")) }
+                item { Row2(tr("Remote Access"), if (homeDirect) tr("Standing by (on home network)") else if (status == ConnectionManager.Status.Online) tr("Connected") else tr("Reconnecting…")) }
+                RemoteAccess.pairing?.connectionCode?.let { code -> item { Row2(tr("Paired With"), code.take(13) + "…") } }
+                item { Footer(tr("Remote access stays in use away from home and never falls back to an unverified local address.")) }
                 if (com.strmr.mobile.BuildConfig.DEBUG) {
                     item {
                         ListItem(
@@ -145,10 +167,10 @@ fun ConnectionSettingsPage(onBack: (() -> Unit)? = null) {
                 }
             }
 
-            item { SectionHeader("Actions") }
+            item { SectionHeader(tr("Actions")) }
             item {
                 ListItem(
-                    headlineContent = { Text("Check Connection", color = MaterialTheme.colorScheme.primary) },
+                    headlineContent = { Text(tr("Check Connection"), color = MaterialTheme.colorScheme.primary) },
                     supportingContent = result?.let { { Text(it) } },
                     trailingContent = { if (checking) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) },
                     modifier = Modifier.clickable(enabled = !checking) {
@@ -158,17 +180,17 @@ fun ConnectionSettingsPage(onBack: (() -> Unit)? = null) {
                             ConnectionSelector.select("retry")
                             val ok = ConnectionManager.checkNow()
                             journal = ReconnectJournal.entries.reversed()
-                            result = if (ok) "The server answered." else "The server didn't answer. Retrying automatically."
+                            result = if (ok) tr("The server answered.") else tr("The server didn't answer. Retrying automatically.")
                             checking = false
                         }
                     },
                 )
             }
-            item { Action("Reconnect") { ConnectionManager.retryNow() } }
-            item { Action("Change Server…") { AppSession.changeServer() } }
+            item { Action(tr("Reconnect")) { ConnectionManager.retryNow() } }
+            item { Action(tr("Change Server…")) { AppSession.changeServer() } }
 
-            item { SectionHeader("Recent Events") }
-            item { Action(if (showEvents) "Hide ${journal.size} events" else "Show ${journal.size} events") { showEvents = !showEvents } }
+            item { SectionHeader(tr("Recent Events")) }
+            item { Action(if (showEvents) tr("Hide %d events", journal.size) else tr("Show %d events", journal.size)) { showEvents = !showEvents } }
             if (showEvents) {
                 journal.take(40).forEach { e ->
                     item {

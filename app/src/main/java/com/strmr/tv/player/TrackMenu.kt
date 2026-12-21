@@ -1,5 +1,6 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -68,7 +69,7 @@ fun ChoiceMenu(title: String, choices: List<MenuChoice>, empty: String, modifier
                 headlineContent = { Text(choice.title) },
                 supportingContent = choice.detail?.let { { Text(it) } },
                 leadingContent = {
-                    if (choice.selected) Icon(Icons.Filled.Check, contentDescription = "Selected") else Icon(Icons.Filled.Check, null, tint = Color.Transparent)
+                    if (choice.selected) Icon(Icons.Filled.Check, contentDescription = tr("Selected")) else Icon(Icons.Filled.Check, null, tint = Color.Transparent)
                 },
                 colors = ListItemDefaults.colors(
                     selectedContainerColor = Color.Transparent,
@@ -108,7 +109,7 @@ fun TrackMenu(
     val externalOn by controller.external.selected.collectAsState()
     val translation by controller.online.serverTranslation.collectAsState()
     val choices = trackMenuChoices(controller, audio, tracks, external, externalOn, translation, onDone, onStyle, onSearch, onTranslate, onAudioOffset)
-    ChoiceMenu(if (audio) "Audio" else "Subtitles", choices, if (audio) "No audio tracks" else "No subtitles", modifier)
+    ChoiceMenu(if (audio) tr("Audio") else tr("Subtitles"), choices, if (audio) tr("No audio tracks") else tr("No subtitles"), modifier)
 }
 
 /**
@@ -118,7 +119,7 @@ fun TrackMenu(
 @Composable
 fun SubtitleStyleMenu(modifier: Modifier = Modifier) {
     val choices = subtitleStyleChoices()
-    ChoiceMenu("Subtitle Style", choices, "", modifier)
+    ChoiceMenu(tr("Subtitle Style"), choices, "", modifier)
 }
 
 /** Audio Offset (lip sync): −50 / +50 / Reset, applied live; the title shows the value. */
@@ -133,7 +134,7 @@ fun AudioOffsetMenu(modifier: Modifier = Modifier) {
 fun SpeedMenu(controller: PlayerController, onDone: () -> Unit, modifier: Modifier = Modifier) {
     val speed by controller.speed.collectAsState()
     val choices = speedChoices(controller, speed, onDone)
-    ChoiceMenu("Playback Speed", choices, "", modifier)
+    ChoiceMenu(tr("Playback Speed"), choices, "", modifier)
 }
 
 private val MenuShape = RoundedCornerShape(20.dp)

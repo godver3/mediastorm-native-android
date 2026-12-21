@@ -36,6 +36,7 @@ import com.strmr.mobile.connection.ConnectionManager
 import com.strmr.mobile.connection.NetworkMonitor
 import com.strmr.mobile.ui.downloads.DownloadsScreen
 import com.strmr.tv.app.AppSession
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.delay
 
 /**
@@ -53,7 +54,7 @@ fun OfflineScreen(message: String) {
     if (settings) return ConnectionSettingsPage(onBack = { settings = false })
     Box(Modifier.fillMaxSize().statusBarsPadding()) {
         IconButton(onClick = { settings = true }, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) {
-            Icon(Icons.Outlined.NetworkCheck, "Connection")
+            Icon(Icons.Outlined.NetworkCheck, tr("Connection"))
         }
         Column(
             Modifier.align(Alignment.Center).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally,
@@ -62,12 +63,17 @@ fun OfflineScreen(message: String) {
             Icon(if (offline) Icons.Outlined.WifiOff else Icons.Outlined.CloudOff, null, Modifier.size(48.dp),
                  tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
-                if (offline) "You're Offline" else "Can't Reach " + if (remote) "Your Server" else server?.host ?: "the Server",
+                when {
+                    offline -> tr("You're Offline")
+                    remote -> tr("Can't Reach Your Server")
+                    server?.host != null -> tr("Can't Reach %s", server?.host)
+                    else -> tr("Can't Reach the Server")
+                },
                 style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
             )
             Text(
-                if (offline) "Connect to Wi-Fi or mobile data. Your downloads are still available."
-                else "The server didn't answer. MediaStorm keeps trying; your downloads are still available.",
+                if (offline) tr("Connect to Wi-Fi or mobile data. Your downloads are still available.")
+                else tr("The server didn't answer. MediaStorm keeps trying; your downloads are still available."),
                 textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (!offline && message.isNotEmpty()) {
@@ -77,12 +83,12 @@ fun OfflineScreen(message: String) {
             RetryCountdown(status)
             Button(onClick = { ConnectionManager.showsOfflineDownloads.value = true }, modifier = Modifier.padding(top = 8.dp)) {
                 Icon(Icons.Outlined.DownloadForOffline, null)
-                Text("Open Downloads", Modifier.padding(start = 8.dp))
+                Text(tr("Open Downloads"), Modifier.padding(start = 8.dp))
             }
             OutlinedButton(onClick = { ConnectionManager.retryNow() },
                            enabled = !(status is ConnectionManager.Status.Reconnecting &&
-                               (status as ConnectionManager.Status.Reconnecting).nextRetryAt == null)) { Text("Try Again") }
-            TextButton(onClick = { AppSession.changeServer() }) { Text("Change Server") }
+                               (status as ConnectionManager.Status.Reconnecting).nextRetryAt == null)) { Text(tr("Try Again")) }
+            TextButton(onClick = { AppSession.changeServer() }) { Text(tr("Change Server")) }
         }
     }
 }
@@ -101,10 +107,10 @@ fun StartingScreen() {
     }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         CircularProgressIndicator()
-        Text("Connecting…", Modifier.padding(top = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("Connecting…"), Modifier.padding(top = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (slow || offline) {
             OutlinedButton(onClick = { ConnectionManager.showsOfflineDownloads.value = true }, modifier = Modifier.padding(top = 24.dp)) {
-                Text("Use Downloads Meanwhile")
+                Text(tr("Use Downloads Meanwhile"))
             }
         }
     }

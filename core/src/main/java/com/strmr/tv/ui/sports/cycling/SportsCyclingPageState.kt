@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports.cycling
 
+import com.strmr.tv.app.tr
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -138,14 +139,14 @@ class SportsCyclingPageState(private val raceId: String, initialStage: String?) 
                 race = found
                 missing = null
             } else if (race == null) {
-                missing = "This cycling race is not available in the current feed."
+                missing = tr("This cycling race is not available in the current feed.")
             }
             feedFailed = false
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             feedFailed = true
-            if (race == null) missing = "Cycling coverage could not be reached."
+            if (race == null) missing = tr("Cycling coverage could not be reached.")
         }
     }
 

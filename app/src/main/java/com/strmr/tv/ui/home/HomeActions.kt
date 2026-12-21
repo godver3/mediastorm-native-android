@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.home
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,7 +63,7 @@ fun rememberCardHandler(settings: () -> HomeSettings? = { null }): (HomeCard) ->
     val openLibrary = rememberLibraryOpener()
 
     if (asking) AskAIDialog(onAsk = { navigator.openList(BrowseList.askAI(it)) }, onDismiss = { asking = false })
-    error?.let { MessageDialog("Couldn't Pick a Title", it) { error = null } }
+    error?.let { MessageDialog(tr("Couldn't Pick a Title"), it) { error = null } }
 
     return { card ->
         when (val link = card.link) {
@@ -110,13 +111,13 @@ private fun AskAIDialog(onAsk: (String) -> Unit, onDismiss: () -> Unit) {
                 Modifier.width(480.dp).background(Color(0xFF1C1C1E), RoundedCornerShape(20.dp)).padding(28.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text("Ask AI", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Text("Describe what you're in the mood for.", color = Color.White.copy(alpha = 0.7f))
-                FormField(prompt, { prompt = it }, label = "Description", placeholder = "A cozy mystery from the 90s",
+                Text(tr("Ask AI"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(tr("Describe what you're in the mood for."), color = Color.White.copy(alpha = 0.7f))
+                FormField(prompt, { prompt = it }, label = tr("Description"), placeholder = tr("A cozy mystery from the 90s"),
                           imeAction = ImeAction.Search, onSubmit = ::ask, modifier = Modifier.focusRequester(field))
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Button(onClick = ::ask, enabled = prompt.isNotBlank()) { Text("Ask") }
-                    OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+                    Button(onClick = ::ask, enabled = prompt.isNotBlank()) { Text(tr("Ask")) }
+                    OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) }
                 }
             }
         }

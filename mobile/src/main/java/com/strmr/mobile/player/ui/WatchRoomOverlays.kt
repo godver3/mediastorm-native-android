@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.strmr.mobile.ui.watchtogether.MemberDot
 import com.strmr.mobile.ui.watchtogether.memberState
 import com.strmr.mobile.ui.watchtogether.memberStateColor
+import com.strmr.tv.app.tr
 import com.strmr.tv.watchtogether.WatchRoomSync
 
 /**
@@ -53,8 +54,8 @@ fun WatchRoomOverlays(sync: WatchRoomSync, controlsVisible: Boolean = false, mod
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 val joined = current.members.filter { it.joined }
-                Text(switching?.let { "Switching to the host's episode, ${it.code}…" } ?: "Getting everyone ready…", style = MaterialTheme.typography.titleMedium, color = Color.White)
-                Text("${joined.count { it.ready }} of ${joined.size} ready", color = Color.White.copy(alpha = 0.7f))
+                Text(switching?.let { tr("Switching to the host's episode, %s…", it.code) } ?: tr("Getting everyone ready…"), style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(tr("%d of %d ready", joined.count { it.ready }, joined.size), color = Color.White.copy(alpha = 0.7f))
                 joined.forEach { m ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         MemberDot(m, 20)

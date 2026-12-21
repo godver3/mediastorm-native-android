@@ -2,6 +2,7 @@ package com.strmr.mobile.ui.sports.game.golf
 
 import com.strmr.mobile.ui.sports.*
 import com.strmr.mobile.ui.sports.SportsChip
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import androidx.compose.foundation.background
@@ -49,13 +50,13 @@ fun SportsGolfScorecard(page: SportsGamePage, player: SportsGolfEntry?, round: I
     val rounds = player?.rounds.orEmpty()
     val shown = rounds.firstOrNull { it.round == round } ?: rounds.lastOrNull()
     val chosen = remember { FocusRequester() }
-    SportsPanel(player?.let { "${it.name} · Round Scores" } ?: "Scorecard") {
+    SportsPanel(player?.let { tr("%s · Round Scores", it.name) } ?: tr("Scorecard")) {
         if (player == null) {
-            SportsReadout { Text("Select a golfer when the leaderboard is available.", fontSize = 14.sp, color = SportsMuted) }
+            SportsReadout { Text(tr("Select a golfer when the leaderboard is available."), fontSize = 14.sp, color = SportsMuted) }
         } else {
             SportsReadout {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Tournament · To par", fontSize = 12.sp, color = SportsMuted)
+                    Text(tr("Tournament · To par"), fontSize = 12.sp, color = SportsMuted)
                     Spacer(Modifier.weight(1f))
                     Text(player.score ?: "–", fontSize = 26.sp, fontWeight = FontWeight.Bold, style = SportsDigits)
                 }
@@ -72,14 +73,14 @@ fun SportsGolfScorecard(page: SportsGamePage, player: SportsGolfEntry?, round: I
             }
             if (shown != null) {
                 Text(
-                    listOfNotNull("Round ${shown.round}", "${shown.strokes ?: "–"} strokes", shown.toPar?.let { "$it to par" }).joinToString(" · "),
+                    listOfNotNull(tr("Round %d", shown.round), tr("%s strokes", shown.strokes ?: "–"), shown.toPar?.let { tr("%s to par", it) }).joinToString(" · "),
                     fontSize = 12.sp, color = SportsMuted, modifier = Modifier.padding(horizontal = 10.dp),
                 )
-                Nine(shown, 1, "Front Nine")
-                Nine(shown, 10, "Back Nine")
-                Text("Hole scores · Teal below par · Warm above par", fontSize = 12.sp, color = SportsMuted, modifier = Modifier.padding(horizontal = 10.dp))
+                Nine(shown, 1, tr("Front Nine"))
+                Nine(shown, 10, tr("Back Nine"))
+                Text(tr("Hole scores · Teal below par · Warm above par"), fontSize = 12.sp, color = SportsMuted, modifier = Modifier.padding(horizontal = 10.dp))
             } else {
-                Text("Round and hole scores have not been supplied.", fontSize = 14.sp, color = SportsMuted, modifier = Modifier.padding(horizontal = 10.dp))
+                Text(tr("Round and hole scores have not been supplied."), fontSize = 14.sp, color = SportsMuted, modifier = Modifier.padding(horizontal = 10.dp))
             }
         }
         val place = listOfNotNull(page.game.venue, page.game.broadcasts?.joinToString(" · ")).filter { it.isNotEmpty() }
@@ -91,7 +92,7 @@ fun SportsGolfScorecard(page: SportsGamePage, player: SportsGolfEntry?, round: I
 
 @Composable
 private fun Nine(round: SportsGolfRound, start: Int, title: String) {
-    SportsReadout(Modifier.semantics { contentDescription = "Round ${round.round}, holes $start to ${start + 8}" }) {
+    SportsReadout(Modifier.semantics { contentDescription = tr("Round %d, holes %d to %d", round.round, start, start + 8) }) {
         Text(title, fontSize = 12.sp, color = SportsMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             (start until start + 9).forEach { number ->

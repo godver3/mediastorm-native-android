@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.ui.sports.SportsMuted
 import com.strmr.tv.ui.sports.SportsPanel
@@ -65,7 +66,7 @@ fun SportsCricketOverview(page: SportsGamePage) {
 fun SportsCricketInningsPanel(page: SportsGamePage) {
     val lines = SportsCricket.lines(page)
     val final = page.lifecycle == SportsLifecycle.FINAL
-    SportsPanel("Innings Scorecard") {
+    SportsPanel(tr("Innings Scorecard")) {
         Text(
             SportsGameFormat.detailStatus(page), fontSize = if (final) 19.sp else 14.sp, fontWeight = if (final) FontWeight.Bold else FontWeight.Normal,
             color = if (final) Color.White else SportsMuted, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
@@ -73,7 +74,7 @@ fun SportsCricketInningsPanel(page: SportsGamePage) {
         if (lines.isEmpty()) {
             SportsReadout {
                 Text(
-                    if (page.lifecycle == SportsLifecycle.SCHEDULED) "Innings will appear when play begins." else "Innings details have not been supplied.",
+                    if (page.lifecycle == SportsLifecycle.SCHEDULED) tr("Innings will appear when play begins.") else tr("Innings details have not been supplied."),
                     fontSize = 14.sp, color = SportsMuted,
                 )
             }
@@ -84,8 +85,8 @@ fun SportsCricketInningsPanel(page: SportsGamePage) {
 
 @Composable
 private fun Innings(line: SportsCricket.Line) {
-    val name = line.team?.name ?: "Team not supplied"
-    val spoken = listOfNotNull(name, line.state, line.label, line.score, line.innings.overs?.let { "$it overs" }, line.chase, line.innings.description)
+    val name = line.team?.name ?: tr("Team not supplied")
+    val spoken = listOfNotNull(name, line.state, line.label, line.score, line.innings.overs?.let { tr("%s overs", it) }, line.chase, line.innings.description)
         .filter { it.isNotEmpty() }.joinToString(". ")
     Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(1.dp).background(Color.White.copy(alpha = 0.12f)))
     SportsReadout(Modifier.semantics { contentDescription = spoken }) {
@@ -100,7 +101,7 @@ private fun Innings(line: SportsCricket.Line) {
                 line.score, fontSize = if (line.current) 26.sp else 20.sp, style = SportsDigits,
                 fontWeight = if (line.current) FontWeight.Bold else FontWeight.SemiBold,
             )
-            line.innings.overs?.let { Text("$it overs", fontSize = 14.sp, color = SportsMuted, modifier = Modifier.padding(bottom = 3.dp)) }
+            line.innings.overs?.let { Text(tr("%s overs", it), fontSize = 14.sp, color = SportsMuted, modifier = Modifier.padding(bottom = 3.dp)) }
         }
         line.progress?.let { progress ->
             Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f))) {

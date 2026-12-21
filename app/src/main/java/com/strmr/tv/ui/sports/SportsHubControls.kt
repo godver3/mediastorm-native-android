@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -61,24 +62,24 @@ fun SportsHubControls(state: SportsHubState, navigator: Navigator) {
             Text(leagueLabel(state), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(Icons.Filled.ArrowDropDown, contentDescription = null, modifier = Modifier.size(18.dp))
         }
-        FilterChip(selected = state.followingOnly, onClick = { state.followingOnly = !state.followingOnly }) { Text("Following") }
-        FilterChip(selected = state.myTeamsOnly, onClick = { state.myTeamsOnly = !state.myTeamsOnly }) { Text("My Teams") }
-        FilterChip(selected = SportsSpoilers.hidden, onClick = { SportsSpoilers.toggle() }) { Text("Hide Scores") }
+        FilterChip(selected = state.followingOnly, onClick = { state.followingOnly = !state.followingOnly }) { Text(tr("Following")) }
+        FilterChip(selected = state.myTeamsOnly, onClick = { state.myTeamsOnly = !state.myTeamsOnly }) { Text(tr("My Teams")) }
+        FilterChip(selected = SportsSpoilers.hidden, onClick = { SportsSpoilers.toggle() }) { Text(tr("Hide Scores")) }
         FilterChip(selected = false, onClick = { navigator.open(Page.SportsPreferences) }) {
-            Icon(Icons.Filled.Settings, contentDescription = "Customize Sports", modifier = Modifier.size(18.dp))
+            Icon(Icons.Filled.Settings, contentDescription = tr("Customize Sports"), modifier = Modifier.size(18.dp))
         }
     }
 
     when (picking) {
         Picker.DAY -> ChoiceDialog(
-            title = "Day",
+            title = tr("Day"),
             choices = SportsDay.entries.map { d -> DialogChoice(if (d == state.day) "✓  ${d.label}" else d.label) { state.day = d } },
             onDismiss = { picking = null },
         )
         Picker.SPORT -> {
             val ids = listOf(SportsHubFilters.ALL) + state.sportOptions.map { it.id }
             PickerDialog(
-                title = "Sport", options = ids.map(SportsHubFilters::sportLabel), selected = ids.indexOf(state.sport).coerceAtLeast(0),
+                title = tr("Sport"), options = ids.map(SportsHubFilters::sportLabel), selected = ids.indexOf(state.sport).coerceAtLeast(0),
                 onPick = { state.chooseSport(ids[it]) }, onDismiss = { picking = null },
             )
         }
@@ -86,7 +87,7 @@ fun SportsHubControls(state: SportsHubState, navigator: Navigator) {
             val options = state.leagueOptions
             val ids = listOf(SportsHubFilters.ALL) + options.map { it.id }
             PickerDialog(
-                title = "League", options = listOf("All Leagues") + options.map { it.label },
+                title = tr("League"), options = listOf(tr("All Leagues")) + options.map { it.label },
                 selected = ids.indexOf(state.league).coerceAtLeast(0),
                 onPick = { state.league = ids[it] }, onDismiss = { picking = null },
             )
@@ -98,7 +99,7 @@ fun SportsHubControls(state: SportsHubState, navigator: Navigator) {
 private enum class Picker { DAY, SPORT, LEAGUE }
 
 private fun leagueLabel(state: SportsHubState): String =
-    if (state.league == SportsHubFilters.ALL) "All Leagues"
+    if (state.league == SportsHubFilters.ALL) tr("All Leagues")
     else state.leagueOptions.firstOrNull { it.id == state.league }?.label ?: state.leagueName(state.league)
 
 /**
@@ -112,9 +113,9 @@ fun SportsFilterSummary(state: SportsHubState, navigator: Navigator) {
     val summary = listOfNotNull(
         SportsHubFilters.sportLabel(state.sport).takeIf { state.sport != SportsHubFilters.ALL },
         leagueLabel(state).takeIf { state.league != SportsHubFilters.ALL },
-        "Following only".takeIf { state.followingOnly },
-        "My Teams only".takeIf { state.myTeamsOnly },
-        "Scores hidden".takeIf { SportsSpoilers.hidden },
+        tr("Following only").takeIf { state.followingOnly },
+        tr("My Teams only").takeIf { state.myTeamsOnly },
+        tr("Scores hidden").takeIf { SportsSpoilers.hidden },
     ).joinToString(" · ")
     // Coming in from above or below, the remote lands on the row's first button, not the nearest.
     val first = remember { FocusRequester() }
@@ -125,9 +126,9 @@ fun SportsFilterSummary(state: SportsHubState, navigator: Navigator) {
         Text(summary, fontSize = 14.sp, color = SportsMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (state.hasDetails) {
             OutlinedButton(onClick = { navigator.open(Page.SportsCompetition(state.sport, state.league)) }, modifier = Modifier.focusRequester(first)) {
-                Text(if (state.sport == SportsCycling.SPORT && state.league == SportsHubFilters.ALL) "Browse All Cycling Dates" else "Competition Details")
+                Text(if (state.sport == SportsCycling.SPORT && state.league == SportsHubFilters.ALL) tr("Browse All Cycling Dates") else tr("Competition Details"))
             }
         }
-        OutlinedButton(onClick = state::clearFilters, modifier = if (state.hasDetails) Modifier else Modifier.focusRequester(first)) { Text("Clear Filters") }
+        OutlinedButton(onClick = state::clearFilters, modifier = if (state.hasDetails) Modifier else Modifier.focusRequester(first)) { Text(tr("Clear Filters")) }
     }
 }

@@ -1,5 +1,6 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -157,7 +158,7 @@ fun LiveReconnectingCover(request: PlaybackRequest, modifier: Modifier = Modifie
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp)
-            Text(note ?: "Reconnecting…", style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.75f))
+            Text(note ?: tr("Reconnecting…"), style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.75f))
         }
     }
 }

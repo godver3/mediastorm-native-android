@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.sports.liveHockeySituation
 import com.strmr.tv.ui.sports.game.SportsAvailabilityNotice
@@ -48,7 +49,7 @@ fun SportsHockeyOverview(page: SportsGamePage) {
 /** "Reported strength · Boston Bruins power play · 1:18" while live ("Last reported…" when old). */
 private fun strength(page: SportsGamePage): String? {
     val strength = page.game.liveHockeySituation?.strength?.ifEmpty { null } ?: return null
-    return if (page.isStale()) "Last reported strength · $strength" else "Reported strength · $strength"
+    return if (page.isStale()) tr("Last reported strength · %s", strength) else tr("Reported strength · %s", strength)
 }
 
 private enum class Panel {

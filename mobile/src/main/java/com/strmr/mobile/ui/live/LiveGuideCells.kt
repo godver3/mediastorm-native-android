@@ -33,6 +33,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.ScrollState
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.dp
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.GuideCell
 import com.strmr.tv.live.GuideLayout
 import com.strmr.tv.live.LiveCatchups
@@ -112,10 +113,10 @@ private fun GuideProgramCell(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 recording?.let { RecordingBadge(it, 10.dp) }
-                if (replayable) Icon(Icons.Filled.Replay, contentDescription = "Catch-up", tint = content, modifier = Modifier.size(10.dp))
+                if (replayable) Icon(Icons.Filled.Replay, contentDescription = tr("Catch-up"), tint = content, modifier = Modifier.size(10.dp))
                 if (p?.isNew == true) NewTag()
                 Text(
-                    (if (p != null && p.startMs < cell.start) "‹ " else "") + (p?.title ?: "No Information"),
+                    (if (p != null && p.startMs < cell.start) "‹ " else "") + (p?.title ?: tr("No Information")),
                     style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = content,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )

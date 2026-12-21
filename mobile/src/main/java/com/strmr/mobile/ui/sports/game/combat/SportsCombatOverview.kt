@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.combat
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.combat.*
@@ -70,14 +71,14 @@ private fun Matchup(page: SportsGamePage, hidden: Boolean) {
         game.venue, game.broadcasts?.joinToString(" · "),
     ).filter { it.isNotEmpty() }.joinToString(" · ")
     val status = when {
-        hidden -> "Fight results and statistics hidden"
-        page.lifecycle == SportsLifecycle.SCHEDULED -> "Scheduled"
+        hidden -> tr("Fight results and statistics hidden")
+        page.lifecycle == SportsLifecycle.SCHEDULED -> tr("Scheduled")
         named -> SportsCombatRules.result(game, hidden = false)
-        else -> game.statusDetail?.ifEmpty { null } ?: "Result not supplied"
+        else -> game.statusDetail?.ifEmpty { null } ?: tr("Result not supplied")
     }
-    SportsPanel(if (named) "Fighter Matchup" else "Fight Information", note = game.combat?.cardName ?: game.title) {
+    SportsPanel(if (named) tr("Fighter Matchup") else tr("Fight Information"), note = game.combat?.cardName ?: game.title) {
         if (named) {
-            SportsReadout(Modifier.semantics { contentDescription = "${game.awayTeam.name} versus ${game.homeTeam.name}" }) {
+            SportsReadout(Modifier.semantics { contentDescription = tr("%s versus %s", game.awayTeam.name, game.homeTeam.name) }) {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Fighter(page, game.awayTeam, hidden, Modifier.weight(1f))
                     Text("VS", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = SportsMuted, modifier = Modifier.padding(top = 22.dp))
@@ -87,7 +88,7 @@ private fun Matchup(page: SportsGamePage, hidden: Boolean) {
         }
         SportsReadout {
             game.combat?.division?.let { Text(it, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
-            rounds?.let { Text("$it scheduled rounds", fontSize = 12.sp, color = SportsMuted) }
+            rounds?.let { Text(tr("%s scheduled rounds", it), fontSize = 12.sp, color = SportsMuted) }
             Text(status, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             if (time.isNotEmpty()) Text(time, fontSize = 12.sp, color = SportsMuted)
             page.coverageNote?.let { Text(it, fontSize = 12.sp, color = SportsMuted) }
@@ -100,14 +101,14 @@ private fun Fighter(page: SportsGamePage, athlete: SportsTeam, hidden: Boolean, 
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         SportsPlayerPortrait(athlete.name, SportsCombatRules.portrait(page.game.league, athlete), athlete, 60.dp)
         Text(athlete.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-        athlete.record?.takeIf { !hidden && it.isNotEmpty() }?.let { Text("Current record · $it", fontSize = 12.sp, color = SportsMuted) }
+        athlete.record?.takeIf { !hidden && it.isNotEmpty() }?.let { Text(tr("Current record · %s", it), fontSize = 12.sp, color = SportsMuted) }
     }
 }
 
 /** Both fighters' height, reach, weight and stance side by side (Expo "Tale of the tape"); one stop per row. */
 @Composable
 private fun Tape(page: SportsGamePage) {
-    SportsPanel("Tale of the Tape") {
+    SportsPanel(tr("Tale of the Tape")) {
         Names(page)
         SportsCombatRules.tape(page).forEach { row ->
             SportsReadout {
@@ -124,7 +125,7 @@ private fun Tape(page: SportsGamePage) {
 /** The fight's statistics (Expo "Fight statistics"): each row's figures around its name, with bars for comparable totals (the away fighter's in the accent). */
 @Composable
 private fun Statistics(page: SportsGamePage) {
-    SportsPanel("Fight Statistics") {
+    SportsPanel(tr("Fight Statistics")) {
         Names(page)
         page.detail.comparisons.forEach { row ->
             SportsReadout {

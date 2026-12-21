@@ -10,6 +10,7 @@ import com.strmr.tv.api.LibraryCopyRule
 import com.strmr.tv.api.QualityPresetChoices
 import com.strmr.tv.api.libraryCopyRule
 import com.strmr.tv.api.qualityPresets
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlaybackCoordinator
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
@@ -118,7 +119,7 @@ object QualityPresetPicks {
 
     /** The Play / prequeue error when a preset ranked the title and no release passed it. */
     fun noMatchMessage(name: String) =
-        "No release matched the quality preset “$name”. Try Choose Source → Other qualities, or pick another Quality."
+        tr("No release matched the quality preset “%s”. Try Choose Source → Other qualities, or pick another Quality.", name)
 }
 
 /**
@@ -203,6 +204,6 @@ class QualityPresetState(private val target: DetailsTarget, private val episode:
                 ?: c?.current(isMovie)?.name?.ifEmpty { null }
         }
 
-        fun label(name: String?) = if (name.isNullOrEmpty()) "Quality" else "Quality: $name"
+        fun label(name: String?) = if (name.isNullOrEmpty()) tr("Quality") else tr("Quality: %s", name)
     }
 }

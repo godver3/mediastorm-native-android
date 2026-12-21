@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.recordings
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -108,9 +109,9 @@ fun RecordingsScreen(asPage: Boolean = false) {
             .padding(top = if (asPage) 36.dp else 76.dp, start = PageMargin, end = PageMargin, bottom = 24.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Recordings", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+            Text(tr("Recordings"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            Text("${state.recordings.size} saved & scheduled", color = Muted)
+            Text(tr("%d saved & scheduled", state.recordings.size), color = Muted)
         }
         // Channel and search, styled as the Live tab's control row.
         Row(
@@ -118,13 +119,13 @@ fun RecordingsScreen(asPage: Boolean = false) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedButton(onClick = { pickingChannel = true }, modifier = Modifier.focusRequester(channelButton)) { Text(state.channel ?: "All Channels", maxLines = 1) }
+            OutlinedButton(onClick = { pickingChannel = true }, modifier = Modifier.focusRequester(channelButton)) { Text(state.channel ?: tr("All Channels"), maxLines = 1) }
             Box(Modifier.width(260.dp)) {
-                TvSearchField(state.search, { state.search = it; state.selectedId = null }, placeholder = "Search recordings")
+                TvSearchField(state.search, { state.search = it; state.selectedId = null }, placeholder = tr("Search recordings"))
             }
             // Clear disappears as it clears: hand focus to the channel button rather than the tab bar.
-            if (state.isNarrowed) OutlinedButton(onClick = { state.clearNarrowing(); runCatching { channelButton.requestFocus() } }) { Text("Clear") }
-            OutlinedButton(onClick = { paddingSettings = true }) { Text("Recording Padding") }
+            if (state.isNarrowed) OutlinedButton(onClick = { state.clearNarrowing(); runCatching { channelButton.requestFocus() } }) { Text(tr("Clear")) }
+            OutlinedButton(onClick = { paddingSettings = true }) { Text(tr("Recording Padding")) }
         }
         Row(
             Modifier.padding(vertical = 14.dp).focusRestorer(firstFilter),
@@ -143,10 +144,10 @@ fun RecordingsScreen(asPage: Boolean = false) {
                 CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
             }
             IconButton(onClick = { state.refresh() }, enabled = !state.refreshing) {
-                Icon(Icons.Filled.Refresh, contentDescription = "Refresh")
+                Icon(Icons.Filled.Refresh, contentDescription = tr("Refresh"))
             }
         }
-        state.error?.let { Text("Unable to refresh recordings: $it", color = RecordingRed, modifier = Modifier.padding(bottom = 8.dp)) }
+        state.error?.let { Text(tr("Unable to refresh recordings: %s", it), color = RecordingRed, modifier = Modifier.padding(bottom = 8.dp)) }
 
         val selected = state.selected
         when {
@@ -185,7 +186,7 @@ fun RecordingsScreen(asPage: Boolean = false) {
 
     if (pickingChannel) {
         val names = listOf<String?>(null) + state.channels
-        PickerDialog("Channel", names.map { it ?: "All Channels" }, names.indexOf(state.channel),
+        PickerDialog(tr("Channel"), names.map { it ?: tr("All Channels") }, names.indexOf(state.channel),
                      onPick = { state.channel = names[it]; state.selectedId = null }, onDismiss = { pickingChannel = false })
     }
     menuFor?.let { r ->
@@ -195,8 +196,8 @@ fun RecordingsScreen(asPage: Boolean = false) {
     }
     paddingFor?.let { r ->
         PaddingDialog(
-            title = "Recording Padding", message = RecordingRules.title(r),
-            before = r.paddingBeforeSeconds, after = r.paddingAfterSeconds, confirm = "Save",
+            title = tr("Recording Padding"), message = RecordingRules.title(r),
+            before = r.paddingBeforeSeconds, after = r.paddingAfterSeconds, confirm = tr("Save"),
             beforeLocked = com.strmr.tv.live.RecordingPadding.beforeLocked(r),
             onConfirm = { b, a -> state.adjustPadding(r, b, a) }, onDismiss = { paddingFor = null },
         )
@@ -261,11 +262,11 @@ private fun Empty(state: RecordingsState) {
     val any = state.recordings.isNotEmpty()
     Column(Modifier.fillMaxWidth().padding(top = 60.dp), horizontalAlignment = Alignment.CenterHorizontally,
            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(if (!any) "Your recordings will appear here" else if (state.isNarrowed) "No recordings match"
-             else "No ${state.filter.label.lowercase()} recordings",
+        Text(if (!any) tr("Your recordings will appear here") else if (state.isNarrowed) tr("No recordings match")
+             else tr("No %s recordings", state.filter.label.lowercase()),
              style = MaterialTheme.typography.titleLarge)
-        Text(if (any && state.isNarrowed) "Change the search or channel, or clear them."
-             else if (any) "Choose another filter to browse your library." else "Record a program from the Live TV guide to get started.",
+        Text(if (any && state.isNarrowed) tr("Change the search or channel, or clear them.")
+             else if (any) tr("Choose another filter to browse your library.") else tr("Record a program from the Live TV guide to get started."),
              color = Muted)
     }
 }

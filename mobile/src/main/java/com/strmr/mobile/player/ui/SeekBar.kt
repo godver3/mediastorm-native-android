@@ -48,6 +48,7 @@ import coil.request.ImageRequest
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.formatTimestamp
 import com.strmr.tv.api.mediaHeaders
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlaybackThumbnails
 import com.strmr.tv.player.PlayerController
 import com.strmr.tv.player.ProgrammeTimeline
@@ -95,7 +96,7 @@ fun SeekBar(
                 target?.let { t ->
                     val label = if (live) {
                         val behind = (behindLive + position - t).coerceAtLeast(0)
-                        if (Timeshift.isAtLive(behind)) "LIVE" else "-" + formatTimestamp(behind / 1000.0)
+                        if (Timeshift.isAtLive(behind)) tr("LIVE") else "-" + formatTimestamp(behind / 1000.0)
                     } else formatTimestamp(t / 1000.0)
                     val thumb = if (thumbList.isEmpty()) null else thumbnails?.at(t)
                     ScrubPreview(
@@ -134,7 +135,7 @@ fun SeekBar(
                 Spacer(Modifier.weight(1f))
                 if (duration > 0) {
                     val left = ((duration - shown) / speed).toLong().coerceAtLeast(0)
-                    Label("-" + formatTimestamp(left / 1000.0) + "  ·  Ends " + clock(LocalTime.now().plusSeconds(left / 1000)))
+                    Label("-" + formatTimestamp(left / 1000.0) + "  ·  " + tr("Ends %s", clock(LocalTime.now().plusSeconds(left / 1000))))
                 }
             }
         }
@@ -163,13 +164,13 @@ private fun LiveTimes(behindMs: Long, timeline: ProgrammeTimeline?) {
                  color = Color.White.copy(alpha = 0.7f), maxLines = 1, modifier = Modifier.weight(2f, fill = false).padding(horizontal = 12.dp))
             Spacer(Modifier.weight(1f))
         }
-        if (Timeshift.isAtLive(behindMs)) LiveBadge() else Label("-" + formatTimestamp(behindMs / 1000.0) + " behind live")
+        if (Timeshift.isAtLive(behindMs)) LiveBadge() else Label(tr("-%s behind live", formatTimestamp(behindMs / 1000.0)))
     }
 }
 
 /** The red LIVE capsule (a live channel without a timeshift window shows it in place of the bar). */
 @Composable
-fun LiveBadge(text: String = "LIVE", modifier: Modifier = Modifier) {
+fun LiveBadge(text: String = tr("LIVE"), modifier: Modifier = Modifier) {
     Text(
         text, color = Color.White, fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelMedium,
         modifier = modifier.background(LiveRed, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 2.dp),

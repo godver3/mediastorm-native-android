@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.football
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.football.*
@@ -102,7 +103,7 @@ fun SportsDriveListRow(page: SportsGamePage, drive: SportsFootballDrive, number:
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("$number", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.widthIn(min = 18.dp))
                 team?.let { SportsTeamLogo(it, 17.dp) }
-                Text(team?.shortName ?: "Team unavailable", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(team?.shortName ?: tr("Team unavailable"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Text(drive.period.ifEmpty { "—" }, fontSize = 14.sp, color = SportsMuted)
                 Spacer(Modifier.weight(1f))
                 SportsDriveResultText(result)
@@ -112,7 +113,7 @@ fun SportsDriveListRow(page: SportsGamePage, drive: SportsFootballDrive, number:
                 Text(drive.span, fontSize = 11.sp)
                 Spacer(Modifier.weight(1f).widthIn(min = 6.dp))
                 Text(
-                    drive.statsLine ?: drive.description.ifEmpty { "Drive statistics unavailable" }, fontSize = 11.sp, color = SportsMuted,
+                    drive.statsLine ?: drive.description.ifEmpty { tr("Drive statistics unavailable") }, fontSize = 11.sp, color = SportsMuted,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -127,7 +128,7 @@ fun SportsDriveListRow(page: SportsGamePage, drive: SportsFootballDrive, number:
 @Composable
 fun SportsRecentDrives(page: SportsGamePage, possession: SportsFootballPossession?) {
     val all = page.detail.footballDrives
-    SportsPanel("Recent Drives", note = "Newest first · Each team attacks right, own goal to opponent goal") {
+    SportsPanel(tr("Recent Drives"), note = tr("Newest first · Each team attacks right, own goal to opponent goal")) {
         all.takeLast(4).asReversed().forEach { drive ->
             val team = page.team(drive.teamId)
             val result = SportsDriveResult.of(drive, possession)

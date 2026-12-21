@@ -3,6 +3,7 @@ package com.strmr.mobile.cast
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.castMediaUrl
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.EpgProgram
 import com.strmr.tv.live.LiveChannel
 import com.strmr.tv.live.stopLiveSession
@@ -126,7 +127,7 @@ internal fun CastController.begin(cast: ActiveCast, prepare: suspend () -> Prepa
             hlsSessionId?.let { ApiClient.stopLiveSession(it) }
             hlsSessionId = null
             playback = null
-            session = session?.copy(phase = ActiveCast.Phase.Failed(e.message ?: "Casting failed."))
+            session = session?.copy(phase = ActiveCast.Phase.Failed(e.message ?: tr("Casting failed.")))
         }
     }
 }

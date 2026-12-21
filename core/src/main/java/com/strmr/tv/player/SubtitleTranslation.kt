@@ -3,6 +3,7 @@ package com.strmr.tv.player
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.startSubtitleExtract
 import com.strmr.tv.api.translateSubtitle
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -41,7 +42,7 @@ class SubtitleTranslation(
             return false
         }
         log("source_extracted", "track=$track source=$source offset=$offset from=$sourceLanguage to=$targetLanguage")
-        online.setStatus("Translating subtitles…")
+        online.setStatus(tr("Translating subtitles…"))
         val fetch: suspend () -> String = { ApiClient.translateSubtitle(source, targetLanguage, sourceLanguage) }
         val body = online.waitForCues(area, "translation", attempts = 30, delayMs = 2_000,
                                       minCues = 4, minBytes = 1_200, acceptPartial = true, fetch = fetch)
@@ -50,10 +51,10 @@ class SubtitleTranslation(
             log("translation_no_cues")
             return false
         }
-        val title = "Translated: ${SubtitleLanguages.displayName(targetLanguage)}"
-        controller.showExternal(ExternalTrack(title, "From ${SubtitleLanguages.displayName(sourceLanguage)}", cues))
+        val title = tr("Translated: %s", SubtitleLanguages.displayName(targetLanguage))
+        controller.showExternal(ExternalTrack(title, tr("From %s", SubtitleLanguages.displayName(sourceLanguage)), cues))
         log("translation_ready", "cues=${cues.size}")
-        online.setStatus("Translated subtitles ready", 2_000)
+        online.setStatus(tr("Translated subtitles ready"), 2_000)
         keepTranslating(body, cues.size, fetch)
         return true
     }

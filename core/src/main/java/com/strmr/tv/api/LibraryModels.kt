@@ -1,5 +1,6 @@
 package com.strmr.tv.api
 
+import com.strmr.tv.app.tr
 import kotlinx.serialization.Serializable
 
 // The server's local, Plex and Jellyfin libraries (`/api/library/…`). The server reads Plex and
@@ -24,8 +25,8 @@ data class LibraryInfo(
 
     /** Under the tile's name: where it lives and what it holds, or that it is being scanned. */
     val tileSubtitle: String
-        get() = if (isScanning) "Scanning…" else {
-            val kind = when (type) { "show" -> "Shows"; "movie" -> "Movies"; else -> "Videos" }
+        get() = if (isScanning) tr("Scanning…") else {
+            val kind = when (type) { "show" -> tr("Shows"); "movie" -> tr("Movies"); else -> tr("Videos") }
             "${source.label} · $kind"
         }
 }
@@ -34,8 +35,15 @@ data class LibraryInfo(
 data class LibraryRef(val id: String, val name: String, val type: String? = null, val sourceType: String? = null)
 
 /** Where a library's files live, with the Expo app's labels. */
-enum class LibrarySource(val label: String) {
-    LOCAL("Local"), PLEX("Plex"), JELLYFIN("Jellyfin");
+enum class LibrarySource {
+    LOCAL, PLEX, JELLYFIN;
+
+    val label: String
+        get() = when (this) {
+            LOCAL -> tr("Local")
+            PLEX -> "Plex"
+            JELLYFIN -> "Jellyfin"
+        }
 
     companion object {
         fun of(raw: String?) = when (raw?.lowercase()) {

@@ -39,6 +39,8 @@ import com.strmr.mobile.ui.components.PosterCard
 import com.strmr.mobile.ui.components.TitleMenu
 import com.strmr.mobile.ui.components.rememberCardOpener
 import com.strmr.mobile.ui.shell.PageScaffold
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import com.strmr.tv.home.BrowseList
 import com.strmr.tv.home.BrowseSort
 import com.strmr.tv.home.HomeCard
@@ -123,7 +125,7 @@ private fun BrowseGrid(model: ListGridModel, gridState: LazyGridState, retry: ()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 total?.let {
                     Text(
-                        if (it == 1) "1 title" else "$it titles",
+                        trCount(it, "%d title", "%d titles"),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -141,15 +143,15 @@ private fun BrowseGrid(model: ListGridModel, gridState: LazyGridState, retry: ()
             cards.isNotEmpty() && model.loadingMore -> fullWidth("more") { GridSpinner(top = 8.dp) }
             cards.isNotEmpty() -> Unit
             model.loadError != null -> fullWidth("error") {
-                GridStatus("Couldn't load this list", model.loadError, Icons.Filled.Warning, "Try Again", retry)
+                GridStatus(tr("Couldn't load this list"), model.loadError, Icons.Filled.Warning, tr("Try Again"), retry)
             }
             total != null && (model.options.isFiltered || model.options.letter != null) -> fullWidth("filtered") {
-                GridStatus("No matches", "No titles match these filters.", Icons.Filled.FilterAltOff)
+                GridStatus(tr("No matches"), tr("No titles match these filters."), Icons.Filled.FilterAltOff)
             }
             total != null -> fullWidth("empty") {
                 GridStatus(
-                    "Nothing here yet",
-                    if (list == BrowseList.Watchlist) "Add movies and shows from their details page, or long press a poster." else null,
+                    tr("Nothing here yet"),
+                    if (list == BrowseList.Watchlist) tr("Add movies and shows from their details page, or long press a poster.") else null,
                     Icons.Outlined.Inbox,
                 )
             }
@@ -173,12 +175,12 @@ private fun GridCard(card: HomeCard, removable: Boolean, open: (HomeCard) -> Uni
         )
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
-                text = { Text("Remove from List") },
+                text = { Text(tr("Remove from List")) },
                 leadingIcon = { Icon(Icons.Filled.PlaylistRemove, null) },
                 onClick = { menu = false; remove(card) },
             )
             DropdownMenuItem(
-                text = { Text("More Actions…") },
+                text = { Text(tr("More Actions…")) },
                 leadingIcon = { Icon(Icons.Filled.MoreHoriz, null) },
                 onClick = { menu = false; TitleMenu.show(card) },
             )

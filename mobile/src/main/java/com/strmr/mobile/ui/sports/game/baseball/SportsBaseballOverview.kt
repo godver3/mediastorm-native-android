@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.baseball
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.baseball.*
@@ -96,11 +97,11 @@ private enum class Panel {
             PERFORMERS -> SportsResultPerformers(page)
             PLAYS -> SportsKeyPlays(page)
             LEADERS -> SportsGameLeaders(page)
-            COMPARISON -> SportsTeamComparison(page, SportsTeamStats.priorityRows(page), "Team Comparison")
+            COMPARISON -> SportsTeamComparison(page, SportsTeamStats.priorityRows(page), tr("Team Comparison"))
             PITCHES -> SportsReadout {
                 Text(
-                    if (page.detail.capabilities.plays) "Pitch locations are not supplied in this view. Reported pitches appear in Play-by-Play."
-                    else "Pitch locations are not supplied in this view.",
+                    if (page.detail.capabilities.plays) tr("Pitch locations are not supplied in this view. Reported pitches appear in Play-by-Play.")
+                    else tr("Pitch locations are not supplied in this view."),
                     fontSize = 12.sp, color = SportsMuted,
                 )
             }
@@ -121,13 +122,13 @@ fun SportsBaseballLineScoreView(page: SportsGamePage) {
         "${team.name}: ${score.innings.joinToString(", ") { if (home) it.home else it.away }}. " +
             score.totals.joinToString(", ") { "${it.label} ${if (home) it.home else it.away}" }
     }
-    SportsPanel("Line Score") {
+    SportsPanel(tr("Line Score")) {
         SportsReadout(Modifier.semantics { contentDescription = spoken }) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val cell = Cells.firstOrNull { TeamWidth + it * score.innings.size + (it + 4.dp) * 3 + 9.dp <= maxWidth } ?: Cells.last()
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Cell("TEAM", TeamWidth, SportsMuted, 11, align = TextAlign.Start)
+                        Cell(tr("TEAM"), TeamWidth, SportsMuted, 11, align = TextAlign.Start)
                         score.innings.forEach { Cell("${it.number}", cell, if (it.number == score.current) Accent else SportsMuted, 11) }
                         Divider()
                         score.totals.forEach { Cell(it.label, cell + 4.dp, SportsMuted, 11) }

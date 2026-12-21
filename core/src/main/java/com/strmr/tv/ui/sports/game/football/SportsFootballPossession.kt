@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports.game.football
 
+import com.strmr.tv.app.trCount
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsFootballDrive
 import com.strmr.tv.sports.SportsFootballPlay
 import com.strmr.tv.sports.SportsFootballSituation
@@ -70,7 +72,7 @@ data class SportsFootballPause(val kind: Kind, val title: String, val subtitle: 
             val status = listOfNotNull(game.periodLabel, game.statusDetail).filter { it.isNotEmpty() }.joinToString(" ")
             if (SportsGameFormat.matches("halftime|intermission", status)) {
                 val remaining = remainingPattern.find(status)?.groupValues?.get(1)
-                return SportsFootballPause(Kind.HALFTIME, "Halftime", remaining?.let { "$it remaining" })
+                return SportsFootballPause(Kind.HALFTIME, tr("Halftime"), remaining?.let { tr("%s remaining", it) })
             }
             val latest = page.detail.plays.firstOrNull()
             val playText = latest?.let { listOfNotNull(it.title, it.description).filter { text -> text.isNotEmpty() }.joinToString(" ") }.orEmpty()
@@ -88,9 +90,9 @@ data class SportsFootballPause(val kind: Kind, val title: String, val subtitle: 
             val candidates = exact.ifEmpty { teams.filter { named(listOf(it.location, it.nickname)) } }
             val caller = candidates.singleOrNull()
             val title = when {
-                SportsGameFormat.matches("official|injury", text) -> "Official timeout"
-                caller != null -> "Timeout · ${caller.nickname?.ifEmpty { null } ?: caller.name}"
-                else -> "Timeout"
+                SportsGameFormat.matches("official|injury", text) -> tr("Official timeout")
+                caller != null -> tr("Timeout · %s", caller.nickname?.ifEmpty { null } ?: caller.name)
+                else -> tr("Timeout")
             }
             return SportsFootballPause(Kind.TIMEOUT, title)
         }
@@ -101,13 +103,13 @@ data class SportsFootballPause(val kind: Kind, val title: String, val subtitle: 
             val play = page.detail.plays.firstOrNull() ?: return null
             if (!live || !play.scoring || play.clock == null || play.clock != clock(game) || play.periodLabel != game.periodLabel) return null
             val kinds = listOf(
-                Triple("touchdown", "Touchdown", 6), Triple("field goal", "Field goal", 3), Triple("safety", "Safety", 2),
-                Triple("two.point|2.point", "Two-point conversion", 2), Triple("extra point", "Extra point", 1),
+                Triple("touchdown", { tr("Touchdown") }, 6), Triple("field goal", { tr("Field goal") }, 3), Triple("safety", { tr("Safety") }, 2),
+                Triple("two.point|2.point", { tr("Two-point conversion") }, 2), Triple("extra point", { tr("Extra point") }, 1),
             )
-            val (_, title, points) = kinds.firstOrNull { SportsGameFormat.matches(it.first, play.title) } ?: return null
+            val (_, titleOf, points) = kinds.firstOrNull { SportsGameFormat.matches(it.first, play.title) } ?: return null
             val side = page.team(play.teamId)?.let { it.nickname?.ifEmpty { null } ?: it.name }
-            val worth = if (points == 1) "1 point" else "$points points"
-            return SportsFootballPause(Kind.SCORE, title, listOfNotNull(side, worth).joinToString(" · "))
+            val worth = trCount(points, "%d point", "%d points")
+            return SportsFootballPause(Kind.SCORE, titleOf(), listOfNotNull(side, worth).joinToString(" · "))
         }
 
         /** The game clock the page reads while live (Expo `detail.clock`). */
@@ -147,11 +149,11 @@ data class SportsFootballPossession(
             val drive = if (live) page.detail.footballDrives.firstOrNull { it.current && it.teamId == offense.id } else null
             fun waiting(title: String, subtitle: String? = null) = SportsFootballPause(SportsFootballPause.Kind.WAITING, title, subtitle)
             val pause = when {
-                page.lifecycle == SportsLifecycle.FINAL -> waiting("Final")
-                page.lifecycle == SportsLifecycle.SCHEDULED -> waiting("Kickoff upcoming")
-                stale -> waiting("Updates delayed", "Waiting for the latest field position")
+                page.lifecycle == SportsLifecycle.FINAL -> waiting(tr("Final"))
+                page.lifecycle == SportsLifecycle.SCHEDULED -> waiting(tr("Kickoff upcoming"))
+                stale -> waiting(tr("Updates delayed"), tr("Waiting for the latest field position"))
                 else -> SportsFootballPause.interval(page) ?: SportsFootballPause.score(page, live)
-                    ?: if (live && known != null) null else waiting("Waiting for field position")
+                    ?: if (live && known != null) null else waiting(tr("Waiting for field position"))
             }
             return SportsFootballPossession(
                 offense = offense,

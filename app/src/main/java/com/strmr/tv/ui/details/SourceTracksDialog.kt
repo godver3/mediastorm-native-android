@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -87,25 +88,25 @@ fun SourceTracksDialog(
                 Modifier.width(640.dp).fillMaxHeight(0.86f).background(Color(0xFF1C1C1E), RoundedCornerShape(20.dp)).padding(28.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("Track Selection", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(tr("Track Selection"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 Text(release, color = Color.White.copy(alpha = 0.6f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when {
                         state.probe == null -> Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp),
                                                    verticalAlignment = Alignment.CenterVertically) {
                             CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
-                            Text("Loading tracks…", color = Color.White.copy(alpha = 0.7f))
+                            Text(tr("Loading tracks…"), color = Color.White.copy(alpha = 0.7f))
                         }
                         state.probe is TrackProbe.Failed -> Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Couldn't load tracks", style = MaterialTheme.typography.titleMedium)
+                            Text(tr("Couldn't load tracks"), style = MaterialTheme.typography.titleMedium)
                             Text((state.probe as TrackProbe.Failed).reason, color = Color.White.copy(alpha = 0.6f), maxLines = 3, overflow = TextOverflow.Ellipsis)
-                            Text("Play uses the default tracks.", color = Color.White.copy(alpha = 0.6f))
+                            Text(tr("Play uses the default tracks."), color = Color.White.copy(alpha = 0.6f))
                         }
-                        !loaded -> Text("No track information available. Play uses the default tracks.",
+                        !loaded -> Text(tr("No track information available. Play uses the default tracks."),
                                         Modifier.padding(top = 16.dp), color = Color.White.copy(alpha = 0.7f))
                         else -> LazyColumn(contentPadding = PaddingValues(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             if (audio.isNotEmpty()) {
-                                item { SectionTitle("Audio (${audio.size})") }
+                                item { SectionTitle(tr("Audio (%d)", audio.size)) }
                                 items(audio, key = { "a${it.index}" }) { t ->
                                     TrackRow(ManualTracks.audioLabel(t), ManualTracks.audioDetail(t), t.index == selectedAudio,
                                              if (t == audio.first()) Modifier.focusRequester(first) else Modifier) {
@@ -113,10 +114,10 @@ fun SourceTracksDialog(
                                     }
                                 }
                             }
-                            item { SectionTitle("Subtitles (${subtitles.size})") }
+                            item { SectionTitle(tr("Subtitles (%d)", subtitles.size)) }
                             item(key = "off") {
                                 val off = if (audio.isEmpty()) Modifier.focusRequester(first) else Modifier
-                                TrackRow("Off", null, selectedSubtitle == null, if (subtitles.isEmpty()) off.then(toPlay) else off) {
+                                TrackRow(tr("Off"), null, selectedSubtitle == null, if (subtitles.isEmpty()) off.then(toPlay) else off) {
                                     onChoice(choice.copy(subtitle = ManualTrackChoice.OFF))
                                 }
                             }
@@ -131,12 +132,12 @@ fun SourceTracksDialog(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (state.probe is TrackProbe.Failed) {
-                        Button(onClick = onRetry, modifier = Modifier.focusRequester(action)) { Text("Retry") }
-                        OutlinedButton(onClick = onPlay) { Text("Play with Defaults") }
+                        Button(onClick = onRetry, modifier = Modifier.focusRequester(action)) { Text(tr("Retry")) }
+                        OutlinedButton(onClick = onPlay) { Text(tr("Play with Defaults")) }
                     } else {
-                        Button(onClick = onPlay, modifier = Modifier.focusRequester(action)) { Text(if (loaded) "Play" else "Play with Defaults") }
+                        Button(onClick = onPlay, modifier = Modifier.focusRequester(action)) { Text(if (loaded) tr("Play") else tr("Play with Defaults")) }
                     }
-                    OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+                    OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) }
                 }
             }
         }
@@ -155,7 +156,7 @@ private fun TrackRow(title: String, detail: String?, selected: Boolean, modifier
         onClick = onClick,
         headlineContent = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = detail?.takeIf { it.isNotEmpty() }?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
-        trailingContent = if (selected) { { Icon(Icons.Filled.Check, contentDescription = "Selected") } } else null,
+        trailingContent = if (selected) { { Icon(Icons.Filled.Check, contentDescription = tr("Selected")) } } else null,
         modifier = modifier,
     )
 }

@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.watchtogether
 
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trKey
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,7 +28,7 @@ import com.strmr.tv.watchtogether.WatchRoomMember
 @Composable
 fun MemberList(room: WatchRoom, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("In this room", style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.6f))
+        Text(tr("In this room"), style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.6f))
         room.members.forEach { MemberRow(it) }
     }
 }
@@ -35,7 +37,7 @@ fun MemberList(room: WatchRoom, modifier: Modifier = Modifier) {
 private fun MemberRow(member: WatchRoomMember) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         MemberDot(member, 28)
-        Text(member.name + if (member.isCreator) " · Host" else "", fontWeight = FontWeight.Medium)
+        Text(if (member.isCreator) tr("%s · Host", member.name) else member.name, fontWeight = FontWeight.Medium)
         Text(memberState(member), color = memberStateColor(member), fontSize = 14.sp)
     }
 }
@@ -53,11 +55,11 @@ fun MemberDot(member: WatchRoomMember, sizeDp: Int) {
 }
 
 fun memberState(m: WatchRoomMember): String = when {
-    !m.joined -> "Invited"
-    !m.present -> "Away"
-    m.buffering -> "Buffering"
-    m.ready -> "Ready"
-    else -> "Joined"
+    !m.joined -> tr("Invited")
+    !m.present -> trKey("room.away", "Away")
+    m.buffering -> tr("Buffering")
+    m.ready -> tr("Ready")
+    else -> tr("Joined")
 }
 
 fun memberStateColor(m: WatchRoomMember): Color = when {

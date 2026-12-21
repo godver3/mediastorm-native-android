@@ -1,5 +1,7 @@
 package com.strmr.mobile.ui.details
 
+import com.strmr.tv.app.tr
+
 /**
  * What a source row says about a result, from its scraper attributes (as the TV source list):
  * the release name, the quality badges and the details line. Pure, so it is unit tested.
@@ -33,11 +35,11 @@ object SourceRowText {
         return buildList {
             size?.let { add(it) }
             add(if (usenet) "Usenet" else attributes["tracker"] ?: indexer)
-            attributes["seeders"]?.takeIf { it.isNotEmpty() && !usenet }?.let { add("$it seeders") }
+            attributes["seeders"]?.takeIf { it.isNotEmpty() && !usenet }?.let { add(tr("%s seeders", it)) }
             attributes["audio"]?.takeIf { it.isNotEmpty() }?.let { add(it) }
             attributes["channels"]?.takeIf { it.isNotEmpty() }?.let { add(it) }
             attributes["languages"]?.takeIf { it.isNotEmpty() }?.let { add(it.replace(",", " ").replace("⚙", "").trim()) }
-            if (tracksChosen) add("Tracks chosen")
+            if (tracksChosen) add(tr("Tracks chosen"))
         }.filter { it.isNotBlank() }
     }
 

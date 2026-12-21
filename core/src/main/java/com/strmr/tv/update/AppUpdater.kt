@@ -10,6 +10,7 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.await
 import com.strmr.tv.app.App
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlaybackCoordinator
 import java.io.File
 import java.io.IOException
@@ -127,7 +128,7 @@ object AppUpdater {
             fetchManifest()
         } catch (e: Exception) {
             AppLog.w("Update", "check failed: ${e.message}")
-            state = if (manual || previous !is State.Ready) State.Failed(e.message ?: "Couldn't check for updates") else previous
+            state = if (manual || previous !is State.Ready) State.Failed(e.message ?: tr("Couldn't check for updates")) else previous
             return
         }
         if (manifest.versionCode <= AppBuild.VERSION_CODE) {
@@ -147,7 +148,7 @@ object AppUpdater {
         // The query defeats any cache between here and the release CDN.
         val url = AppBuild.UPDATE_MANIFEST_URL + "?t=" + System.currentTimeMillis() / 60_000
         val result = http.newCall(Request.Builder().url(url).build()).await()
-        if (!result.isSuccessful) throw IOException("Update check failed (HTTP ${result.code})")
+        if (!result.isSuccessful) throw IOException(tr("Update check failed (HTTP %d)", result.code))
         return ApiClient.json.decodeFromString(UpdateManifest.serializer(), result.text)
     }
 
@@ -157,7 +158,7 @@ object AppUpdater {
         try {
             withContext(Dispatchers.IO) { fetch(manifest, apk) }
             val problem = withContext(Dispatchers.IO) {
-                if (!UpdateInstaller.sha256(apk).equals(manifest.sha256, ignoreCase = true)) "The download was corrupted"
+                if (!UpdateInstaller.sha256(apk).equals(manifest.sha256, ignoreCase = true)) tr("The download was corrupted")
                 else UpdateInstaller.problem(apk, manifest.versionCode)
             }
             if (problem != null) {
@@ -166,7 +167,7 @@ object AppUpdater {
             }
         } catch (e: Exception) {
             AppLog.w("Update", "download of ${manifest.label} failed: ${e.message}")
-            state = State.Failed(e.message ?: "Download failed", manifest)
+            state = State.Failed(e.message ?: tr("Download failed"), manifest)
             return
         }
         withContext(Dispatchers.IO) { fetchProfile(manifest, UpdateInstaller.profileFor(apk)) }
@@ -185,8 +186,8 @@ object AppUpdater {
         dir.listFiles()?.forEach { it.delete() }
         val response = http.newCall(Request.Builder().url(manifest.url).build()).execute()
         response.use {
-            if (!it.isSuccessful) throw IOException("Download failed (HTTP ${it.code})")
-            val body = it.body ?: throw IOException("Download failed (empty response)")
+            if (!it.isSuccessful) throw IOException(tr("Download failed (HTTP %d)", it.code))
+            val body = it.body ?: throw IOException(tr("Download failed (empty response)"))
             val total = body.contentLength().takeIf { n -> n > 0 } ?: manifest.size
             var read = 0L
             var shown = -1
@@ -248,7 +249,7 @@ object AppUpdater {
                 withContext(Dispatchers.IO) { UpdateInstaller.install(ready.apk) }
             } catch (e: Exception) {
                 AppLog.e("Update", "install of ${ready.manifest.label} failed", e)
-                state = State.Failed(e.message ?: "Install failed", ready.manifest)
+                state = State.Failed(e.message ?: tr("Install failed"), ready.manifest)
             }
         }
     }
@@ -266,7 +267,7 @@ object AppUpdater {
             // The system stops the app while it installs (~20 s): say so, or reopening looks broken.
             scope.launch {
                 runCatching {
-                    android.widget.Toast.makeText(App.context, "Updating MediaStorm… it will be back in a moment", android.widget.Toast.LENGTH_LONG).show()
+                    android.widget.Toast.makeText(App.context, tr("Updating MediaStorm… it will be back in a moment"), android.widget.Toast.LENGTH_LONG).show()
                 }
             }
             install()
@@ -300,7 +301,7 @@ object AppUpdater {
                     snoozed = manifest.versionCode
                     State.Ready(manifest, apk)
                 }
-                else -> State.Failed(message ?: "Install failed", manifest)
+                else -> State.Failed(message ?: tr("Install failed"), manifest)
             }
         }
     }

@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.strmr.tv.api.Profile
 import com.strmr.tv.app.AppSession
 import com.strmr.tv.app.PinVerification
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.launch
 
 /** Who's Watching: the account's profiles, "Use automatically", and a PIN sheet for locked ones. */
@@ -86,7 +87,7 @@ fun ProfilePickerScreen() {
         }
     }
 
-    OnboardingScaffold(title = "Who's Watching?", profiles = true) {
+    OnboardingScaffold(title = tr("Who's Watching?"), profiles = true) {
         when {
             profiles.isNotEmpty() -> {
                 FlowRow(
@@ -99,8 +100,8 @@ fun ProfilePickerScreen() {
                     }
                 }
                 ListItem(
-                    headlineContent = { Text("Use this profile automatically") },
-                    supportingContent = { Text("Open it at launch without asking") },
+                    headlineContent = { Text(tr("Use this profile automatically")) },
+                    supportingContent = { Text(tr("Open it at launch without asking")) },
                     trailingContent = {
                         Accented { Switch(checked = automatic, onCheckedChange = {
                             automatic = it
@@ -114,16 +115,16 @@ fun ProfilePickerScreen() {
             }
             loadError != null -> {
                 ErrorText(loadError!!)
-                OutlinedButton(onClick = { scope.launch { reload() } }) { Text("Try Again") }
+                OutlinedButton(onClick = { scope.launch { reload() } }) { Text(tr("Try Again")) }
             }
             else -> CircularProgressIndicator()
         }
         actionError?.let { ErrorText(it) }
         if (session.canCancelProfilePick) {
-            TextButton(onClick = { session.cancelProfilePick() }) { Text("Cancel") }
+            TextButton(onClick = { session.cancelProfilePick() }) { Text(tr("Cancel")) }
         } else {
             // Escape hatch when every profile needs a PIN nobody here knows.
-            TextButton(onClick = { session.changeServer() }) { Text("Change Server") }
+            TextButton(onClick = { session.changeServer() }) { Text(tr("Change Server")) }
         }
     }
 
@@ -139,7 +140,7 @@ fun ProfilePickerScreen() {
                         PinVerification.Wrong
                     }
                 } catch (e: Exception) {
-                    PinVerification.Failed(e.message ?: "Couldn't check the PIN.")
+                    PinVerification.Failed(e.message ?: tr("Couldn't check the PIN."))
                 }
             },
             onCancel = { pinTarget = null },
@@ -164,7 +165,7 @@ private fun ProfileTile(profile: Profile, busy: Boolean, onClick: () -> Unit) {
                 textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false),
             )
             if (profile.requiresPin) {
-                Icon(Icons.Filled.Lock, "PIN", Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Filled.Lock, tr("PIN"), Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

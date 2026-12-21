@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports.game.football
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsFootballPlay
 import com.strmr.tv.sports.SportsGame
 import com.strmr.tv.sports.SportsTeam
@@ -35,7 +36,7 @@ data class SportsFootballPlayInfo(
             val start = start ?: return "—"
             val end = end ?: return "—"
             val yards = SportsFootballYards.rounded(end - start).toInt()
-            return "${if (yards > 0) "+" else if (yards < 0) "−" else ""}${abs(yards)} YD"
+            return tr("%s YD", "${if (yards > 0) "+" else if (yards < 0) "−" else ""}${abs(yards)}")
         }
 
     companion object {
@@ -51,7 +52,13 @@ data class SportsFootballPlayInfo(
                 !SportsGameFormat.matches("kickoff", play.type)
             ) {
                 val goal = yard?.let { distance >= if (direction == 1) 100 - it else it } ?: false
-                "${listOf("1st", "2nd", "3rd", "4th")[downNumber - 1]} & ${if (goal) "Goal" else number(distance)}"
+                val ordinal = when (downNumber) {
+                    1 -> tr("1st")
+                    2 -> tr("2nd")
+                    3 -> tr("3rd")
+                    else -> tr("4th")
+                }
+                tr("%s & %s", ordinal, if (goal) tr("Goal") else number(distance))
             } else {
                 null
             }
@@ -87,27 +94,27 @@ data class SportsFootballPlayInfo(
         }
 
         private fun result(play: SportsFootballPlay, kind: Kind): String {
-            if (kind == Kind.INCOMPLETE) return "Incomplete pass"
+            if (kind == Kind.INCOMPLETE) return tr("Incomplete pass")
             if (kind != Kind.PASS && kind != Kind.RUSH) return play.type
             val yards = play.yards?.takeIf { it.isFinite() }
-            val label = yards?.let { if (kind == Kind.PASS) "${number(it)}-yard completion" else "${number(it)}-yard run" }
-                ?: if (kind == Kind.PASS) "Completed pass" else "Run"
+            val label = yards?.let { if (kind == Kind.PASS) tr("%s-yard completion", number(it)) else tr("%s-yard run", number(it)) }
+                ?: if (kind == Kind.PASS) tr("Completed pass") else tr("Run")
             val distance = play.distance
             return when {
-                SportsGameFormat.matches("touchdown", play.type) -> "$label · Touchdown"
-                play.scoring == true -> "$label · Scoring play"
-                yards != null && distance != null && distance > 0 && yards >= distance -> "$label · First down"
+                SportsGameFormat.matches("touchdown", play.type) -> tr("%s · Touchdown", label)
+                play.scoring == true -> tr("%s · Scoring play", label)
+                yards != null && distance != null && distance > 0 && yards >= distance -> tr("%s · First down", label)
                 else -> label
             }
         }
 
         private fun type(type: String): String = when {
-            SportsGameFormat.matches("^pass", type) -> "Pass"
-            SportsGameFormat.matches("^(rush|run)", type) -> "Run"
-            SportsGameFormat.matches("sack", type) -> "Sack"
-            SportsGameFormat.matches("field goal", type) -> "Field goal"
-            SportsGameFormat.matches("penalty", type) -> "Penalty"
-            else -> type.ifEmpty { "Play" }
+            SportsGameFormat.matches("^pass", type) -> tr("Pass")
+            SportsGameFormat.matches("^(rush|run)", type) -> tr("Run")
+            SportsGameFormat.matches("sack", type) -> tr("Sack")
+            SportsGameFormat.matches("field goal", type) -> tr("Field goal")
+            SportsGameFormat.matches("penalty", type) -> tr("Penalty")
+            else -> type.ifEmpty { tr("Play") }
         }
 
         private fun number(value: Double): String =

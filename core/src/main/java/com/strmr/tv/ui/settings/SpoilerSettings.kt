@@ -10,6 +10,8 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.EpisodePrivacySettings
 import com.strmr.tv.api.episodePrivacy
 import com.strmr.tv.app.App
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 
 /**
  * Settings › Spoilers: this device's overrides of the profile's `blurUnwatchedEpisode*`
@@ -18,11 +20,14 @@ import com.strmr.tv.app.App
  * overviews with them (ui/details/EpisodePrivacy).
  */
 object SpoilerSettings {
-    enum class Option(val key: String, val title: String, val detail: String) {
-        Thumbnails("blurUnwatchedEpisodeThumbnails", "Blur Unwatched Thumbnails", "Episode stills you haven't watched yet"),
-        ThumbnailsIncludeNext("blurUnwatchedEpisodeThumbnailsIncludeCurrent", "Include Next Episode", "The still of the episode up next too"),
-        Overviews("blurUnwatchedEpisodeOverviews", "Blur Unwatched Overviews", "Episode descriptions you haven't watched yet"),
-        OverviewsIncludeNext("blurUnwatchedEpisodeOverviewsIncludeCurrent", "Include Next Episode", "The description of the episode up next too"),
+    enum class Option(val key: String, private val englishTitle: String, private val englishDetail: String) {
+        Thumbnails("blurUnwatchedEpisodeThumbnails", trMark("Blur Unwatched Thumbnails"), trMark("Episode stills you haven't watched yet")),
+        ThumbnailsIncludeNext("blurUnwatchedEpisodeThumbnailsIncludeCurrent", trMark("Include Next Episode"), trMark("The still of the episode up next too")),
+        Overviews("blurUnwatchedEpisodeOverviews", trMark("Blur Unwatched Overviews"), trMark("Episode descriptions you haven't watched yet")),
+        OverviewsIncludeNext("blurUnwatchedEpisodeOverviewsIncludeCurrent", trMark("Include Next Episode"), trMark("The description of the episode up next too"));
+
+        val title: String get() = tr(englishTitle)
+        val detail: String get() = tr(englishDetail)
     }
 
     private val prefs by lazy { App.context.getSharedPreferences("strmr", Context.MODE_PRIVATE) }

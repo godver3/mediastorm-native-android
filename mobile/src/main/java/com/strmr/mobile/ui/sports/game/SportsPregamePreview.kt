@@ -1,6 +1,8 @@
 package com.strmr.mobile.ui.sports.game
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trKey
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.*
@@ -47,25 +49,25 @@ fun SportsPregamePreview(page: SportsGamePage, pregame: SportsPregame?, spoilerS
     val preview = PregameContext(page, pregame, spoilerSafe)
     if (!preview.hasContext) return
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SportsSectionHeading("Matchup Preview", preview.note)
+        SportsSectionHeading(tr("Matchup Preview"), preview.note)
         Sides(page.teams.filter { preview.standing(it) }) { StandingPanel(preview, it) }
         pregame?.comparisons?.takeIf { it.isNotEmpty() }?.let { ComparisonPanel(page, it) }
         Sides(page.teams.filter { pregame?.team(it.id)?.recent?.isNotEmpty() == true }) { RecentPanel(preview, it) }
         Sides(page.teams.filter { preview.players(it) }) { team ->
             val context = preview.context(team)
             if (context != null) {
-                if (context.probables.isNotEmpty()) PlayersPanel("${team.shortName} · Probable Starter", context.probables)
-                if (context.leaders.isNotEmpty()) PlayersPanel("${team.shortName} · Season Leaders", context.leaders)
+                if (context.probables.isNotEmpty()) PlayersPanel(tr("%s · Probable Starter", team.shortName), context.probables)
+                if (context.leaders.isNotEmpty()) PlayersPanel(tr("%s · Season Leaders", team.shortName), context.leaders)
             }
         }
         val meeting = pregame?.previousMeeting
         val home = meeting?.let { page.team(it.homeTeamId) }
         val away = meeting?.let { page.team(it.awayTeamId) }
         if (meeting != null && home != null && away != null) {
-            SportsPanel("Previous Meeting") {
+            SportsPanel(tr("Previous Meeting")) {
                 SportsReadout {
                     Text("${away.name} ${meeting.awayScore} · ${home.name} ${meeting.homeScore}", fontSize = 14.sp)
-                    Text("${SportsGameFormat.dateLabel(meeting.date)} · Final", fontSize = 11.sp, color = SportsMuted)
+                    Text(tr("%s · Final", SportsGameFormat.dateLabel(meeting.date)), fontSize = 11.sp, color = SportsMuted)
                 }
             }
         }
@@ -82,11 +84,11 @@ private class PregameContext(val page: SportsGamePage, val pregame: SportsPregam
         val rank = context?.rank ?: if (spoilerSafe) null else team.displayRank
         return (
             listOf(
-                "Record" to (context?.record ?: if (spoilerSafe) null else team.record),
-                "Home" to context?.homeRecord,
-                "Away" to context?.awayRecord,
-                "Conference" to (context?.conferenceRecord ?: if (spoilerSafe) null else team.conferenceRecord),
-                "Ranking" to rank?.let { "#$it" },
+                trKey("team.record", "Record") to (context?.record ?: if (spoilerSafe) null else team.record),
+                trKey("team.home", "Home") to context?.homeRecord,
+                tr("Away") to context?.awayRecord,
+                tr("Conference") to (context?.conferenceRecord ?: if (spoilerSafe) null else team.conferenceRecord),
+                tr("Ranking") to rank?.let { "#$it" },
             ) + context?.standingStats.orEmpty().map { it.label to it.value }
             ).mapNotNull { (label, value) -> value?.ifEmpty { null }?.let { SportsStat(label, it) } }
     }
@@ -102,9 +104,9 @@ private class PregameContext(val page: SportsGamePage, val pregame: SportsPregam
     /** "2026–27 · Regular season · Season context · Updated Oct 23, 2026 · Updates delayed". */
     val note: String
         get() = listOfNotNull(
-            pregame?.seasonLabel?.let { "$it · Season context" } ?: "Team context",
-            pregame?.updatedAt?.let { "Updated ${SportsGameFormat.dateLabel(it)}" },
-            if (page.isStale()) "Updates delayed" else null,
+            pregame?.seasonLabel?.let { tr("%s · Season context", it) } ?: tr("Team context"),
+            pregame?.updatedAt?.let { tr("Updated %s", SportsGameFormat.dateLabel(it)) },
+            if (page.isStale()) tr("Updates delayed") else null,
         ).filter { it.isNotEmpty() }.joinToString(" · ")
 }
 
@@ -142,9 +144,9 @@ private fun StandingPanel(preview: PregameContext, team: SportsTeam) {
 @Composable
 private fun ComparisonPanel(page: SportsGamePage, rows: List<SportsComparison>) {
     val (left, right) = page.teams
-    SportsPanel("Season Comparison") {
+    SportsPanel(tr("Season Comparison")) {
         SportsReadout {
-            ComparisonRow(left.shortName, "Season statistics", right.shortName, header = true)
+            ComparisonRow(left.shortName, tr("Season statistics"), right.shortName, header = true)
             rows.forEach { row ->
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.1f)))
                 ComparisonRow(page.value(row, left), row.label, page.value(row, right))
@@ -166,7 +168,7 @@ private fun ComparisonRow(left: String, label: String, right: String, header: Bo
 @Composable
 private fun RecentPanel(preview: PregameContext, team: SportsTeam) {
     val games = preview.context(team)?.recent.orEmpty()
-    SportsPanel("${team.shortName} · Recent Form", note = "Latest completed games first") {
+    SportsPanel(tr("%s · Recent Form", team.shortName), note = tr("Latest completed games first")) {
         SportsReadout {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 games.forEach { game ->

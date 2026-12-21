@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -46,7 +47,7 @@ fun DetailsInfoRow(tracks: PrequeueTracks, warm: WarmPrequeue?, modifier: Modifi
         if (line.findingSource) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.padding(end = 6.dp).size(12.dp), color = InfoColor, strokeWidth = 1.5.dp)
-                InfoText("Finding a source…")
+                InfoText(tr("Finding a source…"))
             }
         }
         line.filename?.let { name ->
@@ -65,7 +66,7 @@ fun DetailsInfoRow(tracks: PrequeueTracks, warm: WarmPrequeue?, modifier: Modifi
         line.tracks?.let { picked ->
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 picked.audio?.let { TrackPart(AppIcons.VolumeUp, it) }
-                TrackPart(AppIcons.Subtitles, picked.subtitle ?: "Off")
+                TrackPart(AppIcons.Subtitles, picked.subtitle ?: tr("Off"))
             }
         }
     }

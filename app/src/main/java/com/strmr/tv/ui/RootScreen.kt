@@ -1,5 +1,6 @@
 package com.strmr.tv.ui
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,10 +52,10 @@ fun RootScreen() {
 @Composable
 private fun StartupUnavailable(message: String) {
     val server by AppSession.serverUrl.collectAsState()
-    OnboardingLayout(title = "Couldn't Connect to ${server?.host ?: "the Server"}", subtitle = message) {
+    OnboardingLayout(title = server?.host?.let { tr("Couldn't Connect to %s", it) } ?: tr("Couldn't Connect to the Server"), subtitle = message) {
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            Button(onClick = { AppSession.retryStartup() }) { Text("Try Again") }
-            OutlinedButton(onClick = { AppSession.changeServer() }) { Text("Change Server") }
+            Button(onClick = { AppSession.retryStartup() }) { Text(tr("Try Again")) }
+            OutlinedButton(onClick = { AppSession.changeServer() }) { Text(tr("Change Server")) }
         }
     }
 }

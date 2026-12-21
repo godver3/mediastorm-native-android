@@ -1,10 +1,13 @@
 package com.strmr.tv.sports
 
+import com.strmr.tv.app.trMark
+import com.strmr.tv.app.tr
 import com.strmr.tv.api.ApiClient
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** The organizers' race calendars (Expo `getSportsCycling`). */
 suspend fun ApiClient.sportsCycling(): SportsCyclingFeed = send("GET", "/api/sports/cycling", timeoutMs = 60_000)
@@ -19,7 +22,11 @@ suspend fun ApiClient.sportsCyclingStage(stage: SportsCyclingStage): SportsCycli
 }
 
 /** The calendar's place for a race relative to today (Expo `CyclingCalendarPeriod`). */
-enum class SportsCyclingPeriod(val eyebrow: String) { CURRENT("CURRENT DATES · "), UPCOMING("UPCOMING · "), PAST("PAST DATES · "), UNDATED("") }
+enum class SportsCyclingPeriod(private val english: String) {
+    CURRENT(trMark("CURRENT DATES · ")), UPCOMING(trMark("UPCOMING · ")), PAST(trMark("PAST DATES · ")), UNDATED("");
+
+    val eyebrow: String get() = if (english.isEmpty()) "" else tr(english)
+}
 
 /** A race on the Sports hub's day: one stage, or the race itself on a rest day (Expo `HubCard` of kind `cycling`). */
 data class SportsCyclingListing(val race: SportsCyclingRace, val stage: SportsCyclingStage?, val restDay: Boolean, val day: String) {
@@ -49,7 +56,7 @@ object SportsCycling {
 
     private val DATE_ONLY = Regex("""^\d{4}-\d{2}-\d{2}$""")
     private val EDITION = Regex(""":\d{4}$""")
-    private val SHORT_DATE = DateTimeFormatter.ofPattern("MMM d, yyyy")
+    private val shortDate: DateTimeFormatter get() = DateTimeFormatter.ofPattern(tr("MMM d, yyyy"), Locale.getDefault())
 
     /** A race followed across editions: `aso:tour:2026` → `aso:tour`. */
     fun followId(raceId: String): String = raceId.replace(EDITION, "")
@@ -66,10 +73,10 @@ object SportsCycling {
 
     /** "Jul 26, 2026"; a date without a time is never turned into midnight; unknown → "Date to be confirmed". */
     fun date(text: String?, zone: ZoneId = ZoneId.systemDefault()): String {
-        if (text.isNullOrEmpty()) return "Date to be confirmed"
+        if (text.isNullOrEmpty()) return tr("Date to be confirmed")
         val day = if (DATE_ONLY.matches(text)) runCatching { LocalDate.parse(text) }.getOrNull()
         else parseInstant(text)?.atZone(zone)?.toLocalDate()
-        return day?.let(SHORT_DATE::format) ?: "Date to be confirmed"
+        return day?.let(shortDate::format) ?: tr("Date to be confirmed")
     }
 
     /** "Jul 4, 2026 – Jul 26, 2026", one date for a one-day race. */

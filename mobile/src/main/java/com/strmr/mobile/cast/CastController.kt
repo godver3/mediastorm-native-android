@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlaybackRequest
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -110,7 +111,7 @@ object CastController {
     }
 
     internal fun dlnaTransport(device: CastDevice): DlnaTransport =
-        DlnaTransport(dlna[device.id] ?: throw CastException("${device.name} is no longer on the network."))
+        DlnaTransport(dlna[device.id] ?: throw CastException(tr("%s is no longer on the network.", device.name)))
 
     // Controls
 

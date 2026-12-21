@@ -3,11 +3,15 @@ package com.strmr.tv.home
 import com.strmr.tv.api.LibraryEntry
 import com.strmr.tv.api.LibraryRef
 import com.strmr.tv.api.Title
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import kotlinx.serialization.Serializable
 
-enum class BrowseKind(val mediaType: String, val noun: String) {
-    MOVIES("movie", "Movies"),
-    SHOWS("series", "Shows"),
+enum class BrowseKind(val mediaType: String, private val english: String) {
+    MOVIES("movie", trMark("Movies")),
+    SHOWS("series", trMark("Shows"));
+
+    val noun: String get() = tr(english)
 }
 
 /** A list Home opens as a grid (explore cards, services, hubs, Ask AI), read through `display-list`. */
@@ -33,7 +37,7 @@ sealed class BrowseList {
     /** [part] indexes [parts]: All (every list, merged) first when the service has several. */
     data class Service(val service: StreamingService, val part: Int = 0) : BrowseList() {
         val parts: List<String>
-            get() = service.lists.mapIndexed { i, l -> l.title ?: "List ${i + 1}" }.let { if (it.size > 1) listOf("All") + it else it }
+            get() = service.lists.mapIndexed { i, l -> l.title?.let { serviceListTitle(it) } ?: tr("List %d", i + 1) }.let { if (it.size > 1) listOf(tr("All")) + it else it }
 
         /** The lists [part] shows: all of them for All, else the one. */
         val lists: List<StreamingService.ServiceList>
@@ -51,19 +55,19 @@ sealed class BrowseList {
     val title: String
         get() = when (this) {
             is Custom -> name
-            Watchlist -> "Watchlist"
-            ContinueWatching -> "Continue Watching"
-            Hidden -> "Hidden"
-            PermanentPrequeue -> "Permanent Prequeue"
-            is TopTen -> when (kind) { null -> "Top 10 Today"; BrowseKind.MOVIES -> "Top 10 Movies"; BrowseKind.SHOWS -> "Top 10 Shows" }
-            is Trending -> if (kind == BrowseKind.MOVIES) "Trending Movies" else "Trending Shows"
-            PopularOnServer -> "Popular on This Server"
-            Personalized -> "Recommended for You"
+            Watchlist -> tr("Watchlist")
+            ContinueWatching -> tr("Continue Watching")
+            Hidden -> tr("Hidden")
+            PermanentPrequeue -> tr("Permanent Prequeue")
+            is TopTen -> when (kind) { null -> tr("Top 10 Today"); BrowseKind.MOVIES -> tr("Top 10 Movies"); BrowseKind.SHOWS -> tr("Top 10 Shows") }
+            is Trending -> if (kind == BrowseKind.MOVIES) tr("Trending Movies") else tr("Trending Shows")
+            PopularOnServer -> tr("Popular on This Server")
+            Personalized -> tr("Recommended for You")
             is Genre -> name
-            is Decade -> "${decade}s ${kind.noun}"
+            is Decade -> if (kind == BrowseKind.MOVIES) tr("%ds Movies", decade) else tr("%ds Shows", decade)
             is Remote -> name
-            is Service -> service.name + (lists.singleOrNull()?.takeIf { service.lists.size > 1 }?.title?.let { " · $it" } ?: "")
-            is Similar -> "Because You Watched $seed"
+            is Service -> service.name + (lists.singleOrNull()?.takeIf { service.lists.size > 1 }?.title?.let { " · ${serviceListTitle(it)}" } ?: "")
+            is Similar -> tr("Because You Watched %s", seed)
             is Library -> library.name
         }
 
@@ -124,7 +128,7 @@ sealed class BrowseList {
          * server-side per description, so paging doesn't ask again.
          */
         fun askAI(prompt: String): BrowseList {
-            val name = "Ask AI: $prompt"
+            val name = tr("Ask AI: %s", prompt)
             return Remote("custom-ai", name, mapOf("source" to "custom-ai", "q" to prompt, "name" to name))
         }
     }
@@ -196,4 +200,11 @@ data class BrowsePage(val entries: List<BrowseEntry>, val total: Int, val genres
 data class CustomList(val id: String, val name: String, val itemCount: Int? = null) {
     /** The reserved "Set Aside" list: titles parked out of Continue Watching. */
     val isSetAside: Boolean get() = name.trim().equals("Set Aside", ignoreCase = true)
+}
+
+/** A streaming service's built-in list names are English in the config; show them in the app's language. */
+private fun serviceListTitle(title: String): String = when (title) {
+    "Movies" -> tr("Movies")
+    "Shows" -> tr("Shows")
+    else -> title
 }

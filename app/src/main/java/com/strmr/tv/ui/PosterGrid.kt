@@ -1,5 +1,6 @@
 package com.strmr.tv.ui
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -135,7 +136,7 @@ fun PosterGrid(
         footer()
     }
     menuFor?.let { card -> TitleMenu(card, scope, extraActions(card), continueWatching, onError = { menuError = it }) { menuFor = null } }
-    menuError?.let { MessageDialog("Couldn't Update", it) { menuError = null } }
+    menuError?.let { MessageDialog(tr("Couldn't Update"), it) { menuError = null } }
 }
 
 /** A grid-wide line (heading, filters, empty state). */

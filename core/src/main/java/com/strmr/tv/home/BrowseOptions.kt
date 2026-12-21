@@ -1,23 +1,30 @@
 package com.strmr.tv.home
 
-enum class BrowseSort(val value: String, val label: String) {
-    DEFAULT("default", "Default"),
-    ADDED("added", "Date Added"),
-    NAME("name", "Name"),
-    YEAR("year", "Year"),
-    DURATION("duration", "Duration"),
-    RATING("rating", "Rating");
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
+
+enum class BrowseSort(val value: String, private val english: String) {
+    DEFAULT("default", trMark("Default")),
+    ADDED("added", trMark("Date Added")),
+    NAME("name", trMark("Name")),
+    YEAR("year", trMark("Year")),
+    DURATION("duration", trMark("Duration")),
+    RATING("rating", trMark("Rating"));
+
+    val label: String get() = tr(english)
 
     /** Names read A to Z; dates, lengths and ratings start at the top. */
     val ascendingByDefault: Boolean get() = this == NAME
 }
 
 /** Watch-status filter, in the server's vocabulary. */
-enum class WatchFilter(val value: String, val label: String) {
-    ALL("all", "Any Status"),
-    UNWATCHED("unwatched", "Unwatched"),
-    IN_PROGRESS("in_progress", "In Progress"),
-    WATCHED("watched", "Watched"),
+enum class WatchFilter(val value: String, private val english: String) {
+    ALL("all", trMark("Any Status")),
+    UNWATCHED("unwatched", trMark("Unwatched")),
+    IN_PROGRESS("in_progress", trMark("In Progress")),
+    WATCHED("watched", trMark("Watched"));
+
+    val label: String get() = tr(english)
 }
 
 enum class RatingSource(val value: String, val label: String) {
@@ -100,15 +107,17 @@ val BrowseKind.genres: List<TmdbGenre>
 val BrowseKind.decades: List<Int>
     get() = (2020 downTo (if (this == BrowseKind.MOVIES) 1930 else 1950) step 10).toList()
 
-private val movieGenres = listOf(
-    TmdbGenre(28, "Action"), TmdbGenre(12, "Adventure"), TmdbGenre(16, "Animation"), TmdbGenre(35, "Comedy"), TmdbGenre(80, "Crime"),
-    TmdbGenre(99, "Documentary"), TmdbGenre(18, "Drama"), TmdbGenre(10751, "Family"), TmdbGenre(14, "Fantasy"), TmdbGenre(36, "History"),
-    TmdbGenre(27, "Horror"), TmdbGenre(10402, "Music"), TmdbGenre(9648, "Mystery"), TmdbGenre(10749, "Romance"),
-    TmdbGenre(878, "Science Fiction"), TmdbGenre(53, "Thriller"), TmdbGenre(10752, "War"), TmdbGenre(37, "Western"),
-)
+private val movieGenres
+    get() = listOf(
+        TmdbGenre(28, tr("Action")), TmdbGenre(12, tr("Adventure")), TmdbGenre(16, tr("Animation")), TmdbGenre(35, tr("Comedy")), TmdbGenre(80, tr("Crime")),
+        TmdbGenre(99, tr("Documentary")), TmdbGenre(18, tr("Drama")), TmdbGenre(10751, tr("Family")), TmdbGenre(14, tr("Fantasy")), TmdbGenre(36, tr("History")),
+        TmdbGenre(27, tr("Horror")), TmdbGenre(10402, tr("Music")), TmdbGenre(9648, tr("Mystery")), TmdbGenre(10749, tr("Romance")),
+        TmdbGenre(878, tr("Science Fiction")), TmdbGenre(53, tr("Thriller")), TmdbGenre(10752, tr("War")), TmdbGenre(37, tr("Western")),
+    )
 
-private val tvGenres = listOf(
-    TmdbGenre(10759, "Action & Adventure"), TmdbGenre(16, "Animation"), TmdbGenre(35, "Comedy"), TmdbGenre(80, "Crime"),
-    TmdbGenre(99, "Documentary"), TmdbGenre(18, "Drama"), TmdbGenre(10751, "Family"), TmdbGenre(10762, "Kids"), TmdbGenre(9648, "Mystery"),
-    TmdbGenre(10764, "Reality"), TmdbGenre(10765, "Sci-Fi & Fantasy"), TmdbGenre(10768, "War & Politics"), TmdbGenre(37, "Western"),
-)
+private val tvGenres
+    get() = listOf(
+        TmdbGenre(10759, tr("Action & Adventure")), TmdbGenre(16, tr("Animation")), TmdbGenre(35, tr("Comedy")), TmdbGenre(80, tr("Crime")),
+        TmdbGenre(99, tr("Documentary")), TmdbGenre(18, tr("Drama")), TmdbGenre(10751, tr("Family")), TmdbGenre(10762, tr("Kids")), TmdbGenre(9648, tr("Mystery")),
+        TmdbGenre(10764, tr("Reality")), TmdbGenre(10765, tr("Sci-Fi & Fantasy")), TmdbGenre(10768, tr("War & Politics")), TmdbGenre(37, tr("Western")),
+    )

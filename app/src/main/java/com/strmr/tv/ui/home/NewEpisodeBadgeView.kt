@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.home
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -30,13 +31,13 @@ fun NewEpisodeBadgeView(badge: NewEpisodeBadge, modifier: Modifier = Modifier) {
     val content = if (badge.ready) Color.Black else Color.White
     Row(
         modifier
-            .semantics(mergeDescendants = true) { contentDescription = "New episode" }
+            .semantics(mergeDescendants = true) { contentDescription = tr("New episode") }
             .background(if (badge.ready) ReadyColor else NotReadyColor, RoundedCornerShape(5.dp))
             .padding(horizontal = 6.dp, vertical = 2.5.dp),
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(AppIcons.Sparkles, contentDescription = null, tint = content, modifier = Modifier.size(11.dp))
-        Text("New", fontSize = 11.5.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, color = content)
+        Text(tr("New"), fontSize = 11.5.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, color = content)
     }
 }

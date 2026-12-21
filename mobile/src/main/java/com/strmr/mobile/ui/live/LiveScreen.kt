@@ -45,6 +45,7 @@ import com.strmr.mobile.ui.shell.LocalNavigator
 import com.strmr.mobile.ui.shell.PageScaffold
 import com.strmr.mobile.ui.shell.Section
 import com.strmr.mobile.ui.shell.Route
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.LiveFilter
 import com.strmr.tv.live.LiveStore
 import com.strmr.tv.player.PlaybackCoordinator
@@ -89,7 +90,7 @@ fun LiveScreen(asPage: Boolean) {
     LaunchedEffect(store.notice) { store.notice?.let { AppToast.show(it) } }
 
     PageScaffold(
-        "Live TV", showBack = asPage, large = false,
+        tr("Live TV"), showBack = asPage, large = false,
         actions = {
             LiveSourceMenu(store)
             LiveMoreMenu(store, onRefresh = { scope.launch { store.refresh() } },
@@ -99,7 +100,7 @@ fun LiveScreen(asPage: Boolean) {
         Column(Modifier.fillMaxSize().padding(padding)) {
             if (store.epgEnabled == true) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    listOf(false to "Channels", true to "Guide").forEachIndexed { i, (guide, label) ->
+                    listOf(false to tr("Channels"), true to tr("Guide")).forEachIndexed { i, (guide, label) ->
                         Accented { SegmentedButton(
                             selected = guideMode == guide,
                             onClick = { guideMode = guide; com.strmr.tv.live.LivePrefs.mobileGuideMode.override = guide },
@@ -111,10 +112,10 @@ fun LiveScreen(asPage: Boolean) {
             OutlinedTextField(
                 value = search,
                 onValueChange = { search = it; store.setSearchText(it) },
-                placeholder = { Text("Search Channels") },
+                placeholder = { Text(tr("Search Channels")) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = if (search.isNotEmpty()) {
-                    { IconButton(onClick = { search = ""; store.setSearchText("") }) { Icon(Icons.Filled.Close, "Clear") } }
+                    { IconButton(onClick = { search = ""; store.setSearchText("") }) { Icon(Icons.Filled.Close, tr("Clear")) } }
                 } else null,
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -133,12 +134,12 @@ fun LiveScreen(asPage: Boolean) {
                     store.visibleChannels.isNotEmpty() ->
                         if (showsGuide) LiveGuideGrid(store, now, onProgram = { sheet = it }, modifier = Modifier.fillMaxSize())
                         else LiveChannelList(store, now, onMenu = { sheet = it }, modifier = Modifier.fillMaxSize())
-                    store.loadError != null -> Message("Couldn't load channels.\n${store.loadError}")
+                    store.loadError != null -> Message(tr("Couldn't load channels.\n%s", store.loadError))
                     store.total != null && !store.isLoading -> Message(
                         when {
-                            store.search.isNotEmpty() -> "No channels match “${store.search}”."
-                            store.filter == LiveFilter.Favorites -> "No favorite channels yet. Long press a channel to add it."
-                            else -> "No channels. Add a Live TV source on the server to watch channels here."
+                            store.search.isNotEmpty() -> tr("No channels match “%s”.", store.search)
+                            store.filter == LiveFilter.Favorites -> tr("No favorite channels yet. Long press a channel to add it.")
+                            else -> tr("No channels. Add a Live TV source on the server to watch channels here.")
                         },
                     )
                     else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -150,8 +151,8 @@ fun LiveScreen(asPage: Boolean) {
     sheet?.let { LiveProgramSheet(store, it, now) { sheet = null } }
     store.recordings.paddingRequest?.let { req ->
         com.strmr.mobile.ui.recordings.PaddingDialog(
-            title = "Record with padding", message = "${req.program.title} · ${req.channel.name}",
-            before = req.defaults.paddingBeforeSeconds, after = req.defaults.paddingAfterSeconds, confirm = "Record",
+            title = tr("Record with padding"), message = "${req.program.title} · ${req.channel.name}",
+            before = req.defaults.paddingBeforeSeconds, after = req.defaults.paddingAfterSeconds, confirm = tr("Record"),
             onConfirm = { b, a -> store.recordings.record(req.program, req.channel, com.strmr.tv.live.RecordingSettings(b, a)) },
             onDismiss = { store.recordings.dismissPadding() },
         )
@@ -171,12 +172,12 @@ fun LiveScreen(asPage: Boolean) {
 private fun FilterChips(store: LiveStore) {
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Accented { FilterChip(selected = store.filter == LiveFilter.All, onClick = { store.filter = LiveFilter.All }, label = { Text("All") }) }
+            Accented { FilterChip(selected = store.filter == LiveFilter.All, onClick = { store.filter = LiveFilter.All }, label = { Text(tr("All")) }) }
         }
         item {
             Accented { FilterChip(
                 selected = store.filter == LiveFilter.Favorites, onClick = { store.toggleFavoritesOnly() },
-                label = { Text("Favorites") },
+                label = { Text(tr("Favorites")) },
                 leadingIcon = { Icon(Icons.Filled.Star, contentDescription = null, tint = FavoriteYellow) },
             ) }
         }

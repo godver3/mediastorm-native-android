@@ -1,5 +1,7 @@
 package com.strmr.tv.calendar
 
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -37,14 +39,14 @@ object CalendarTimeline {
 
     /** The marker's label: "OCT 20". */
     fun activeLabel(dateKey: String): String = CalendarModel.parse(dateKey)
-        ?.format(DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()))?.uppercase(Locale.getDefault()) ?: dateKey
+        ?.format(DateTimeFormatter.ofPattern(tr("MMM d"), Locale.getDefault()))?.uppercase(Locale.getDefault()) ?: dateKey
 
     /** The day as a screen reader reads it: "Monday, October 20, 3 releases". */
     fun description(day: CalendarDay): String {
         val date: LocalDate? = CalendarModel.parse(day.key)
-        val name = date?.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())) ?: day.key
+        val name = date?.format(DateTimeFormatter.ofPattern(tr("EEEE, MMMM d"), Locale.getDefault())) ?: day.key
         return "$name, ${releaseCount(day.items.size)}"
     }
 
-    fun releaseCount(count: Int) = "$count ${if (count == 1) "release" else "releases"}"
+    fun releaseCount(count: Int) = trCount(count, "%d release", "%d releases")
 }

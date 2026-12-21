@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.search
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -109,7 +110,7 @@ fun SearchScreen() {
             Box(Modifier.widthIn(max = 640.dp).weight(1f, fill = false)) {
                 TvSearchField(
                     query, { query = SearchRanking.clamp(it) },
-                    placeholder = if (aiMode) AiSearchState.PLACEHOLDER else "Search movies, shows, genres, people…",
+                    placeholder = if (aiMode) AiSearchState.PLACEHOLDER else tr("Search movies, shows, genres, people…"),
                     onSubmit = { if (aiMode) ai.submit(query) },
                 )
             }
@@ -119,7 +120,7 @@ fun SearchScreen() {
                 modifier = Modifier.size(SearchFieldHeight),
             )
             if (aiOffered) AiToggleButton(on = aiMode, onClick = { query = ""; ai.toggle() })
-            if (aiMode) SearchPillButton("Ask AI", Icons.Default.Search, onClick = { ai.submit(query) })
+            if (aiMode) SearchPillButton(tr("Ask AI"), Icons.Default.Search, onClick = { ai.submit(query) })
         }
         Spacer(Modifier.height(8.dp))
         if (aiMode) {
@@ -142,13 +143,13 @@ fun SearchScreen() {
                     contentPadding = PaddingValues(start = if (showsRail) 28.dp else PageMargin, end = PageMargin, top = 20.dp, bottom = 32.dp),
                     header = {
                         if (!hasQuery && cards.isNotEmpty()) {
-                            fullWidth("top-ten") { Text("Top 10 Today", fontSize = 20.sp, fontWeight = FontWeight.SemiBold) }
+                            fullWidth("top-ten") { Text(tr("Top 10 Today"), fontSize = 20.sp, fontWeight = FontWeight.SemiBold) }
                         }
                         if (notice != null) {
                             fullWidth("notice") {
                                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text(notice, color = Color.White.copy(alpha = 0.7f))
-                                    OutlinedButton(onClick = state::retry) { Text("Retry") }
+                                    OutlinedButton(onClick = state::retry) { Text(tr("Retry")) }
                                 }
                             }
                         }
@@ -164,7 +165,7 @@ fun SearchScreen() {
                             fullWidth("empty") {
                                 Column(Modifier.fillMaxWidth().padding(top = 60.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Icon(Icons.Default.Search, contentDescription = null, tint = Color.White.copy(alpha = 0.3f), modifier = Modifier.size(36.dp))
-                                    Text("Enter another term to see matching titles", color = Color.White.copy(alpha = 0.6f))
+                                    Text(tr("Enter another term to see matching titles"), color = Color.White.copy(alpha = 0.6f))
                                 }
                             }
                         }
@@ -183,7 +184,7 @@ private fun searchCard(title: Title): HomeCard {
         id = title.id,
         link = HomeLink.Person(PersonRef(tmdbId.toInt(), title.name, title.poster?.url)),
         title = title.name,
-        subtitle = "Person",
+        subtitle = tr("Person"),
         posterUrl = title.poster?.url,
     )
 }
@@ -214,8 +215,8 @@ private fun CuratedSearchNotice() {
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFFFFD60A), modifier = Modifier.size(40.dp))
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Search is unavailable for this profile", fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                Text("Content is limited to the curated lists selected for this profile.", color = Color.White.copy(alpha = 0.6f))
+                Text(tr("Search is unavailable for this profile"), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                Text(tr("Content is limited to the curated lists selected for this profile."), color = Color.White.copy(alpha = 0.6f))
             }
         }
     }

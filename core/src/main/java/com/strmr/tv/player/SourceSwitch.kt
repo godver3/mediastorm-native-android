@@ -10,6 +10,7 @@ import com.strmr.tv.api.DetailsTarget
 import com.strmr.tv.api.SourceResult
 import com.strmr.tv.api.StartPoint
 import com.strmr.tv.api.TrackSelection
+import com.strmr.tv.app.tr
 
 /**
  * What Switch Source hands the coordinator: the same title at the current position, on another
@@ -140,11 +141,11 @@ object SourceSwitchRules {
         }.joinToString(" · ")
 
     fun healthLabel(state: String?): String? = when (state) {
-        "cached" -> "Cached"
-        "healthy" -> "Healthy"
-        "not_cached" -> "Not cached"
-        "unhealthy" -> "Unhealthy"
-        "pending" -> "Checking…"
+        "cached" -> tr("Cached")
+        "healthy" -> tr("Healthy")
+        "not_cached" -> tr("Not cached")
+        "unhealthy" -> tr("Unhealthy")
+        "pending" -> tr("Checking…")
         else -> null
     }
 

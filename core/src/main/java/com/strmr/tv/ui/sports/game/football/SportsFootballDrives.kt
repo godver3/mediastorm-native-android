@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports.game.football
 
+import com.strmr.tv.app.trCount
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsFootballDrive
 import com.strmr.tv.sports.SportsFootballPlay
 import com.strmr.tv.sports.SportsGame
@@ -56,8 +58,8 @@ val SportsFootballDrive.duration: String? get() = elapsed ?: summary?.duration
 /** "12 plays · 51 yards · 4:48", from what the feed sent. */
 val SportsFootballDrive.statsLine: String?
     get() = listOfNotNull(
-        playsRun?.let { if (it == 1) "1 play" else "$it plays" },
-        netYards?.let { if (abs(it) == 1) "$it yard" else "$it yards" },
+        playsRun?.let { trCount(it, "%d play", "%d plays") },
+        netYards?.let { trCount(abs(it), "%d yard", "%d yards", it) },
         duration,
     ).ifEmpty { null }?.joinToString(" · ")
 
@@ -90,8 +92,12 @@ data class SportsDriveResult(val text: String, val scoring: Boolean, val current
             val raw = drive.result.trim()
             val scoring = !current && SportsGameFormat.matches("""^(touchdown|td|field goal|fg|safety)$""", raw)
             val text = when {
-                current -> "In progress"
-                else -> mapOf("TD" to "Touchdown", "FG" to "Field goal")[raw.uppercase()] ?: raw.ifEmpty { "Result unavailable" }
+                current -> tr("In progress")
+                else -> when (raw.uppercase()) {
+                    "TD" -> tr("Touchdown")
+                    "FG" -> tr("Field goal")
+                    else -> raw.ifEmpty { tr("Result unavailable") }
+                }
             }
             return SportsDriveResult(text, scoring, current)
         }

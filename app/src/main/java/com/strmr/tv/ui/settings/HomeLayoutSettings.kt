@@ -23,6 +23,7 @@ import androidx.tv.material3.ListItem
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.strmr.tv.app.DeviceOverride
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.CardSize
 import com.strmr.tv.home.CardText
 import com.strmr.tv.home.FocusedCardPosition
@@ -55,56 +56,56 @@ fun HomeLayoutSettings() {
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 36.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            item { Text("Home Layout", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
-            item { Header("Home View") }
+            item { Text(tr("Home Layout"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
+            item { Header(tr("Home View")) }
             item {
-                Choice("View Switcher on Home", onOff(s.viewSwitcherSetting), Modifier.focusRequester(first)) { s.chooseViewSwitcher(toggle(s.viewSwitcherSetting)) }
+                Choice(tr("View Switcher on Home"), onOff(s.viewSwitcherSetting), Modifier.focusRequester(first)) { s.chooseViewSwitcher(toggle(s.viewSwitcherSetting)) }
             }
             val options = HomeLayoutOptions(s.topCarousel, s.focusedInfo)
-            item { Header("Carousel") }
+            item { Header(tr("Carousel")) }
             item {
                 // An independent carousel from one row, above the rows.
-                Choice("Top Carousel", onOff(s.topCarouselSetting)) { s.chooseTopCarousel(toggle(s.topCarouselSetting)) }
+                Choice(tr("Top Carousel"), onOff(s.topCarouselSetting)) { s.chooseTopCarousel(toggle(s.topCarouselSetting)) }
             }
             if (options.showsCarouselRow) {
                 item {
                     val rows = s.shelves
                     val chosen = rows.firstOrNull { it.id == s.carouselRow }
-                    Choice("Carousel Row", chosen?.title ?: "Default (${defaultCarouselRow(rows)})") {
+                    Choice(tr("Carousel Row"), chosen?.title ?: tr("Default (%s)", defaultCarouselRow(rows))) {
                         // Default → each of the profile's rows → Default.
                         s.chooseCarouselRow(cycleNullable(chosen, rows)?.id)
                     }
                 }
                 // The top half of the first row under the carousel's buttons.
-                item { Choice("Peek Next Row", onOff(s.peekNextRowSetting)) { s.choosePeekNextRow(toggle(s.peekNextRowSetting)) } }
+                item { Choice(tr("Peek Next Row"), onOff(s.peekNextRowSetting)) { s.choosePeekNextRow(toggle(s.peekNextRowSetting)) } }
             }
-            item { Header("Hero") }
+            item { Header(tr("Hero")) }
             item {
                 // The Classic hero: backdrop, logo, line and synopsis following the focused card.
-                Choice("Focused Title Info", onOff(s.focusedInfoSetting)) { s.chooseFocusedInfo(toggle(s.focusedInfoSetting)) }
+                Choice(tr("Focused Title Info"), onOff(s.focusedInfoSetting)) { s.chooseFocusedInfo(toggle(s.focusedInfoSetting)) }
             }
             if (options.showsHeroSize) item {
-                Choice("Hero Size", label(s.heroSize?.label, profile.heroSize.label)) {
+                Choice(tr("Hero Size"), label(s.heroSize?.label, profile.heroSize.label)) {
                     s.chooseHeroSize(cycleNullable(s.heroSize, HeroSize.entries))
                 }
             }
             // Hero text shows one shelf to a screen: Slide scrolls to the next, Swap fades to it.
             if (options.showsHeroSize && s.effectiveHeroSize.oneShelf) item {
-                Choice("Shelf Transition", s.shelfTransitionSetting.label { it.label }) {
+                Choice(tr("Shelf Transition"), s.shelfTransitionSetting.label { it.label }) {
                     s.chooseShelfTransition(nextOverride(s.shelfTransitionSetting.override, ShelfTransition.entries))
                 }
             }
             if (options.showsTextSize) item {
                 Choice(options.textSizeLabel, s.heroTextSizeSetting.label { it.label }) { s.chooseHeroTextSize(nextOverride(s.heroTextSizeSetting.override, HeroTextSize.entries)) }
             }
-            item { Header("Cards") }
+            item { Header(tr("Cards")) }
             item {
-                Choice("Focused Card Position", label(s.focusPosition?.label, profile.focusPosition.label)) {
+                Choice(tr("Focused Card Position"), label(s.focusPosition?.label, profile.focusPosition.label)) {
                     s.chooseFocusPosition(cycleNullable(s.focusPosition, FocusedCardPosition.entries))
                 }
             }
             item {
-                Choice("Card Size", label(s.cardSize?.label, CardSize.nearest(profile.cardScale).label)) {
+                Choice(tr("Card Size"), label(s.cardSize?.label, CardSize.nearest(profile.cardScale).label)) {
                     s.chooseCardSize(cycleNullable(s.cardSize, CardSize.entries))
                 }
             }
@@ -115,38 +116,38 @@ fun HomeLayoutSettings() {
                     s.chooseStyleCardSize(style, cycleNullable(chosen, CardSize.entries))
                 }
             }
-            item { Choice("Card Titles", s.cardTextSetting.label { it.label }) { s.chooseCardText(nextOverride(s.cardTextSetting.override, CardText.entries)) } }
+            item { Choice(tr("Card Titles"), s.cardTextSetting.label { it.label }) { s.chooseCardText(nextOverride(s.cardTextSetting.override, CardText.entries)) } }
             item {
-                Choice("Posters Expand on Focus", label(s.expandPosters?.let(::onOff), onOff(profile.expandPosters))) {
+                Choice(tr("Posters Expand on Focus"), label(s.expandPosters?.let(::onOff), onOff(profile.expandPosters))) {
                     s.chooseExpandPosters(when (s.expandPosters) { null -> true; true -> false; false -> null })
                 }
             }
             // Opening and folding in motion, the row gliding with it; off, they snap.
             if (s.usesExpandingPosters) item {
-                Choice("Animate Expansion", onOff(s.animateExpansionSetting)) { s.chooseAnimateExpansion(toggle(s.animateExpansionSetting)) }
+                Choice(tr("Animate Expansion"), onOff(s.animateExpansionSetting)) { s.chooseAnimateExpansion(toggle(s.animateExpansionSetting)) }
             }
             // The title's logo, line and overview on the opened card.
             if (s.usesExpandingPosters) item {
-                Choice("Show Info When Expanded", onOff(s.expandedCardInfoSetting)) { s.chooseExpandedCardInfo(toggle(s.expandedCardInfoSetting)) }
+                Choice(tr("Show Info When Expanded"), onOff(s.expandedCardInfoSetting)) { s.chooseExpandedCardInfo(toggle(s.expandedCardInfoSetting)) }
             }
-            item { Header("Continue Watching") }
+            item { Header(tr("Continue Watching")) }
             item {
                 // Default → Shown → Hidden → Default.
-                val profileShows = if (profile.excludeUpcomingFromContinue) "Hidden" else "Shown"
-                Choice("Upcoming Episodes in Continue Watching", label(s.upcomingInContinue?.let(::shownHidden), profileShows)) {
+                val profileShows = if (profile.excludeUpcomingFromContinue) tr("Hidden") else tr("Shown")
+                Choice(tr("Upcoming Episodes in Continue Watching"), label(s.upcomingInContinue?.let(::shownHidden), profileShows)) {
                     s.chooseUpcomingInContinue(when (s.upcomingInContinue) { null -> true; true -> false; false -> null })
                 }
             }
-            item { Footer(UPCOMING_IN_CONTINUE_FOOTER) }
-            if (s.shelves.isNotEmpty()) item { Header("Rows") }
+            item { Footer(upcomingInContinueFooter()) }
+            if (s.shelves.isNotEmpty()) item { Header(tr("Rows")) }
             if (s.shelves.isNotEmpty()) item(key = "row-order") {
                 val navigator = LocalNavigator.current
-                Choice("Row Order", if (s.shelfOrder.isEmpty()) "Default" else "Custom") { navigator.open(Page.RowOrder) }
+                Choice(tr("Row Order"), if (s.shelfOrder.isEmpty()) tr("Default") else tr("Custom")) { navigator.open(Page.RowOrder) }
             }
             items(s.ordered(s.shelves) { it.id }, key = { it.id }) { shelf ->
                 val hidden = s.isHidden(shelf.id)
                 val chosen = s.shelfStyles[shelf.id]
-                val value = if (hidden) "Hidden" else label(chosen?.label, s.defaultStyle(shelf.id).label)
+                val value = if (hidden) tr("Hidden") else label(chosen?.label, s.defaultStyle(shelf.id).label)
                 // Default → each style → Hidden → Default.
                 Choice(shelf.title, value) {
                     when {
@@ -176,19 +177,20 @@ private fun Footer(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(horizontal = 16.dp))
 }
 
-private const val UPCOMING_IN_CONTINUE_FOOTER =
+private fun upcomingInContinueFooter() = tr(
     "Shown keeps a show whose next episode airs within the next 7 days in Continue Watching (it stays in My Upcoming too). " +
-        "Hidden leaves it to My Upcoming. Saved on this device only."
+        "Hidden leaves it to My Upcoming. Saved on this device only.",
+)
 
-private fun shownHidden(value: Boolean) = if (value) "Shown" else "Hidden"
+private fun shownHidden(value: Boolean) = if (value) tr("Shown") else tr("Hidden")
 
 /** What Default shows: Top 10, else Trending, else the first row ([com.strmr.tv.home.CarouselPick]). */
 private fun defaultCarouselRow(rows: List<ShelfLayoutInfo>): String =
-    (rows.firstOrNull { it.id == CarouselPick.TOP_TEN } ?: rows.firstOrNull { it.id.startsWith("trending") } ?: rows.firstOrNull())?.title ?: "Top 10"
+    (rows.firstOrNull { it.id == CarouselPick.TOP_TEN } ?: rows.firstOrNull { it.id.startsWith("trending") } ?: rows.firstOrNull())?.title ?: tr("Top 10")
 
-private fun label(chosen: String?, profile: String) = chosen ?: "Default ($profile)"
+private fun label(chosen: String?, profile: String) = chosen ?: tr("Default (%s)", profile)
 
-private fun onOff(value: Boolean) = if (value) "On" else "Off"
+private fun onOff(value: Boolean) = if (value) tr("On") else tr("Off")
 
 /** A synced on / off choice's label: this device's, else "Default (the server's)". */
 private fun onOff(setting: DeviceOverride<Boolean>) = setting.label(::onOff)

@@ -1,5 +1,6 @@
 package com.strmr.tv.ui
 
+import com.strmr.tv.app.tr
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,34 +54,34 @@ fun TitleMenu(
 
     val choices = buildList {
         if (continueWatching) {
-            add(DialogChoice("Hide from Continue Watching") { act { TitleActions.hideFromContinueWatching(target) } })
-            add(DialogChoice("Set Aside") { act { TitleActions.setAside(target) } })
+            add(DialogChoice(tr("Hide from Continue Watching")) { act { TitleActions.hideFromContinueWatching(target) } })
+            add(DialogChoice(tr("Set Aside")) { act { TitleActions.setAside(target) } })
         }
-        if (SetAsideStore.contains(target)) add(DialogChoice("Remove from Set Aside") { act { TitleActions.removeFromSetAside(target) } })
-        add(DialogChoice("Manage Lists…") { CustomListsStore.picking = target })
-        add(DialogChoice(if (inWatchlist) "Remove from Watchlist" else "Add to Watchlist") {
-            scope.launch { runCatching { WatchlistStore.toggle(target) }.onFailure { onError(it.message ?: "Unknown error") } }
+        if (SetAsideStore.contains(target)) add(DialogChoice(tr("Remove from Set Aside")) { act { TitleActions.removeFromSetAside(target) } })
+        add(DialogChoice(tr("Manage Lists…")) { CustomListsStore.picking = target })
+        add(DialogChoice(if (inWatchlist) tr("Remove from Watchlist") else tr("Add to Watchlist")) {
+            scope.launch { runCatching { WatchlistStore.toggle(target) }.onFailure { onError(it.message ?: tr("Unknown error")) } }
         })
         if (HiddenItemsStore.isHidden(target)) {
-            add(DialogChoice("Unhide") { act { TitleActions.unhide(target) } })
+            add(DialogChoice(tr("Unhide")) { act { TitleActions.unhide(target) } })
         } else {
-            add(DialogChoice("Hide from this profile") { act { TitleActions.hide(target) } })
+            add(DialogChoice(tr("Hide from this profile")) { act { TitleActions.hide(target) } })
         }
         if (target.isMovie) {
             // A partly watched movie (Continue Watching) or an unknown state offers Mark as watched.
             val isWatched = watched == true
-            add(DialogChoice(if (isWatched) "Mark as unwatched" else "Mark as watched") { act { TitleActions.setMovieWatched(target, !isWatched) } })
+            add(DialogChoice(if (isWatched) tr("Mark as unwatched") else tr("Mark as watched")) { act { TitleActions.setMovieWatched(target, !isWatched) } })
         } else {
             if (episode != null) {
                 val isWatched = watched == true
-                add(DialogChoice(if (isWatched) "Mark ${episode.code} as unwatched" else "Mark ${episode.code} as watched") {
+                add(DialogChoice(if (isWatched) tr("Mark %s as unwatched", episode.code) else tr("Mark %s as watched", episode.code)) {
                     act { TitleActions.setEpisodeWatched(target, episode, !isWatched) }
                 })
             }
-            add(DialogChoice("Bulk mark as watched…") { navigator.openDetails(target, openWatchState = true) })
+            add(DialogChoice(tr("Bulk mark as watched…")) { navigator.openDetails(target, openWatchState = true) })
         }
         addAll(extra)
-        add(DialogChoice("Cancel") {})
+        add(DialogChoice(tr("Cancel")) {})
     }
     ChoiceDialog(title = card.title, choices = choices, onDismiss = onDismiss)
 }

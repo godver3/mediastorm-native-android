@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports.game.combat
 
+import com.strmr.tv.app.tr
 import androidx.compose.ui.graphics.Color
 import com.strmr.tv.sports.SportsCombatBout
 import com.strmr.tv.sports.SportsGame
@@ -34,18 +35,18 @@ object SportsCombatRules {
     fun result(
         lifecycle: SportsLifecycle, away: SportsTeam, home: SportsTeam, detail: String?, period: String?, clock: String?, hidden: Boolean,
     ): String {
-        if (hidden) return "Result hidden"
+        if (hidden) return tr("Result hidden")
         return when (lifecycle) {
-            SportsLifecycle.SCHEDULED -> "Scheduled"
-            SportsLifecycle.POSTPONED -> "Postponed"
-            SportsLifecycle.CANCELED -> "Canceled"
-            SportsLifecycle.DELAYED -> "Delayed"
+            SportsLifecycle.SCHEDULED -> tr("Scheduled")
+            SportsLifecycle.POSTPONED -> tr("Postponed")
+            SportsLifecycle.CANCELED -> tr("Canceled")
+            SportsLifecycle.DELAYED -> tr("Delayed")
             SportsLifecycle.LIVE -> listOfNotNull(period, clock).filter { it.isNotEmpty() && !SportsGameFormat.matches("^[-–—]+$", it) }
-                .joinToString(" · ").ifEmpty { "Live bout" }
+                .joinToString(" · ").ifEmpty { tr("Live bout") }
             SportsLifecycle.FINAL -> {
                 val winner = if ((away.winner == true) != (home.winner == true)) (if (away.winner == true) away else home) else null
                 val reported = detail?.trim()?.takeUnless { it.isEmpty() || SportsGameFormat.matches("^final$", it) }
-                listOf(winner?.let { "${it.name} wins" } ?: "Result not supplied", reported, period, clock)
+                listOf(winner?.let { tr("%s wins", it.name) } ?: tr("Result not supplied"), reported, period, clock)
                     .filterNot { it.isNullOrEmpty() }.joinToString(" · ")
             }
         }
@@ -85,10 +86,11 @@ object SportsCombatRules {
         fun profile(team: SportsTeam) = page.detail.fighterProfiles.firstOrNull { it.id == team.id }
         val away = profile(page.game.awayTeam)
         val home = profile(page.game.homeTeam)
-        return listOf("Height", "Reach", "Weight", "Stance").mapNotNull { label ->
+        // The profile's own labels (English, from the server) look the values up; the row shows the translation.
+        return listOf("Height" to tr("Height"), "Reach" to tr("Reach"), "Weight" to tr("Weight"), "Stance" to tr("Stance")).mapNotNull { (label, shown) ->
             val a = away?.value(label)?.ifEmpty { null }
             val h = home?.value(label)?.ifEmpty { null }
-            if (a == null && h == null) null else TapeRow(label, a, h)
+            if (a == null && h == null) null else TapeRow(shown, a, h)
         }
     }
 }

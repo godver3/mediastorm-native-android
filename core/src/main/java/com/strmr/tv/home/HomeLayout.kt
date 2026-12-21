@@ -11,16 +11,24 @@ import com.strmr.tv.app.OverrideCodec
 import com.strmr.tv.app.ServerUI
 import com.strmr.tv.app.deviceOverride
 import com.strmr.tv.app.serverEnum
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 
 /** Log tag area for the Home carousel (`adb logcat -s strmr.HomeCarousel`). */
 const val CAROUSEL_LOG = "HomeCarousel"
 
 /** Where the focused card sits in a Home row once it has scrolled to it (`homeShelfFocusModel`). */
-enum class FocusedCardPosition(val label: String) { LEFT("Left"), CENTER("Center"), RIGHT("Right") }
+enum class FocusedCardPosition(private val english: String) {
+    LEFT(trMark("Left")), CENTER(trMark("Center")), RIGHT(trMark("Right"));
+
+    val label: String get() = tr(english)
+}
 
 /** How much the hero (logo, line, overview) says above the focused row. */
-enum class HeroSize(val label: String) {
-    FULL("Full"), COMPACT("Compact"), MINIMAL("Minimal"), OFF("Off");
+enum class HeroSize(private val english: String) {
+    FULL(trMark("Full")), COMPACT(trMark("Compact")), MINIMAL(trMark("Minimal")), OFF(trMark("Off"));
+
+    val label: String get() = tr(english)
 
     /**
      * Focused Title Info is one shelf to a screen: the hero's text over the focused row alone, on
@@ -35,19 +43,29 @@ enum class HeroSize(val label: String) {
     }
 }
 
-enum class HeroTextSize(val label: String, val scale: Float) { SMALL("Small", 0.85f), MEDIUM("Medium", 1f), LARGE("Large", 1.15f) }
+enum class HeroTextSize(private val english: String, val scale: Float) {
+    SMALL(trMark("Small"), 0.85f), MEDIUM(trMark("Medium"), 1f), LARGE(trMark("Large"), 1.15f);
+
+    val label: String get() = tr(english)
+}
 
 /**
  * How Focused Title Info, one shelf to a screen, moves between shelves (and from the
  * carousel's controls into the first one): the rows scroll, or the page fades out, the next shelf
  * takes the place and it fades back in.
  */
-enum class ShelfTransition(val label: String) { SLIDE("Slide"), SWAP("Swap") }
+enum class ShelfTransition(private val english: String) {
+    SLIDE(trMark("Slide")), SWAP(trMark("Swap"));
 
-enum class CardSize(val label: String, val scale: Double) {
-    SMALL("Small", 0.6), MEDIUM("Medium", 0.8), LARGE("Large", 1.0),
+    val label: String get() = tr(english)
+}
+
+enum class CardSize(private val english: String, val scale: Double) {
+    SMALL(trMark("Small"), 0.6), MEDIUM(trMark("Medium"), 0.8), LARGE(trMark("Large"), 1.0),
     /** About 1.25 × Large: a 169 dp poster (tvOS 225 × 338 pt). */
-    EXTRA_LARGE("Extra Large", 1.25);
+    EXTRA_LARGE(trMark("Extra Large"), 1.25);
+
+    val label: String get() = tr(english)
 
     companion object {
         fun nearest(scale: Double) = entries.minBy { kotlin.math.abs(it.scale - scale) }
@@ -58,22 +76,27 @@ enum class CardSize(val label: String, val scale: Double) {
  * Where a card's title and its year / episode line go: under the card, over
  * its bottom edge on a gradient (Expo's `showLandscapeTextOverlay` look), or nowhere.
  */
-enum class CardText(val label: String) {
-    BELOW("Below"), OVERLAY("Overlay"),
+enum class CardText(private val english: String) {
+    BELOW(trMark("Below")), OVERLAY(trMark("Overlay")),
     /** Over 16:9 cards only (landscape rows and posters opened on focus); posters stay bare. */
-    OVERLAY_WIDE("Overlay on Expanded"),
-    NONE("None");
+    OVERLAY_WIDE(trMark("Overlay on Expanded")),
+    NONE(trMark("None"));
+
+    val label: String get() = tr(english)
 
     /** Whether a card drawing its 16:9 art ([wide]) or its poster puts the text over it. */
     fun overlays(wide: Boolean) = this == OVERLAY || (this == OVERLAY_WIDE && wide)
 }
 
 /** How a Home row draws its cards. */
-enum class ShelfStyle(val label: String, val cardSizeLabel: String) {
-    POSTER("Poster", "Poster Cards"),
+enum class ShelfStyle(private val english: String, private val englishCardSize: String) {
+    POSTER(trMark("Poster"), trMark("Poster Cards")),
     /** The focused poster opens to a 16:9 card with the title's backdrop (`tvLandscapeOnFocus`). */
-    EXPANDING_POSTER("Poster, Expands on Focus", "Expanding Poster Cards"),
-    LANDSCAPE("Landscape", "Landscape Cards");
+    EXPANDING_POSTER(trMark("Poster, Expands on Focus"), trMark("Expanding Poster Cards")),
+    LANDSCAPE(trMark("Landscape"), trMark("Landscape Cards"));
+
+    val label: String get() = tr(english)
+    val cardSizeLabel: String get() = tr(englishCardSize)
 
     companion object {
         /** Shelves the Expo TV home draws landscape; the rest are posters. */
@@ -128,9 +151,9 @@ data class HomeLayoutOptions(val topCarousel: Boolean, val focusedInfo: Boolean)
     /** Hero Text Size scales the Focused Title Info and the carousel's text. */
     val showsTextSize get() = topCarousel || focusedInfo
     val textSizeLabel get() = when {
-        topCarousel && focusedInfo -> "Hero & Carousel Text Size"
-        topCarousel -> "Carousel Text Size"
-        else -> "Hero Text Size"
+        topCarousel && focusedInfo -> tr("Hero & Carousel Text Size")
+        topCarousel -> tr("Carousel Text Size")
+        else -> tr("Hero Text Size")
     }
 }
 

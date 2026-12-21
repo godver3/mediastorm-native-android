@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports.standings
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,19 +66,19 @@ fun SportsLeagueStandings(
     val data = state.standings
     val table = state.table
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SportsSectionHeading("Standings")
-        if (data == null && !state.failed) SportsNotice("Loading standings", "Fetching the provider's league table.", loading = true)
+        SportsSectionHeading(tr("Standings"))
+        if (data == null && !state.failed) SportsNotice(tr("Loading standings"), tr("Fetching the provider's league table."), loading = true)
         if (state.failed || data?.delayed == true) {
             SportsNotice(
-                if (data?.groups.isNullOrEmpty()) "Standings unavailable" else "Standings updates delayed",
-                data?.reason?.ifEmpty { null } ?: "Any displayed table is from the last successful update.",
+                if (data?.groups.isNullOrEmpty()) tr("Standings unavailable") else tr("Standings updates delayed"),
+                data?.reason?.ifEmpty { null } ?: tr("Any displayed table is from the last successful update."),
                 onRetry = state::retry,
             )
         }
         if (table != null) {
             Column {
-                Text("${table.seasonLabel} · Provider table season ${table.season}", fontSize = 12.sp, color = SportsMuted)
-                Text("Season tables are independent of the selected event date.", fontSize = 12.sp, color = SportsMuted)
+                Text(tr("%s · Provider table season %d", table.seasonLabel, table.season), fontSize = 12.sp, color = SportsMuted)
+                Text(tr("Season tables are independent of the selected event date."), fontSize = 12.sp, color = SportsMuted)
             }
             if (data!!.groups.size > 1) {
                 OutlinedButton(onClick = { picking = true }) {
@@ -89,13 +90,13 @@ fun SportsLeagueStandings(
             SportsStandings.leader(table)?.let { Leader(it, table) }
             Table(state, table, fixtureTeamIds, selectedTeamId, onTeamSelect)
             Text(
-                if (fixtureTeamIds.isNotEmpty()) "Marked teams have games in this selection. Select a row for full statistics."
-                else "Select a row for full supplied statistics.",
+                if (fixtureTeamIds.isNotEmpty()) tr("Marked teams have games in this selection. Select a row for full statistics.")
+                else tr("Select a row for full supplied statistics."),
                 fontSize = 12.sp, color = SportsMuted,
             )
         }
         data?.updatedAt?.let(::parseInstant)?.let {
-            Text("${data.source.ifEmpty { "ESPN" }} · Checked ${SportsRaceFormat.date(it)}", fontSize = 12.sp, color = SportsMuted)
+            Text(tr("%s · Checked %s", data.source.ifEmpty { "ESPN" }, SportsRaceFormat.date(it)), fontSize = 12.sp, color = SportsMuted)
         }
     }
     val groups = data?.groups.orEmpty()
@@ -129,7 +130,7 @@ private fun Table(
     val columns = SportsStandings.columns(state.league, table)
     SportsPanel(title = null) {
         Row(Modifier.padding(horizontal = 10.dp)) {
-            SportsColumnHeading("Team / Competitor", Modifier.weight(1f))
+            SportsColumnHeading(tr("Team / Competitor"), Modifier.weight(1f))
             columns.forEach {
                 Box(Modifier.width(columnWidth(it.key)), contentAlignment = Alignment.CenterEnd) { SportsColumnHeading(it.label) }
             }
@@ -160,7 +161,7 @@ private fun Table(
             }
             if (open && onTeamSelect != null && row.kind == "team") {
                 OutlinedButton(onClick = { onTeamSelect(row) }, modifier = Modifier.padding(start = 10.dp, bottom = 4.dp)) {
-                    Text("Show ${row.abbreviation?.ifEmpty { null } ?: row.name} Games")
+                    Text(tr("Show %s Games", row.abbreviation?.ifEmpty { null } ?: row.name))
                 }
             }
         }

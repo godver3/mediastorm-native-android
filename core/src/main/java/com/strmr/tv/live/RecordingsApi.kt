@@ -2,6 +2,7 @@ package com.strmr.tv.live
 
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.ApiError
+import com.strmr.tv.app.tr
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.put
 
@@ -81,7 +82,7 @@ suspend fun ApiClient.startRecordingHls(recording: Recording, title: String): Li
         put("title", title)
     }
     val start = send<HlsStart>("GET", "/api/video/hls/start", q, timeoutMs = 60_000)
-    val path = start.playlistUrl?.ifEmpty { null } ?: throw ApiError.NotReady("The server did not return a playlist for this recording")
+    val path = start.playlistUrl?.ifEmpty { null } ?: throw ApiError.NotReady(tr("The server did not return a playlist for this recording"))
     com.strmr.tv.app.AppLog.i("Recordings", "growing HLS session ${start.sessionId} (growing=${start.growing})")
     return LiveStream(mediaUrl(path), start.sessionId)
 }

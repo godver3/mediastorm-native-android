@@ -45,6 +45,7 @@ import com.strmr.mobile.ui.components.CardBadgeView
 import com.strmr.tv.api.Artwork
 import com.strmr.tv.api.Rating
 import com.strmr.tv.api.ServerArtwork
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.details.DetailsModel
 import com.strmr.tv.ui.details.ReleaseDates
 import com.strmr.tv.ui.details.RatingStyle
@@ -123,7 +124,7 @@ fun DetailsInfo(model: DetailsModel, error: String?) {
             Text(
                 overview, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = if (expanded) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().animateContentSize().clickable(onClickLabel = if (expanded) "Show less" else "Show more") {
+                modifier = Modifier.fillMaxWidth().animateContentSize().clickable(onClickLabel = if (expanded) tr("Show less") else tr("Show more")) {
                     expanded = !expanded
                 },
             )

@@ -3,6 +3,8 @@ package com.strmr.tv.calendar
 import com.strmr.tv.api.CastMember
 import com.strmr.tv.api.DetailsTarget
 import com.strmr.tv.api.episodeCode
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import com.strmr.tv.home.CalendarItem
 import java.time.LocalDate
 import java.time.LocalTime
@@ -22,13 +24,15 @@ enum class CalendarSource(val raw: String?) {
 }
 
 /** The TV navigation rail's entries (`CALENDAR_NAV_ITEMS`): each a filter and a source. */
-enum class CalendarCategory(val label: String, val filter: CalendarFilter, val source: CalendarSource) {
-    ALL("All", CalendarFilter.ALL, CalendarSource.ALL),
+enum class CalendarCategory(private val english: String, val filter: CalendarFilter, val source: CalendarSource) {
+    ALL(trMark("All"), CalendarFilter.ALL, CalendarSource.ALL),
     TV("TV", CalendarFilter.SERIES, CalendarSource.ALL),
-    MOVIES("Movies", CalendarFilter.MOVIES, CalendarSource.ALL),
-    TRENDING("Trending", CalendarFilter.ALL, CalendarSource.TRENDING),
-    WATCHLIST("Watchlist", CalendarFilter.ALL, CalendarSource.WATCHLIST),
-    TOP("Top", CalendarFilter.ALL, CalendarSource.TOP_TRENDING),
+    MOVIES(trMark("Movies"), CalendarFilter.MOVIES, CalendarSource.ALL),
+    TRENDING(trMark("Trending"), CalendarFilter.ALL, CalendarSource.TRENDING),
+    WATCHLIST(trMark("Watchlist"), CalendarFilter.ALL, CalendarSource.WATCHLIST),
+    TOP(trMark("Top"), CalendarFilter.ALL, CalendarSource.TOP_TRENDING);
+
+    val label: String get() = tr(english)
 }
 
 /** One day of the feed: its `YYYY-MM-DD` key and releases in air-time order. */
@@ -150,23 +154,23 @@ object CalendarModel {
     /** The panel's line under the title: "S2 E5  ·  Released 2024  ·  TV-MA  ·  Airs at 9:00 PM". */
     fun metadataLine(d: CalendarItemDetail): String = listOfNotNull(
         d.episodeLabel,
-        d.year?.let { "Released $it" },
+        d.year?.let { tr("Released %d", it) },
         d.certification.nonBlank()?.trim(),
-        d.airTime.nonBlank()?.let { "Airs at ${it.trim()}" },
+        d.airTime.nonBlank()?.let { tr("Airs at %s", it.trim()) },
     ).joinToString(SEPARATOR)
 
     /** The line under a poster: the episode code, or a movie's release type. */
     fun posterMetadata(item: CalendarItem): String = when {
         item.isMovie -> item.releaseType.nonBlank()?.let(::formatReleaseType).orEmpty()
-        (item.seasonNumber ?: 0) <= 0 || (item.episodeNumber ?: 0) <= 0 -> "Episode"
+        (item.seasonNumber ?: 0) <= 0 || (item.episodeNumber ?: 0) <= 0 -> tr("Episode")
         else -> episodeCode(item.seasonNumber!!, item.episodeNumber!!)
     }
 
     fun summary(item: CalendarItem): String = item.episodeOverview.nonBlank()?.trim()
         ?: item.overview.nonBlank()?.trim()
-        ?: item.network.nonBlank()?.let { "Airs on $it." }
-        ?: if (item.isMovie) item.releaseType.nonBlank()?.let { "${formatReleaseType(it)} release." } ?: "Movie release."
-        else "Episode details will appear when they are available."
+        ?: item.network.nonBlank()?.let { tr("Airs on %s.", it) }
+        ?: if (item.isMovie) item.releaseType.nonBlank()?.let { tr("%s release.", formatReleaseType(it)) } ?: tr("Movie release.")
+        else tr("Episode details will appear when they are available.")
 
     /** What Select opens: the title's details page (the home calendar row's target). */
     fun target(item: CalendarItem): DetailsTarget = DetailsTarget(
@@ -184,20 +188,20 @@ object CalendarModel {
     fun dayHeading(key: String, today: LocalDate = LocalDate.now()): String {
         val date = parse(key) ?: return key
         return when (date) {
-            today -> "Today"
-            today.plusDays(1) -> "Tomorrow"
-            today.minusDays(1) -> "Yesterday"
+            today -> tr("Today")
+            today.plusDays(1) -> tr("Tomorrow")
+            today.minusDays(1) -> tr("Yesterday")
             else -> date.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault()))
         }
     }
 
     /** "Monday, October 20": a day section's heading. */
     fun fullDayHeading(key: String): String =
-        parse(key)?.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())) ?: key
+        parse(key)?.format(DateTimeFormatter.ofPattern(tr("EEEE, MMMM d"), Locale.getDefault())) ?: key
 
     /** `HH:MM` as the locale shows it ("9:00 PM"); "All day" without one. */
     fun formatTime(time: String?): String {
-        if (time.isNullOrEmpty()) return "All day"
+        if (time.isNullOrEmpty()) return tr("All day")
         val parts = time.split(":")
         val hour = parts.getOrNull(0)?.toIntOrNull()
         val minute = parts.getOrNull(1)?.toIntOrNull()

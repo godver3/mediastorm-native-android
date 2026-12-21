@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.strmr.mobile.player.PlayerPrefs
 import com.strmr.tv.api.Artwork
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.MenuChoice
 import com.strmr.tv.player.PlayerController
 import com.strmr.tv.player.speedLabel
@@ -56,17 +57,17 @@ fun SettingsSheet(controller: PlayerController, ui: PlayerUiState, tablet: Boole
     val speed by controller.speed.collectAsState()
     val live = controller.session.isLive
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-        SheetTitle("Settings")
-        if (!live) SettingRow(Icons.Filled.Speed, "Playback Speed", speedLabel(speed)) { ui.sheet = PlayerSheet.SPEED }
-        SettingRow(Icons.Filled.AspectRatio, "Aspect Ratio", aspectMode.title) { ui.sheet = PlayerSheet.ASPECT }
-        if (switchable(controller)) SettingRow(Icons.Filled.SwapHoriz, "Switch Source", controller.session.releaseName) { ui.sheet = PlayerSheet.SOURCES }
-        SettingRow(Icons.Filled.Info, if (live) "Channel Info" else "Stream Info", null) { ui.sheet = PlayerSheet.INFO }
+        SheetTitle(tr("Settings"))
+        if (!live) SettingRow(Icons.Filled.Speed, tr("Playback Speed"), speedLabel(speed)) { ui.sheet = PlayerSheet.SPEED }
+        SettingRow(Icons.Filled.AspectRatio, tr("Aspect Ratio"), aspectMode.title) { ui.sheet = PlayerSheet.ASPECT }
+        if (switchable(controller)) SettingRow(Icons.Filled.SwapHoriz, tr("Switch Source"), controller.session.releaseName) { ui.sheet = PlayerSheet.SOURCES }
+        SettingRow(Icons.Filled.Info, if (live) tr("Channel Info") else tr("Stream Info"), null) { ui.sheet = PlayerSheet.INFO }
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         // A tablet always turns with the device.
-        if (!tablet) SettingRow(Icons.Filled.ScreenRotation, if (PlayerPrefs.trailerPlaying) "Trailer Orientation" else "Player Orientation", PlayerPrefs.current.title) { ui.sheet = PlayerSheet.ORIENTATION }
+        if (!tablet) SettingRow(Icons.Filled.ScreenRotation, if (PlayerPrefs.trailerPlaying) tr("Trailer Orientation") else tr("Player Orientation"), PlayerPrefs.current.title) { ui.sheet = PlayerSheet.ORIENTATION }
         ListItem(
-            headlineContent = { Text("Background Audio") },
-            supportingContent = { Text("Keep playing when you leave the app") },
+            headlineContent = { Text(tr("Background Audio")) },
+            supportingContent = { Text(tr("Keep playing when you leave the app")) },
             leadingContent = { Icon(Icons.Filled.Headphones, contentDescription = null) },
             trailingContent = { Accented { Switch(checked = PlayerPrefs.backgroundAudio, onCheckedChange = { PlayerPrefs.backgroundAudio = it }) } },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -96,10 +97,10 @@ private fun SettingRow(icon: ImageVector, title: String, value: String?, onClick
 @Composable
 fun OrientationSheet(onDone: () -> Unit) {
     val choices = PlayerPrefs.Orientation.entries.map { o ->
-        MenuChoice(o.title, if (o == PlayerPrefs.Orientation.DEVICE) "Turns with the phone" else null,
+        MenuChoice(o.title, if (o == PlayerPrefs.Orientation.DEVICE) tr("Turns with the phone") else null,
                    selected = o == PlayerPrefs.current) { PlayerPrefs.current = o; onDone() }
     }
-    ChoiceSheet("Player Orientation", choices, "")
+    ChoiceSheet(tr("Player Orientation"), choices, "")
 }
 
 /**
@@ -144,7 +145,7 @@ fun InfoSheet(controller: PlayerController) {
             Row(Modifier.fillMaxWidth()) {
                 Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                      modifier = Modifier.width(120.dp))
-                Text(value, style = MaterialTheme.typography.bodyMedium, maxLines = if (label == "File") 3 else 2,
+                Text(value, style = MaterialTheme.typography.bodyMedium, maxLines = if (label == tr("File")) 3 else 2,
                      overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             }
         }

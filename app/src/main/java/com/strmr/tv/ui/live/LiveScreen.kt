@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.live
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.search.TvSearchField
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -140,7 +141,7 @@ fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
                 OutlinedButton(onClick = {
                     guideMode = !guideMode
                     com.strmr.tv.live.LivePrefs.tvGuideMode.override = guideMode
-                }) { Text(if (guideMode) "Guide" else "Channels") }
+                }) { Text(if (guideMode) tr("Guide") else tr("Channels")) }
             }
             OutlinedButton(onClick = { picker = Picker.FILTER }, modifier = Modifier.focusRequester(filterFocus)) {
                 Text(store.filter.label, maxLines = 1)
@@ -150,21 +151,21 @@ fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
             IconButton(onClick = { store.toggleFavoritesOnly() }) {
                 Icon(
                     if (favoritesOnly) Icons.Filled.Star else AppIcons.StarBorder,
-                    contentDescription = if (favoritesOnly) "Show All Channels" else "Show Favorites Only",
+                    contentDescription = if (favoritesOnly) tr("Show All Channels") else tr("Show Favorites Only"),
                     tint = if (favoritesOnly) Color(0xFFFFD60A) else Color.Unspecified,
                 )
             }
             if (store.sources.size > 1) {
                 OutlinedButton(onClick = { picker = Picker.SOURCE }) {
-                    Text(store.sources.firstOrNull { it.id == store.sourceId }?.name ?: "All Sources", maxLines = 1)
+                    Text(store.sources.firstOrNull { it.id == store.sourceId }?.name ?: tr("All Sources"), maxLines = 1)
                 }
             }
             Box(Modifier.width(260.dp)) {
-                TvSearchField(search, { search = it; store.setSearchText(it) }, placeholder = "Search channels")
+                TvSearchField(search, { search = it; store.setSearchText(it) }, placeholder = tr("Search channels"))
             }
             Spacer(Modifier.weight(1f))
-            store.total?.let { Text("$it channels", color = Color.White.copy(alpha = 0.6f), maxLines = 1) }
-            if (pick == null) IconButton(onClick = { picker = Picker.MORE }) { Icon(Icons.Filled.MoreVert, contentDescription = "More Options") }
+            store.total?.let { Text(tr("%d channels", it), color = Color.White.copy(alpha = 0.6f), maxLines = 1) }
+            if (pick == null) IconButton(onClick = { picker = Picker.MORE }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("More Options")) }
         }
         val error = pick?.error ?: store.actionError
         if (error != null) {
@@ -181,9 +182,9 @@ fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
             store.loadError != null -> Message(store.loadError!!)
             store.total != null && !store.isLoading -> Message(
                 when {
-                    store.search.isNotEmpty() -> "No channels match “${store.search}”."
-                    store.filter == LiveFilter.Favorites -> "No favorite channels yet. Long press a channel to add it."
-                    else -> "No channels."
+                    store.search.isNotEmpty() -> tr("No channels match “%s”.", store.search)
+                    store.filter == LiveFilter.Favorites -> tr("No favorite channels yet. Long press a channel to add it.")
+                    else -> tr("No channels.")
                 },
             )
             else -> Box(Modifier.fillMaxWidth().padding(top = 60.dp), contentAlignment = Alignment.Center) {
@@ -209,7 +210,7 @@ fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
             val names = fixed.map { it.label } + store.categories
             val selected = (fixed.indexOf(store.filter).takeIf { it >= 0 }?.let { setOf(it) }
                 ?: store.categories.indices.filter { store.categories[it] in store.filter.categories }.map { it + fixed.size }.toSet())
-            MultiPickerDialog("Channels", names, selected, onToggle = { i ->
+            MultiPickerDialog(tr("Channels"), names, selected, onToggle = { i ->
                 if (i < fixed.size) {
                     picker = null
                     if (fixed[i] != store.filter) store.filter = fixed[i]
@@ -220,24 +221,24 @@ fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
         }
         Picker.SOURCE -> {
             val ids = listOf<String?>(null) + store.sources.map { it.id }
-            PickerDialog("Source", listOf("All Sources") + store.sources.map { it.name }, ids.indexOf(store.sourceId),
+            PickerDialog(tr("Source"), listOf(tr("All Sources")) + store.sources.map { it.name }, ids.indexOf(store.sourceId),
                          onPick = { store.sourceId = ids[it] }, onDismiss = { picker = null })
         }
         Picker.MORE -> {
             // The last multiscreen on this device, for this profile.
             val saved = remember { MultiscreenPrefs.saved(ApiClient.profileId) }
             ChoiceDialog(
-                title = "Live TV",
+                title = tr("Live TV"),
                 choices = listOfNotNull(
-                    DialogChoice(if (store.showHidden) "Hide Hidden Channels" else "Show Hidden Channels") { store.showHidden = !store.showHidden },
+                    DialogChoice(if (store.showHidden) tr("Hide Hidden Channels") else tr("Show Hidden Channels")) { store.showHidden = !store.showHidden },
                     // The guide plays the focused channel in its info panel (off by default, this device).
-                    DialogChoice(if (com.strmr.tv.live.LivePrefs.guidePreview) "Turn Off Guide Preview" else "Turn On Guide Preview") {
+                    DialogChoice(if (com.strmr.tv.live.LivePrefs.guidePreview) tr("Turn Off Guide Preview") else tr("Turn On Guide Preview")) {
                         com.strmr.tv.live.LivePrefs.guidePreview = !com.strmr.tv.live.LivePrefs.guidePreview
                     },
                     if (com.strmr.tv.live.LivePrefs.guidePreview) {
                         // Standard → Large → Largest → Standard.
                         val prefs = com.strmr.tv.live.LivePrefs
-                        DialogChoice("Guide Preview Size: " + when { prefs.guidePreviewLargest -> "Largest"; prefs.guidePreviewLarge -> "Large"; else -> "Standard" }) {
+                        DialogChoice(when { prefs.guidePreviewLargest -> tr("Guide Preview Size: Largest"); prefs.guidePreviewLarge -> tr("Guide Preview Size: Large"); else -> tr("Guide Preview Size: Standard") }) {
                             prefs.guidePreviewSetting.override = when {
                                 prefs.guidePreviewLargest -> com.strmr.tv.live.LivePrefs.GuidePreview.SMALL
                                 prefs.guidePreviewLarge -> com.strmr.tv.live.LivePrefs.GuidePreview.LARGEST
@@ -245,11 +246,11 @@ fun LiveScreen(pick: LivePick? = null, sharedStore: LiveStore? = null) {
                             }
                         }
                     } else null,
-                    DialogChoice(if (store.epgEnabled == true) "Refresh Guide & Channels" else "Refresh Channels") { scope.launch { store.refresh() } },
-                    DialogChoice("Recordings") { navigator.open(Page.Recordings) },
-                    saved?.let { DialogChoice("Resume multiscreen") { MultiscreenLauncher.resume(it) } },
-                    DialogChoice("Multiscreen") { MultiscreenLauncher.open() },
-                    DialogChoice("Cancel") {},
+                    DialogChoice(if (store.epgEnabled == true) tr("Refresh Guide & Channels") else tr("Refresh Channels")) { scope.launch { store.refresh() } },
+                    DialogChoice(tr("Recordings")) { navigator.open(Page.Recordings) },
+                    saved?.let { DialogChoice(tr("Resume multiscreen")) { MultiscreenLauncher.resume(it) } },
+                    DialogChoice(tr("Multiscreen")) { MultiscreenLauncher.open() },
+                    DialogChoice(tr("Cancel")) {},
                 ),
                 onDismiss = { picker = null },
             )

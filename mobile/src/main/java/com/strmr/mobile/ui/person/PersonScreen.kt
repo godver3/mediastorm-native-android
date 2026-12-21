@@ -43,6 +43,7 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.PersonDetails
 import com.strmr.tv.api.PersonRef
 import com.strmr.tv.api.person
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.HomeCard
 
 /**
@@ -61,7 +62,7 @@ fun PersonScreen(person: PersonRef) {
             details = loaded.copy(filmography = loaded.filmography?.distinctBy { it.id })
             loadError = null
         } catch (e: Exception) {
-            if (details == null) loadError = e.message ?: "Couldn't load this person."
+            if (details == null) loadError = e.message ?: tr("Couldn't load this person.")
         }
     }
     val titles = details?.filmography.orEmpty().map(HomeCard::from)
@@ -82,8 +83,8 @@ fun PersonScreen(person: PersonRef) {
                     when {
                         loadError != null -> Text(loadError!!, color = MaterialTheme.colorScheme.error)
                         details == null -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                        titles.isEmpty() -> Text("No titles found.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        else -> Text("Known For", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        titles.isEmpty() -> Text(tr("No titles found."), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        else -> Text(tr("Known For"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -110,7 +111,7 @@ private fun Header(info: PersonDetails.Person?, ref: PersonRef) {
                 Text(
                     it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = if (expanded) Int.MAX_VALUE else 6, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.animateContentSize().clickable(onClickLabel = if (expanded) "Show less" else "Show more") { expanded = !expanded },
+                    modifier = Modifier.animateContentSize().clickable(onClickLabel = if (expanded) tr("Show less") else tr("Show more")) { expanded = !expanded },
                 )
             }
         }

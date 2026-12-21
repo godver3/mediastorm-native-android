@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports.game
 
+import com.strmr.tv.app.trKey
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsPlay
 
 /**
@@ -28,12 +30,12 @@ data class SportsPlayFeed(
     fun label(filter: Filter): String {
         val goals = kind == SportsKind.SOCCER || kind == SportsKind.HOCKEY
         return when (filter) {
-            Filter.ALL -> if (kind == SportsKind.SOCCER) "All Key Events" else "All Plays"
-            Filter.SCORING -> if (goals) "Goals" else "Scoring Plays"
-            Filter.CARDS -> "Cards"
-            Filter.SUBSTITUTIONS -> "Substitutions"
-            Filter.PENALTIES -> "Penalties"
-            Filter.SHOTS -> "Shots"
+            Filter.ALL -> if (kind == SportsKind.SOCCER) tr("All Key Events") else tr("All Plays")
+            Filter.SCORING -> if (goals) tr("Goals") else tr("Scoring Plays")
+            Filter.CARDS -> trKey("soccer.cards", "Cards")
+            Filter.SUBSTITUTIONS -> tr("Substitutions")
+            Filter.PENALTIES -> tr("Penalties")
+            Filter.SHOTS -> tr("Shots")
         }
     }
 
@@ -58,13 +60,13 @@ data class SportsPlayFeed(
     val summary: String
         get() {
             val count = visible.size
-            if (pageCount == 1) return "Newest first · $count ${if (kind == SportsKind.SOCCER) "key events" else "plays"}"
+            if (pageCount == 1) return if (kind == SportsKind.SOCCER) tr("Newest first · %d key events", count) else tr("Newest first · %d plays", count)
             val first = currentPage * PAGE_SIZE + 1
-            return "Newest first · $first–${minOf(first + PAGE_SIZE - 1, count)} of $count"
+            return tr("Newest first · %d–%d of %d", first, minOf(first + PAGE_SIZE - 1, count), count)
         }
 
     val emptyText: String
-        get() = if (filter == Filter.SCORING) "No scoring plays in the loaded feed." else "No plays in the loaded feed."
+        get() = if (filter == Filter.SCORING) tr("No scoring plays in the loaded feed.") else tr("No plays in the loaded feed.")
 
     private fun matches(play: SportsPlay): Boolean {
         val event = SportsEventKind.of(play.title)

@@ -55,6 +55,7 @@ import com.strmr.mobile.downloads.DownloadItem.Status
 import com.strmr.mobile.downloads.DownloadStorage
 import com.strmr.mobile.downloads.Downloads
 import com.strmr.tv.api.Artwork
+import com.strmr.tv.app.tr
 
 /**
  * One download in the list (the iPhone app's `MobileDownloadRow`): the poster, the title (an
@@ -103,15 +104,15 @@ fun DownloadMenuItems(item: DownloadItem, prompts: DownloadPrompts, close: () ->
     fun entry(label: String, icon: ImageVector, action: () -> Unit) =
         DropdownMenuItem(text = { Text(label) }, leadingIcon = { Icon(icon, null) }, onClick = { close(); action() })
     when (item.status) {
-        Status.COMPLETED -> entry("Play", Icons.Filled.PlayCircle) { prompts.play(item) }
-        Status.DOWNLOADING, Status.PENDING -> entry("Pause", Icons.Outlined.PauseCircle) { Downloads.pause(item.id) }
-        Status.PAUSED -> entry("Resume", Icons.Outlined.Download) { Downloads.resume(item.id) }
-        Status.FAILED -> entry("Retry", Icons.Outlined.Refresh) { Downloads.resume(item.id) }
+        Status.COMPLETED -> entry(tr("Play"), Icons.Filled.PlayCircle) { prompts.play(item) }
+        Status.DOWNLOADING, Status.PENDING -> entry(tr("Pause"), Icons.Outlined.PauseCircle) { Downloads.pause(item.id) }
+        Status.PAUSED -> entry(tr("Resume"), Icons.Outlined.Download) { Downloads.resume(item.id) }
+        Status.FAILED -> entry(tr("Retry"), Icons.Outlined.Refresh) { Downloads.resume(item.id) }
     }
     item.releaseName?.let {
         DropdownMenuItem(text = { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2) }, enabled = false, onClick = {})
     }
-    entry(if (item.isActive) "Cancel Download" else "Delete Download", Icons.Outlined.Delete) { prompts.confirmDelete(item) }
+    entry(if (item.isActive) tr("Cancel Download") else tr("Delete Download"), Icons.Outlined.Delete) { prompts.confirmDelete(item) }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -148,7 +149,7 @@ private fun DownloadListItem(
 private fun StatusLine(item: DownloadItem) {
     when (item.status) {
         Status.COMPLETED -> Text("✓ " + DownloadFormat.bytes(item.expectedBytes), style = MaterialTheme.typography.bodySmall)
-        Status.FAILED -> Text(item.errorMessage ?: "Download failed", style = MaterialTheme.typography.bodySmall,
+        Status.FAILED -> Text(item.errorMessage ?: tr("Download failed"), style = MaterialTheme.typography.bodySmall,
                               color = MaterialTheme.colorScheme.error, maxLines = 2)
         else -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Accented { LinearProgressIndicator(
@@ -197,7 +198,7 @@ private fun DeleteBackground() {
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 24.dp),
         contentAlignment = Alignment.CenterEnd,
     ) {
-        Icon(Icons.Outlined.Delete, "Delete", tint = MaterialTheme.colorScheme.onErrorContainer)
+        Icon(Icons.Outlined.Delete, tr("Delete"), tint = MaterialTheme.colorScheme.onErrorContainer)
     }
 }
 

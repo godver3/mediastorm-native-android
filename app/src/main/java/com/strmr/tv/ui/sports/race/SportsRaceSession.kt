@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports.race
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,19 +43,18 @@ fun SportsRaceSessionResults(state: SportsRacePageState, telemetry: List<SportsF
     }
     val all = detail.participants
     val entries = state.entries
-    val noun = if (detail.riders) "rider" else "driver"
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val broadcasts = detail.broadcasts?.ifEmpty { null } ?: state.weekend?.broadcasts.orEmpty()
         if (broadcasts.isNotEmpty()) Text(broadcasts.joinToString(" · "), fontSize = 13.sp, color = SportsMuted)
         Text(SportsRaceFormat.updateLabel(detail, state.delayed), fontSize = 12.sp, color = SportsMuted)
         if (state.loading && all.isEmpty()) {
-            SportsNotice("Loading ${detail.sessionType ?: "session"}", "Checking for supplied entries and classification.", loading = true)
+            SportsNotice(tr("Loading %s", detail.sessionType ?: tr("session")), tr("Checking for supplied entries and classification."), loading = true)
         }
         if (state.delayed) {
             SportsNotice(
-                "Updates delayed",
-                if (all.isNotEmpty()) "Displayed results may be incomplete or from an earlier update."
-                else "The latest session data could not be confirmed. No entries or classification are available in this view.",
+                tr("Updates delayed"),
+                if (all.isNotEmpty()) tr("Displayed results may be incomplete or from an earlier update.")
+                else tr("The latest session data could not be confirmed. No entries or classification are available in this view."),
                 onRetry = state::retry,
             )
         }
@@ -67,11 +67,11 @@ fun SportsRaceSessionResults(state: SportsRacePageState, telemetry: List<SportsF
             val shown = if (overview) entries.take(OVERVIEW_ROWS) else entries
             val ranked = all.any { it.position != null }
             SportsPanel(
-                title = if (ranked) "Classification" else "${noun.replaceFirstChar(Char::uppercase)} entries",
-                note = "${shown.size} of ${all.size} ${noun}s",
+                title = if (ranked) tr("Classification") else if (detail.riders) tr("Rider entries") else tr("Driver entries"),
+                note = if (detail.riders) tr("%d of %d riders", shown.size, all.size) else tr("%d of %d drivers", shown.size, all.size),
             ) {
                 if (!ranked && !state.loading) {
-                    Text("Positions have not been supplied for this session.", fontSize = 12.sp, color = SportsMuted,
+                    Text(tr("Positions have not been supplied for this session."), fontSize = 12.sp, color = SportsMuted,
                          modifier = Modifier.padding(horizontal = 10.dp))
                 }
                 SportsRaceTable(
@@ -84,13 +84,14 @@ fun SportsRaceSessionResults(state: SportsRacePageState, telemetry: List<SportsF
             }
             if (overview && entries.size > OVERVIEW_ROWS) {
                 OutlinedButton(onClick = onViewAll) {
-                    Text("View All ${all.size} ${noun.replaceFirstChar(Char::uppercase)}s")
+                    Text(if (detail.riders) tr("View All %d Riders", all.size) else tr("View All %d Drivers", all.size))
                 }
             }
             if (!overview) {
                 Text(
-                    if (SportsRaceFormat.isQualifying(detail)) "Reported qualifying times · — means no time supplied. Elimination is shown only when reported."
-                    else "Gap to leader when supplied; otherwise session time or best lap. Select a $noun for labelled statistics.",
+                    if (SportsRaceFormat.isQualifying(detail)) tr("Reported qualifying times · — means no time supplied. Elimination is shown only when reported.")
+                    else if (detail.riders) tr("Gap to leader when supplied; otherwise session time or best lap. Select a rider for labelled statistics.")
+                    else tr("Gap to leader when supplied; otherwise session time or best lap. Select a driver for labelled statistics."),
                     fontSize = 12.sp, color = SportsMuted,
                 )
             }
@@ -111,11 +112,11 @@ private fun NoSessions(weekend: SportsRaceEvent) {
         Text(about.joinToString(" · "), fontSize = 13.sp, color = SportsMuted)
         SportsNotice(
             when (SportsRaceFormat.sessionState(weekend)) {
-                "Cancelled" -> "Race weekend cancelled"
-                "Postponed" -> "Race weekend postponed"
-                else -> "Session schedule unavailable"
+                "Cancelled" -> tr("Race weekend cancelled")
+                "Postponed" -> tr("Race weekend postponed")
+                else -> tr("Session schedule unavailable")
             },
-            "No sessions are available for this weekend. Session selection and classifications will appear when the provider supplies them.",
+            tr("No sessions are available for this weekend. Session selection and classifications will appear when the provider supplies them."),
         )
     }
 }
@@ -125,7 +126,7 @@ private fun NoSessions(weekend: SportsRaceEvent) {
 @Composable
 private fun ResultFilter(state: SportsRacePageState) {
     Row(Modifier.focusRestorer(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        FilterChip(selected = state.activeFilter == null, onClick = { state.resultFilter = null }) { Text("All Entries") }
+        FilterChip(selected = state.activeFilter == null, onClick = { state.resultFilter = null }) { Text(tr("All Entries")) }
         state.resultStatuses.forEach { status ->
             FilterChip(selected = state.activeFilter == status, onClick = { state.resultFilter = status }) { Text(status) }
         }
@@ -140,7 +141,7 @@ private fun ResultFilter(state: SportsRacePageState) {
 private fun SessionLeaders(session: SportsRaceEvent, saved: Boolean) {
     val leaders = session.participants.filter { (it.position ?: 0) in 1..3 }.sortedBy { it.position }
     if (leaders.isEmpty()) return
-    SportsPanel(title = if (saved) "Saved Session Leaders" else "Reported Session Leaders") {
+    SportsPanel(title = if (saved) tr("Saved Session Leaders") else tr("Reported Session Leaders")) {
         leaders.forEach { driver ->
             SportsReadout {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

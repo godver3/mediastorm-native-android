@@ -1,5 +1,6 @@
 package com.strmr.tv.sports
 
+import com.strmr.tv.app.tr
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -34,10 +35,10 @@ data class SportsF1Driver(
     /** What to flag about the car: retired, stopped, in the pit or knocked out. */
     val state: String?
         get() = when {
-            retired -> "Retired"
-            stopped -> "Stopped"
-            inPit -> "In pit"
-            knockedOut -> "Knocked out"
+            retired -> tr("Retired")
+            stopped -> tr("Stopped")
+            inPit -> tr("In pit")
+            knockedOut -> tr("Knocked out")
             else -> null
         }
 }
@@ -107,11 +108,11 @@ object SportsF1Timing {
     fun weather(archive: SportsF1Archive): String {
         val w = fields(archive.channels?.get("WeatherData"))
         return listOfNotNull(
-            w["AirTemp"]?.takeIf { it !is JsonNull }?.let { "Air ${text(it)}°C" },
-            w["TrackTemp"]?.takeIf { it !is JsonNull }?.let { "Track ${text(it)}°C" },
+            w["AirTemp"]?.takeIf { it !is JsonNull }?.let { tr("Air %s°C", text(it)) },
+            w["TrackTemp"]?.takeIf { it !is JsonNull }?.let { tr("Track %s°C", text(it)) },
             when (text(w["Rainfall"])) {
-                "1" -> "Rain reported"
-                "0" -> "No rainfall reported"
+                "1" -> tr("Rain reported")
+                "0" -> tr("No rainfall reported")
                 else -> null
             },
         ).joinToString(" · ")

@@ -1,5 +1,6 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
 import androidx.media3.common.C
 import androidx.media3.common.Tracks
 
@@ -40,29 +41,29 @@ fun trackMenuChoices(
     val ext = external.takeIf { !audio }
     return buildList {
         if (!audio && (list.isNotEmpty() || ext != null)) {
-            add(MenuChoice("Off", selected = list.none { it.selected } && !(ext != null && externalOn)) { controller.subtitlesOff(); onDone() })
+            add(MenuChoice(tr("Off"), selected = list.none { it.selected } && !(ext != null && externalOn)) { controller.subtitlesOff(); onDone() })
         }
         ext?.let { t ->
             add(MenuChoice(t.title, t.detail, selected = externalOn) { controller.selectExternal(); onDone() })
         }
         list.forEach { track ->
             val f = track.format
-            add(MenuChoice(f.menuTitle("Track ${track.typeIndex + 1}"), if (audio) f.audioDetail() else f.subtitleDetail(),
+            add(MenuChoice(f.menuTitle(tr("Track %d", track.typeIndex + 1)), if (audio) f.audioDetail() else f.subtitleDetail(),
                            track.selected) { controller.select(track); onDone() })
         }
         if (!audio && onSearch != null && controller.online.available) {
-            add(MenuChoice("Search Online…", selected = false, onClick = onSearch))
+            add(MenuChoice(tr("Search Online…"), selected = false, onClick = onSearch))
         }
         // Only while the server allows translation (its switch is a kill switch).
         if (!audio && onTranslate != null && controller.online.available && translationAllowed == true) {
-            add(MenuChoice("Translate…", selected = false, onClick = onTranslate))
+            add(MenuChoice(tr("Translate…"), selected = false, onClick = onTranslate))
         }
         if (audio && onAudioOffset != null && list.isNotEmpty()) {
-            add(MenuChoice("Audio Offset: ${AudioOffset.label(AudioOffsetStore.offsetMs)}", "Delay or advance audio (lip sync)",
+            add(MenuChoice(tr("Audio Offset: %s", AudioOffset.label(AudioOffsetStore.offsetMs)), tr("Delay or advance audio (lip sync)"),
                            selected = false, onClick = onAudioOffset))
         }
         if (!audio && onStyle != null && (list.isNotEmpty() || ext != null)) {
-            add(MenuChoice("Style", SubtitleStyle.sizeName(SubtitleStyleStore.style.size), selected = false, onClick = onStyle))
+            add(MenuChoice(tr("Style"), SubtitleStyle.sizeName(SubtitleStyleStore.style.size), selected = false, onClick = onStyle))
         }
     }
 }
@@ -73,13 +74,13 @@ fun trackMenuChoices(
  */
 fun subtitleStyleChoices(style: SubtitleStyle = SubtitleStyleStore.style): List<MenuChoice> =
     SubtitleStyle.sizes.map { v ->
-        MenuChoice(SubtitleStyle.sizeName(v), selected = v == style.size, section = "Size") { SubtitleStyleStore.update { it.copy(size = v) } }
+        MenuChoice(SubtitleStyle.sizeName(v), selected = v == style.size, section = tr("Size")) { SubtitleStyleStore.update { it.copy(size = v) } }
     } + SubtitleStyle.backgroundOpacities.map { v ->
-        MenuChoice(SubtitleStyle.percent(v), selected = v == style.backgroundOpacity, section = "Background") {
+        MenuChoice(SubtitleStyle.percent(v), selected = v == style.backgroundOpacity, section = tr("Background")) {
             SubtitleStyleStore.update { it.copy(backgroundOpacity = v) }
         }
     } + SubtitleStyle.margins.map { v ->
-        MenuChoice(SubtitleStyle.marginName(v), selected = v == style.bottomMargin, section = "Position") {
+        MenuChoice(SubtitleStyle.marginName(v), selected = v == style.bottomMargin, section = tr("Position")) {
             SubtitleStyleStore.update { it.copy(bottomMargin = v) }
         }
     }
@@ -89,13 +90,13 @@ fun subtitleStyleChoices(style: SubtitleStyle = SubtitleStyleStore.style): List<
  * playing audio at once, for this stream only. Positive = audio later.
  */
 fun audioOffsetChoices(current: Int = AudioOffsetStore.offsetMs): List<MenuChoice> = listOf(
-    MenuChoice("\u2212${AudioOffset.STEP_MS} ms", "Audio earlier", selected = false) { AudioOffsetStore.step(-AudioOffset.STEP_MS) },
-    MenuChoice("+${AudioOffset.STEP_MS} ms", "Audio later", selected = false) { AudioOffsetStore.step(AudioOffset.STEP_MS) },
-    MenuChoice("Reset", "Now ${AudioOffset.label(current)}", selected = false) { AudioOffsetStore.set(0) },
+    MenuChoice("\u2212${AudioOffset.STEP_MS} ms", tr("Audio earlier"), selected = false) { AudioOffsetStore.step(-AudioOffset.STEP_MS) },
+    MenuChoice("+${AudioOffset.STEP_MS} ms", tr("Audio later"), selected = false) { AudioOffsetStore.step(AudioOffset.STEP_MS) },
+    MenuChoice(tr("Reset"), tr("Now %s", AudioOffset.label(current)), selected = false) { AudioOffsetStore.set(0) },
 )
 
 /** The Audio Offset page's title, with the current value. */
-fun audioOffsetTitle(current: Int = AudioOffsetStore.offsetMs) = "Audio Offset: ${AudioOffset.label(current)}"
+fun audioOffsetTitle(current: Int = AudioOffsetStore.offsetMs) = tr("Audio Offset: %s", AudioOffset.label(current))
 
 /** The Playback Speed menu's rows. */
 fun speedChoices(controller: PlayerController, current: Float, onDone: () -> Unit): List<MenuChoice> =
@@ -104,11 +105,11 @@ fun speedChoices(controller: PlayerController, current: Float, onDone: () -> Uni
     }
 
 /** "Normal" or "1.5×". */
-fun speedLabel(speed: Float): String = if (speed == 1f) "Normal" else "${speed}×"
+fun speedLabel(speed: Float): String = if (speed == 1f) tr("Normal") else "${speed}×"
 
 /** Translate…'s first step: the stream's text tracks, labelled as in the Subtitles menu. */
 fun translateSourceChoices(controller: PlayerController, tracks: Tracks, onPick: (PlayerTrack) -> Unit): List<MenuChoice> =
     controller.online.translatableTracks(tracks).map { track ->
         val f = track.format
-        MenuChoice(f.menuTitle("Track ${track.typeIndex + 1}"), f.subtitleDetail(), selected = false) { onPick(track) }
+        MenuChoice(f.menuTitle(tr("Track %d", track.typeIndex + 1)), f.subtitleDetail(), selected = false) { onPick(track) }
     }

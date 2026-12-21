@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.ambient.AmbientArt
 import com.strmr.tv.ui.pageBackground
 import com.strmr.tv.ui.settings.AppearanceSettings
@@ -251,9 +252,9 @@ fun DetailsScreen(target: DetailsTarget, openWatchState: Boolean = false, autopl
             onStartOver = startOver, onVersions = openVersions, onChooseSource = chooseSource, onQuality = { quality = true }, onWatchState = { watchState = true },
         )
         val order = if (model.offersOrderings) {
-            DialogChoice("Episode Order: ${model.currentOrdering?.name ?: "Default"}…") { episodeOrder = true }
+            DialogChoice(tr("Episode Order: %s…", model.currentOrdering?.name ?: tr("Default"))) { episodeOrder = true }
         } else null
-        val together = if (target.hasCatalogIds) DialogChoice("Watch Together…") { watchTogether = true } else null
+        val together = if (target.hasCatalogIds) DialogChoice(tr("Watch Together…")) { watchTogether = true } else null
         val shuffle = model.shuffleChoices.map { (label, season) -> DialogChoice(label) { model.shuffle(season) } }
         DetailsMoreMenu(target, scope, moved, order, together, shuffle, onCustomize = { customizingButtons = true }, onHidden = { navigator.close() }, onDismiss = { more = false })
     }
@@ -290,9 +291,9 @@ fun DetailsScreen(target: DetailsTarget, openWatchState: Boolean = false, autopl
         ChoiceDialog(
             title = pending.episode?.let { "${target.name} · ${it.code}" } ?: target.name,
             choices = listOf(
-                DialogChoice("Resume from ${pending.resumeAt.label}") { model.playVersion(pending.version, pending.episode, pending.resumeAt) },
-                DialogChoice("Start Over") { model.playVersion(pending.version, pending.episode, null) },
-                DialogChoice("Cancel") {},
+                DialogChoice(tr("Resume from %s", pending.resumeAt.label)) { model.playVersion(pending.version, pending.episode, pending.resumeAt) },
+                DialogChoice(tr("Start Over")) { model.playVersion(pending.version, pending.episode, null) },
+                DialogChoice(tr("Cancel")) {},
             ),
             onDismiss = { pendingVersion = null },
         )
@@ -301,9 +302,9 @@ fun DetailsScreen(target: DetailsTarget, openWatchState: Boolean = false, autopl
         ChoiceDialog(
             title = pending.episode?.let { "${target.name} · ${it.code}" } ?: target.name,
             choices = listOf(
-                DialogChoice("Resume from ${pending.resumeAt.label}") { model.play(pending.source, pending.episode, pending.resumeAt, pending.manual) },
-                DialogChoice("Start Over") { model.play(pending.source, pending.episode, null, pending.manual) },
-                DialogChoice("Cancel") {},
+                DialogChoice(tr("Resume from %s", pending.resumeAt.label)) { model.play(pending.source, pending.episode, pending.resumeAt, pending.manual) },
+                DialogChoice(tr("Start Over")) { model.play(pending.source, pending.episode, null, pending.manual) },
+                DialogChoice(tr("Cancel")) {},
             ),
             onDismiss = { pendingSource = null },
         )

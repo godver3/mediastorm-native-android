@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.search
 
+import com.strmr.tv.app.tr
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -47,7 +48,7 @@ fun VoiceSearchButton(onResult: (String) -> Unit, modifier: Modifier = Modifier)
         onClick = { listen.value() },
         modifier = modifier,
     ) {
-        Icon(AppIcons.Mic, contentDescription = "Search by voice")
+        Icon(AppIcons.Mic, contentDescription = tr("Search by voice"))
     }
 }
 
@@ -60,7 +61,7 @@ private const val TV_VOICE_PACKAGE = "com.google.android.katniss"
  */
 private fun speechIntent(context: Context) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH)
-    putExtra(RecognizerIntent.EXTRA_PROMPT, "Search movies, shows and people")
+    putExtra(RecognizerIntent.EXTRA_PROMPT, tr("Search movies, shows and people"))
     putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
     val tvVoice = Intent(action).setPackage(TV_VOICE_PACKAGE)
     if (context.packageManager.queryIntentActivities(tvVoice, 0).isNotEmpty()) setPackage(TV_VOICE_PACKAGE)

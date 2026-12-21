@@ -1,10 +1,15 @@
 package com.strmr.tv.ui.sports
 
+import com.strmr.tv.app.trMark
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsLifecycle
 
 /** The hub's rows, in the order they show (Expo `SportsHubTV` sections). */
-enum class SportsRow(val key: String, val title: String) {
-    LIVE("live", "Live Now"), UPCOMING("upcoming", "Upcoming"), RESULTS("results", "Results"), CHANGES("changes", "Schedule Updates");
+enum class SportsRow(val key: String, private val english: String) {
+    LIVE("live", trMark("Live Now")), UPCOMING("upcoming", trMark("Upcoming")), RESULTS("results", trMark("Results")),
+    CHANGES("changes", trMark("Schedule Updates"));
+
+    val title: String get() = tr(english)
 
     /** Whether a card in this lifecycle belongs in this row. */
     fun contains(lifecycle: SportsLifecycle): Boolean = when (this) {

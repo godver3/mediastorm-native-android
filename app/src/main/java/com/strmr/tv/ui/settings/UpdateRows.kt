@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.tv.material3.ListItem
 import androidx.tv.material3.Text
 import com.strmr.tv.BuildConfig
+import com.strmr.tv.app.tr
 import com.strmr.tv.update.AppUpdater
 import com.strmr.tv.update.AppUpdater.State
 import com.strmr.tv.update.UpdateInstaller
@@ -21,7 +22,7 @@ fun LazyListScope.updateRows() {
         val state = AppUpdater.state
         ListItem(
             selected = false, onClick = { AppUpdater.select() },
-            headlineContent = { Text(if (state is State.Available || state is State.Ready) "Install Update" else "Check for Updates") },
+            headlineContent = { Text(if (state is State.Available || state is State.Ready) tr("Install Update") else tr("Check for Updates")) },
             supportingContent = { Text(describe(state)) },
             trailingContent = { Text("${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})") },
         )
@@ -30,7 +31,7 @@ fun LazyListScope.updateRows() {
         val mode = UpdateSettings.mode
         ListItem(
             selected = false, onClick = { UpdateSettings.cycle() },
-            headlineContent = { Text("Automatic Updates") },
+            headlineContent = { Text(tr("Automatic Updates")) },
             supportingContent = { Text(mode.detail) },
             trailingContent = { Text(mode.label) },
         )
@@ -38,14 +39,14 @@ fun LazyListScope.updateRows() {
 }
 
 private fun describe(state: State): String = when (state) {
-    State.Idle -> "Select to check for a newer build"
-    State.Checking -> "Checking…"
-    is State.UpToDate -> "Up to date · checked " +
-        state.at.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
-    is State.Available -> "${state.manifest.label} is available"
-    is State.Downloading -> "Downloading ${state.manifest.label}… ${state.percent}%"
-    is State.Ready -> "${state.manifest.label} is ready to install"
-    is State.Installing -> "Installing ${state.manifest.label}…"
+    State.Idle -> tr("Select to check for a newer build")
+    State.Checking -> tr("Checking…")
+    is State.UpToDate -> tr("Up to date · checked %s",
+        state.at.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)))
+    is State.Available -> tr("%s is available", state.manifest.label)
+    is State.Downloading -> tr("Downloading %s… %d%%", state.manifest.label, state.percent)
+    is State.Ready -> tr("%s is ready to install", state.manifest.label)
+    is State.Installing -> tr("Installing %s…", state.manifest.label)
     is State.Failed -> state.message
 }
 
@@ -56,12 +57,12 @@ fun UpdatePrompt() {
     val manifest = (AppUpdater.state as? State.Ready)?.manifest
     val notes = manifest?.notes.orEmpty().take(6).joinToString("\n") { "• $it" }
     val consent = if (UpdateInstaller.allowed) "" else
-        "\n\nFirst, turn on MediaStorm in the \"Install unknown apps\" list that opens, then press Back."
+        "\n\n" + tr("First, turn on MediaStorm in the \"Install unknown apps\" list that opens, then press Back.")
     ChoiceDialog(
-        title = manifest?.let { "MediaStorm ${it.label} Is Ready" } ?: "Install the Update",
-        message = (notes.ifEmpty { "A new build of MediaStorm is ready to install." }) + consent +
-            "\n\nThe app closes while it updates; open it again from the home screen.",
-        choices = listOf(DialogChoice("Install Now") { AppUpdater.install() }, DialogChoice("Later") { AppUpdater.later() }),
+        title = manifest?.let { tr("MediaStorm %s Is Ready", it.label) } ?: tr("Install the Update"),
+        message = (notes.ifEmpty { tr("A new build of MediaStorm is ready to install.") }) + consent +
+            "\n\n" + tr("The app closes while it updates; open it again from the home screen."),
+        choices = listOf(DialogChoice(tr("Install Now")) { AppUpdater.install() }, DialogChoice(tr("Later")) { AppUpdater.later() }),
         onDismiss = { if (AppUpdater.prompting) AppUpdater.later() },
     )
 }

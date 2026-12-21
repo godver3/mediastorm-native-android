@@ -38,6 +38,8 @@ import com.strmr.mobile.ui.components.ArtImage
 import com.strmr.mobile.ui.components.CardShape
 import com.strmr.mobile.ui.shell.LocalNavigator
 import com.strmr.tv.api.Artwork
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import com.strmr.tv.home.BrowseList
 import com.strmr.tv.ui.lists.BrowsePreviews
 import com.strmr.tv.ui.lists.TileArt
@@ -105,7 +107,7 @@ private fun TileLabel(name: String, count: Int?, subtitle: String?, modifier: Mo
             .padding(start = 10.dp, end = 10.dp, top = 18.dp, bottom = 7.dp),
     ) {
         Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        val line = count?.let { if (it == 1) "1 title" else "$it titles" } ?: subtitle
+        val line = count?.let { trCount(it, "%d title", "%d titles") } ?: subtitle
         line?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f)) }
     }
 }
@@ -133,6 +135,6 @@ private fun NewListTile(onClick: () -> Unit) {
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(Icons.Filled.Add, null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("New List", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("New List"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

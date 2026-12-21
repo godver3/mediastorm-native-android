@@ -41,6 +41,7 @@ import coil.compose.SubcomposeAsyncImage
 import com.strmr.mobile.cast.ActiveCast
 import com.strmr.mobile.cast.CastController
 import com.strmr.mobile.cast.CastPlaybackState
+import com.strmr.tv.app.tr
 
 /**
  * Casting to …: what plays on the TV, with its artwork, a scrubber, −10 s / play-pause / +10 s,
@@ -60,12 +61,12 @@ fun CastRemoteSheet(onDismiss: () -> Unit) {
         ) {
             if (cast == null) {
                 Icon(Icons.Filled.Cast, null, Modifier.size(48.dp).padding(top = 8.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Nothing Is Casting", style = MaterialTheme.typography.titleLarge)
-                Text("Start a cast from a title to control it here.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("Nothing Is Casting"), style = MaterialTheme.typography.titleLarge)
+                Text(tr("Start a cast from a title to control it here."), color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 Content(cast)
             }
-            TextButton(onClick = { CastController.dismissFailure(); onDismiss() }) { Text("Done") }
+            TextButton(onClick = { CastController.dismissFailure(); onDismiss() }) { Text(tr("Done")) }
         }
     }
 }
@@ -88,7 +89,7 @@ private fun Content(cast: ActiveCast) {
         is ActiveCast.Phase.Failed -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Filled.Warning, null, tint = MaterialTheme.colorScheme.error)
-                Text("Couldn't Cast", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
+                Text(tr("Couldn't Cast"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
             }
             Text(phase.message, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
@@ -97,13 +98,13 @@ private fun Content(cast: ActiveCast) {
 }
 
 private fun statusLine(cast: ActiveCast): String = when (cast.phase) {
-    ActiveCast.Phase.Connecting -> "Connecting to ${cast.device.name}…"
+    ActiveCast.Phase.Connecting -> tr("Connecting to %s…", cast.device.name)
     is ActiveCast.Phase.Failed -> cast.device.name
     ActiveCast.Phase.Active ->
         if (cast.state.phase == CastPlaybackState.Phase.BUFFERING || cast.state.phase == CastPlaybackState.Phase.LOADING) {
-            "Buffering on ${cast.device.name}"
+            tr("Buffering on %s", cast.device.name)
         } else {
-            "Casting to ${cast.device.name}"
+            tr("Casting to %s", cast.device.name)
         }
 }
 

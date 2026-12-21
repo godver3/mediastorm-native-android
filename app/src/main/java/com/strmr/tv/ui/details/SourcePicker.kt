@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import android.text.format.Formatter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -110,7 +112,7 @@ fun SourcePicker(
             } catch (e: ApiError) {
                 // A preset the server no longer allows (400 / 403): search with its own choice.
                 if (preset == null || (e.statusCode != 400 && e.statusCode != 403)) throw e
-                note = "Quality preset unavailable: ${e.message}"
+                note = tr("Quality preset unavailable: %s", e.message)
                 ApiClient.searchSources(query, title, episode?.numbering, includeFiltered = includeFiltered)
             }
             results.forEach { r -> r.health?.let { health[r.index] = it } }
@@ -154,15 +156,15 @@ fun SourcePicker(
                         Text(heading, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                         val n = sections.main.size
                         if (!loading && error == null && n > 0) {
-                            Text(if (n == 1) "1 source" else "$n sources", color = Color.White.copy(alpha = 0.6f))
+                            Text(trCount(n, "%d source", "%d sources"), color = Color.White.copy(alpha = 0.6f))
                         }
-                        sections.rankedBy?.let { Text("Ranked by: $it", color = Color.White.copy(alpha = 0.6f)) }
+                        sections.rankedBy?.let { Text(tr("Ranked by: %s", it), color = Color.White.copy(alpha = 0.6f)) }
                         note?.let { Text(it, color = Color.White.copy(alpha = 0.6f)) }
                     }
                 }
                 if (libraryVersions.isNotEmpty()) {
                     item {
-                        Text(if (libraryVersions.size == 1) "In your libraries" else "${libraryVersions.size} in your libraries",
+                        Text(if (libraryVersions.size == 1) tr("In your libraries") else tr("%d in your libraries", libraryVersions.size),
                              color = Color.White.copy(alpha = 0.6f), fontWeight = FontWeight.SemiBold)
                     }
                     items(libraryVersions, key = { "library:${it.id}" }) { version ->
@@ -172,7 +174,7 @@ fun SourcePicker(
                         }
                     }
                     item {
-                        Text("Streams", color = Color.White.copy(alpha = 0.6f), fontWeight = FontWeight.SemiBold,
+                        Text(tr("Streams"), color = Color.White.copy(alpha = 0.6f), fontWeight = FontWeight.SemiBold,
                              modifier = Modifier.padding(top = 18.dp))
                     }
                 }
@@ -180,13 +182,13 @@ fun SourcePicker(
                     loading -> item {
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
-                            Text("Searching sources…", color = Color.White.copy(alpha = 0.6f))
+                            Text(tr("Searching sources…"), color = Color.White.copy(alpha = 0.6f))
                         }
                     }
                     error != null -> item { Text(error!!, color = Color.White.copy(alpha = 0.6f)) }
-                    sections.main.isEmpty() && sections.otherQualities.isEmpty() -> item { Text("No sources found", color = Color.White.copy(alpha = 0.6f)) }
+                    sections.main.isEmpty() && sections.otherQualities.isEmpty() -> item { Text(tr("No sources found"), color = Color.White.copy(alpha = 0.6f)) }
                     else -> {
-                        if (sections.main.isEmpty()) item { Text("No release matched the quality preset", color = Color.White.copy(alpha = 0.6f)) }
+                        if (sections.main.isEmpty()) item { Text(tr("No release matched the quality preset"), color = Color.White.copy(alpha = 0.6f)) }
                         val shown = sections.main + if (showOther) sections.otherQualities else emptyList()
                         val firstShown = shown.firstOrNull()
                         items(sections.main, key = { it.index }) { result -> row(result, result == firstShown) }
@@ -195,8 +197,8 @@ fun SourcePicker(
                                 ListItem(
                                     selected = false,
                                     onClick = { showOther = !showOther },
-                                    headlineContent = { Text("Other qualities (${sections.otherQualities.size})", fontWeight = FontWeight.SemiBold) },
-                                    trailingContent = { Text(if (showOther) "Hide" else "Show") },
+                                    headlineContent = { Text(tr("Other qualities (%d)", sections.otherQualities.size), fontWeight = FontWeight.SemiBold) },
+                                    trailingContent = { Text(if (showOther) tr("Hide") else tr("Show")) },
                                     modifier = if (sections.main.isEmpty()) Modifier.focusRequester(first) else Modifier,
                                 )
                             }
@@ -230,11 +232,11 @@ private fun SourceRow(result: SourceResult, health: SourceHealth?, tracksChosen:
     val details = buildList {
         if (result.sizeBytes > 0) add(Formatter.formatShortFileSize(context, result.sizeBytes))
         add(if (result.serviceType == "usenet") "Usenet" else attrs["tracker"] ?: result.indexer)
-        attrs["seeders"]?.takeIf { it.isNotEmpty() && result.serviceType != "usenet" }?.let { add("$it seeders") }
+        attrs["seeders"]?.takeIf { it.isNotEmpty() && result.serviceType != "usenet" }?.let { add(tr("%s seeders", it)) }
         attrs["audio"]?.takeIf { it.isNotEmpty() }?.let { add(it) }
         attrs["channels"]?.takeIf { it.isNotEmpty() }?.let { add(it) }
         attrs["languages"]?.takeIf { it.isNotEmpty() }?.let { add(it.replace(",", " ").replace("⚙", "").trim()) }
-        if (tracksChosen) add("Tracks chosen")
+        if (tracksChosen) add(tr("Tracks chosen"))
     }.filter { it.isNotBlank() }
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -256,8 +258,8 @@ private fun SourceRow(result: SourceResult, health: SourceHealth?, tracksChosen:
 private fun HealthBadge(health: SourceHealth) {
     when (health.state) {
         "pending" -> CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
-        "healthy", "cached" -> Icon(Icons.Filled.CheckCircle, contentDescription = if (health.state == "cached") "Cached" else "Healthy", tint = Color(0xFF30D158))
-        "unhealthy", "not_cached" -> Icon(Icons.Filled.Clear, contentDescription = if (health.state == "not_cached") "Not Cached" else "Unhealthy", tint = Color(0xFFFF453A))
+        "healthy", "cached" -> Icon(Icons.Filled.CheckCircle, contentDescription = if (health.state == "cached") tr("Cached") else tr("Healthy"), tint = Color(0xFF30D158))
+        "unhealthy", "not_cached" -> Icon(Icons.Filled.Clear, contentDescription = if (health.state == "not_cached") tr("Not Cached") else tr("Unhealthy"), tint = Color(0xFFFF453A))
         else -> Box(Modifier.size(24.dp))
     }
 }

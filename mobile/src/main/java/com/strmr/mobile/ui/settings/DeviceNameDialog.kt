@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.setDeviceNickname
 import com.strmr.tv.app.Config
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.launch
 
 /**
@@ -39,7 +40,7 @@ fun DeviceNameDialog(current: String?, onSaved: (String?) -> Unit, onDismiss: ()
                 onSaved(ApiClient.setDeviceNickname(text))
                 onDismiss()
             } catch (e: Exception) {
-                error = e.message ?: "Couldn't save"
+                error = e.message ?: tr("Couldn't save")
             } finally {
                 saving = false
             }
@@ -47,7 +48,7 @@ fun DeviceNameDialog(current: String?, onSaved: (String?) -> Unit, onDismiss: ()
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Device Name") },
+        title = { Text(tr("Device Name")) },
         text = {
             Column {
                 OutlinedTextField(
@@ -56,12 +57,12 @@ fun DeviceNameDialog(current: String?, onSaved: (String?) -> Unit, onDismiss: ()
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { save() }),
-                    supportingText = { Text(error ?: "Leave it empty to show the device's own name.") },
+                    supportingText = { Text(error ?: tr("Leave it empty to show the device's own name.")) },
                     isError = error != null,
                 )
             }
         },
-        confirmButton = { TextButton(onClick = ::save, enabled = !saving) { Text(if (saving) "Saving…" else "Save") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = ::save, enabled = !saving) { Text(if (saving) tr("Saving…") else tr("Save")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }

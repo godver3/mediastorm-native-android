@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.HomeCard
 import com.strmr.tv.home.HomeLink
 import com.strmr.tv.update.AppForeground
@@ -103,22 +104,22 @@ object WatchInvitations {
 
     /** The shelf's cards: the room this profile is in first, then account and profile invitations. */
     fun cards(): List<HomeCard> = buildList {
-        activeRoom?.let { add(card(it, "Return to your room", null)) }
+        activeRoom?.let { add(card(it, tr("Return to your room"), null)) }
         accountInvitations.forEach { invite ->
             add(
                 HomeCard(
                     id = "watch-invite-${invite.id}",
                     link = HomeLink.WatchRoom(invite.roomId, accountInviteId = invite.id),
-                    title = invite.title ?: "Watch Together",
-                    subtitle = "${invite.creatorName ?: "Someone"} invited your account",
-                    overview = "Open to accept with this profile, or decline.",
+                    title = invite.title ?: tr("Watch Together"),
+                    subtitle = tr("%s invited your account", invite.creatorName ?: tr("Someone")),
+                    overview = tr("Open to accept with this profile, or decline."),
                     backdropUrl = invite.backdropUrl ?: invite.posterUrl,
                     posterUrl = invite.posterUrl,
                 ),
             )
         }
         rooms.forEach { room ->
-            val label = if (room.creatorProfileId == ApiClient.profileId) "Your room" else "${room.creatorName.ifEmpty { "Someone" }} invited you"
+            val label = if (room.creatorProfileId == ApiClient.profileId) tr("Your room") else tr("%s invited you", room.creatorName.ifEmpty { tr("Someone") })
             add(card(room, label, null))
         }
     }
@@ -126,9 +127,9 @@ object WatchInvitations {
     private fun card(room: WatchRoom, label: String, inviteId: String?): HomeCard {
         val joined = room.members.count { it.joined }
         val status = when (room.status) {
-            WatchRoomStatus.LOBBY -> "In the lobby"
-            WatchRoomStatus.PLAYING -> "Playing"
-            WatchRoomStatus.PAUSED -> "Paused"
+            WatchRoomStatus.LOBBY -> tr("In the lobby")
+            WatchRoomStatus.PLAYING -> tr("Playing")
+            WatchRoomStatus.PAUSED -> tr("Paused")
             else -> room.status
         }
         return HomeCard(
@@ -136,7 +137,7 @@ object WatchInvitations {
             link = HomeLink.WatchRoom(room.id, inviteId),
             title = room.title,
             subtitle = "$label · $status",
-            overview = "$joined of ${room.members.size} joined: " + room.members.joinToString { it.name },
+            overview = tr("%d of %d joined: %s", joined, room.members.size, room.members.joinToString { it.name }),
             backdropUrl = room.backdropUrl ?: room.posterUrl,
             posterUrl = room.posterUrl,
         )

@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.*
@@ -44,7 +45,7 @@ fun SportsSpoilerOverview(page: SportsGamePage) {
             SportsReadout {
                 Text(matchup, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 facts.forEach { Text(it, fontSize = 14.sp, color = SportsMuted) }
-                Text("Current game scores and stats hidden", fontSize = 11.sp, color = SportsFaint)
+                Text(tr("Current game scores and stats hidden"), fontSize = 11.sp, color = SportsFaint)
             }
         }
         page.detail.pregame?.let { SportsPregamePreview(page, it.spoilerSafe(game.start, game.id), spoilerSafe = true) }

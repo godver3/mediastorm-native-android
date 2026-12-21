@@ -3,6 +3,7 @@ package com.strmr.tv.watchtogether
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.DetailsTarget
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.CancellationException
 
 /** Creating a room from a details page, shared by the TV and phone pickers. */
@@ -26,7 +27,7 @@ object WatchTogetherStart {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    "Room created, but inviting $name failed: ${e.message}"
+                    tr("Room created, but inviting %s failed: %s", name, e.message)
                 }
             }
             Result.success(room to warning)

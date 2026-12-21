@@ -18,6 +18,7 @@ import com.strmr.mobile.ui.shell.Section
 import com.strmr.tv.app.AppSession
 import com.strmr.tv.app.DeviceOrder
 import com.strmr.tv.app.MenuTabs
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.HomeLayoutStore
 
 /** Settings › Home Layout › Row Order: Home's rows in this device's order (hidden rows too, marked). */
@@ -26,10 +27,10 @@ fun RowOrderPage() {
     val s = HomeLayoutStore
     val rows = s.ordered(s.shelves) { it.id }
     ReorderPage(
-        title = "Row Order",
-        footer = "Saved on this device. Reset follows the profile's order.",
-        empty = "Open Home to list its rows.",
-        items = rows.map { Triple(it.id, it.title, if (s.isHidden(it.id)) "Hidden" else null) },
+        title = tr("Row Order"),
+        footer = tr("Saved on this device. Reset follows the profile's order."),
+        empty = tr("Open Home to list its rows."),
+        items = rows.map { Triple(it.id, it.title, if (s.isHidden(it.id)) tr("Hidden") else null) },
         canReset = s.shelfOrder.isNotEmpty(),
         onReset = { s.chooseShelfOrder(emptyList()) },
         onMove = { ids -> s.chooseShelfOrder(DeviceOrder.save(s.shelfOrder, ids)) },
@@ -42,8 +43,8 @@ fun TabOrderPage() {
     val profile by AppSession.profile.collectAsState()
     val sections = Section.orderable(kids = profile?.isKidsProfile == true)
     ReorderPage(
-        title = "Tab Order",
-        footer = "Home stays first. On phones the first four sections are in the navigation bar and the rest under More. Hidden sections keep their place for when they're shown.",
+        title = tr("Tab Order"),
+        footer = tr("Home stays first. On phones the first four sections are in the navigation bar and the rest under More. Hidden sections keep their place for when they're shown."),
         empty = null,
         items = sections.map { Triple(it.orderKey, it.title, null) },
         canReset = MenuTabs.tabOrder.isNotEmpty(),
@@ -74,15 +75,15 @@ private fun ReorderPage(
                 SettingsRow(name, supporting = note, trailing = {
                     Row {
                         IconButton(onClick = { onMove(DeviceOrder.move(ids, index, index - 1)) }, enabled = index > 0) {
-                            Icon(Icons.Filled.KeyboardArrowUp, "Move $name up")
+                            Icon(Icons.Filled.KeyboardArrowUp, tr("Move %s up", name))
                         }
                         IconButton(onClick = { onMove(DeviceOrder.move(ids, index, index + 1)) }, enabled = index < items.lastIndex) {
-                            Icon(Icons.Filled.KeyboardArrowDown, "Move $name down")
+                            Icon(Icons.Filled.KeyboardArrowDown, tr("Move %s down", name))
                         }
                     }
                 })
             }
         }
-        if (canReset) SettingsSection { SettingsRow("Reset to Default", onClick = onReset) }
+        if (canReset) SettingsSection { SettingsRow(tr("Reset to Default"), onClick = onReset) }
     }
 }

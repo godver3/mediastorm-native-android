@@ -5,6 +5,7 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.StartPoint
 import com.strmr.tv.api.resumeState
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlaybackCoordinator
 import com.strmr.tv.player.PlaybackRequest
 import com.strmr.tv.player.PlayerSession
@@ -39,7 +40,7 @@ object DownloadPlayback {
     /** Opens the player on the file; returns an error message when it can't. */
     fun play(item: DownloadItem, start: StartPoint?): String? {
         val file = DownloadStorage.file(item.fileName)
-        if (!file.isFile) return "The downloaded file is missing."
+        if (!file.isFile) return tr("The downloaded file is missing.")
         AppLog.i("Downloads", "playing download ${item.displayTitle} from ${file.name}")
         PlaybackCoordinator.playSession(
             PlayerSession(
@@ -50,7 +51,7 @@ object DownloadPlayback {
                 streamPath = item.streamPath,
                 releaseName = item.releaseName ?: item.fileName,
                 pickTracksOnDevice = item.tracks == null,
-                sourceLabel = "Downloaded",
+                sourceLabel = tr("Downloaded"),
                 localFile = true,
                 progressSink = OfflineProgress.sink(item),
             ),

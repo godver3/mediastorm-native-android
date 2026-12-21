@@ -1,5 +1,7 @@
 package com.strmr.mobile.ui.sports.cycling
 
+import com.strmr.tv.app.trKey
+import com.strmr.tv.app.tr
 import com.strmr.mobile.ui.shell.PageScaffold
 import com.strmr.mobile.ui.sports.LocalSportsCompact
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -88,7 +90,7 @@ fun SportsCyclingScreen(raceId: String, stageId: String?) {
         focusTab = false
     }
 
-    PageScaffold(state.race?.name ?: "Cycling", showBack = true) { padding ->
+    PageScaffold(state.race?.name ?: tr("Cycling"), showBack = true) { padding ->
         BoxWithConstraints {
             CompositionLocalProvider(LocalSportsCompact provides (maxWidth < 600.dp)) {
             LazyColumn(
@@ -103,7 +105,7 @@ fun SportsCyclingScreen(raceId: String, stageId: String?) {
                         item { Header(state, race, spoilers, firstFocus, tabFocus, onWatch = { watching = it }, onStages = { choosingStage = true }) }
                         val stage = state.detail
                         when {
-                            stage == null -> item { Text("No stages are available.", color = SportsMuted) }
+                            stage == null -> item { Text(tr("No stages are available."), color = SportsMuted) }
                             spoilers && !race.scheduleOnly -> item { SpoilerSummary(race, stage) }
                             else -> {
                                 if (race.scheduleOnly) item { ScheduleNotice(race) }
@@ -120,7 +122,7 @@ fun SportsCyclingScreen(raceId: String, stageId: String?) {
                         }
                     }
                     state.missing != null -> item {
-                        SportsNotice("Cycling unavailable", state.missing.orEmpty(), Modifier.padding(top = 60.dp), onRetry = state::retry)
+                        SportsNotice(tr("Cycling unavailable"), state.missing.orEmpty(), Modifier.padding(top = 60.dp), onRetry = state::retry)
                     }
                     else -> item {
                         Box(Modifier.fillMaxWidth().padding(top = 80.dp), contentAlignment = Alignment.Center) {
@@ -143,7 +145,7 @@ fun SportsCyclingScreen(raceId: String, stageId: String?) {
     val race = state.race
     if (choosingStage && race != null) {
         PickerDialog(
-            title = if (race.championship) "Race" else "Stage", options = race.stages.map(SportsCyclingFormat::stageOption),
+            title = if (race.championship) tr("Race") else tr("Stage"), options = race.stages.map(SportsCyclingFormat::stageOption),
             selected = race.stages.indexOfFirst { it.id == state.stage?.id },
             onPick = { state.select(race.stages[it].id) }, onDismiss = { choosingStage = false },
         )
@@ -169,7 +171,7 @@ private fun Header(
     val watch = state.watchTarget
     val choosesStage = !race.oneDay && race.stages.size > 1
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val eyebrow = listOfNotNull("CYCLING", "RECORDED".takeIf { race.captured }, "UPDATES DELAYED".takeIf { state.delayed })
+        val eyebrow = listOfNotNull(tr("CYCLING"), tr("RECORDED").takeIf { race.captured }, tr("UPDATES DELAYED").takeIf { state.delayed })
         Text(eyebrow.joinToString(" · "), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = SportsMuted)
         Text(race.name, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (stage != null) {
@@ -184,18 +186,18 @@ private fun Header(
         val toTabs = Modifier.focusProperties { if (tabsShown) down = tabFocus }
         SportsChipRow(null, Modifier.padding(top = 10.dp)) {
             if (watch != null) {
-                Button(onClick = { onWatch(watch) }, modifier = toTabs.focusRequester(firstFocus)) { Text("Find Streams") }
+                Button(onClick = { onWatch(watch) }, modifier = toTabs.focusRequester(firstFocus)) { Text(tr("Find Streams")) }
             }
             if (choosesStage) {
                 OutlinedButton(onClick = onStages, modifier = toTabs.then(if (watch == null) Modifier.focusRequester(firstFocus) else Modifier)) {
-                    Text("${if (race.championship) "Race" else "Stage"}: ${state.stage?.name ?: "Choose"}")
+                    Text((state.stage?.name ?: tr("Choose")).let { if (race.championship) tr("Race: %s", it) else tr("Stage: %s", it) })
                     Icon(Icons.Filled.ArrowDropDown, contentDescription = null, modifier = Modifier.size(20.dp))
                 }
             }
             OutlinedButton(
                 onClick = { SportsSpoilers.toggle() },
                 modifier = toTabs.then(if (watch == null && !choosesStage) Modifier.focusRequester(firstFocus) else Modifier),
-            ) { Text(if (spoilers) "Show Scores" else "Hide Scores") }
+            ) { Text(if (spoilers) tr("Show Scores") else tr("Hide Scores")) }
         }
         if (tabsShown) {
             SportsChipRow(tabFocus, Modifier.padding(top = 4.dp)) {
@@ -212,8 +214,8 @@ private fun Header(
 
 private fun tabLabel(tab: SportsCyclingTab, race: SportsCyclingRace): String = when (tab) {
     SportsCyclingTab.OVERVIEW -> SportsCyclingFormat.overviewTab(race)
-    SportsCyclingTab.OVERALL -> "Overall GC"
-    SportsCyclingTab.ROUTE -> if (race.calendarOnly) "Source" else "Route"
+    SportsCyclingTab.OVERALL -> tr("Overall GC")
+    SportsCyclingTab.ROUTE -> if (race.calendarOnly) tr("Source") else trKey("cycling.route", "Route")
 }
 
 /** A dates-only race (Expo's published-schedule notice): its dates, country and what the feed can't say. */
@@ -222,11 +224,10 @@ private fun ScheduleNotice(race: SportsCyclingRace) {
     SportsPanel(title = race.name) {
         Column(Modifier.padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             listOfNotNull(
-                "${SportsCycling.dateRange(race)} · Start time TBC",
+                tr("%s · Start time TBC", SportsCycling.dateRange(race)),
                 race.country?.ifEmpty { null },
-                "Use Find Streams to search your available sources. Broadcast availability is not confirmed.",
-                "${race.source.provider.ifEmpty { "Organizer" }} · Checked ${SportsCycling.date(race.source.observedAt)}. " +
-                    "Dates may change. Live timing and results are not supplied.",
+                tr("Use Find Streams to search your available sources. Broadcast availability is not confirmed."),
+                tr("%s · Checked %s. Dates may change. Live timing and results are not supplied.", race.source.provider.ifEmpty { tr("Organizer") }, SportsCycling.date(race.source.observedAt)),
             ).forEach { Text(it, fontSize = 13.sp, color = SportsMuted) }
         }
     }
@@ -243,7 +244,7 @@ private fun SpoilerSummary(race: SportsCyclingRace, shown: SportsCyclingStage) {
                 shown.route.ifEmpty { null },
                 listOfNotNull(shown.distance, shown.terrain).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { null },
             ).forEach { Text(it, fontSize = 13.sp, color = SportsMuted) }
-            Text("Stage results and classification hidden", fontSize = 13.sp)
+            Text(tr("Stage results and classification hidden"), fontSize = 13.sp)
         }
     }
 }

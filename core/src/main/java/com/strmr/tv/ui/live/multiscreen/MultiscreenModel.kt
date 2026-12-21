@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.media3.common.MimeTypes
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.EpgNowPlaying
 import com.strmr.tv.live.LiveChannel
 import com.strmr.tv.live.LiveStore
@@ -114,9 +115,9 @@ class MultiscreenModel(handover: MultiscreenHandover?, resume: SavedMultiscreen?
 
     /** The picker's title, for the screen `focused`. */
     fun pickerTitle(focused: Int): String = when {
-        adding && (fromPlayer || !initialSetup) -> "Add channel"
-        adding -> if (focused == 0) "Choose first channel" else "Choose second channel"
-        else -> "Choose channel · Screen ${focused + 1}"
+        adding && (fromPlayer || !initialSetup) -> tr("Add channel")
+        adding -> if (focused == 0) tr("Choose first channel") else tr("Choose second channel")
+        else -> tr("Choose channel · Screen %d", focused + 1)
     }
 
     /** At most four screens, fewer when this box can't decode that many videos at once. */
@@ -170,9 +171,9 @@ class MultiscreenModel(handover: MultiscreenHandover?, resume: SavedMultiscreen?
         val limit = screenLimit
         when {
             occupied.size >= limit -> notice = if (limit >= MultiscreenSession.MAX_SCREENS) {
-                "Multiscreen shows up to ${MultiscreenSession.MAX_SCREENS} screens. Remove one to add another."
+                tr("Multiscreen shows up to %d screens. Remove one to add another.", MultiscreenSession.MAX_SCREENS)
             } else {
-                "This device can decode $limit videos at once. Remove a screen to add another."
+                tr("This device can decode %d videos at once. Remove a screen to add another.", limit)
             }
             MultiscreenMemory.needsWarning(occupied.size, MultiscreenPrefs.warningShown) ->
                 showWarning(onContinue = ::beginAdd, onCancel = { actions = true })
@@ -307,7 +308,7 @@ class MultiscreenModel(handover: MultiscreenHandover?, resume: SavedMultiscreen?
                 throw e
             } catch (e: Exception) {
                 AppLog.w("Multiscreen", "capacity check failed: ${e.message}")
-                if (selections.isCurrent(generation)) pickerError = "Unable to check stream capacity. Retry before adding a screen."
+                if (selections.isCurrent(generation)) pickerError = tr("Unable to check stream capacity. Retry before adding a screen.")
             } finally {
                 selections.end(generation)
             }
@@ -329,7 +330,7 @@ class MultiscreenModel(handover: MultiscreenHandover?, resume: SavedMultiscreen?
                 throw e
             } catch (e: Exception) {
                 AppLog.e("Multiscreen", "exit: ${e.message}")
-                exitError = "Unable to release all streams. Select Exit to retry."
+                exitError = tr("Unable to release all streams. Select Exit to retry.")
                 actions = true
             } finally {
                 exiting = false

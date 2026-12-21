@@ -37,6 +37,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Text
 import com.strmr.tv.api.ApiClient
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlaybackCoordinator
 import com.strmr.tv.sports.SportsGame
 import com.strmr.tv.sports.SportsLifecycle
@@ -84,7 +85,7 @@ fun SportsGameScreen(id: String) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (game == null) error = e.message ?: "Couldn't load the game"
+                if (game == null) error = e.message ?: tr("Couldn't load the game")
             }
             delay(if (game?.lifecycle == SportsLifecycle.LIVE) 30_000 else 60_000)
         }
@@ -188,14 +189,14 @@ private fun Actions(game: SportsGame, kind: SportsKind, spoilers: Boolean, focus
             Button(onClick = onWatch, modifier = Modifier.focusRequester(focus.watch)) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(if (game.lifecycle == SportsLifecycle.LIVE) "Watch Live" else "Find Streams")
+                Text(if (game.lifecycle == SportsLifecycle.LIVE) tr("Watch Live") else tr("Find Streams"))
             }
         }
         SportsFollowButtons(game, kind)
         OutlinedButton(onClick = { SportsSpoilers.toggle() }, modifier = Modifier.focusRequester(focus.spoilers)) {
             Icon(if (spoilers) AppIcons.Visible else AppIcons.Hidden, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text(if (spoilers) "Show Scores" else "Hide Scores")
+            Text(if (spoilers) tr("Show Scores") else tr("Hide Scores"))
         }
     }
 }

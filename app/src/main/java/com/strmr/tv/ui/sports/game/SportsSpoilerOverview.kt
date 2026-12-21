@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsPregame
 import com.strmr.tv.sports.SportsPregameTeam
 import com.strmr.tv.sports.parseInstant
@@ -40,7 +41,7 @@ fun SportsSpoilerOverview(page: SportsGamePage) {
             SportsReadout {
                 Text(matchup, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 facts.forEach { Text(it, fontSize = 14.sp, color = SportsMuted) }
-                Text("Current game scores and stats hidden", fontSize = 11.sp, color = SportsFaint)
+                Text(tr("Current game scores and stats hidden"), fontSize = 11.sp, color = SportsFaint)
             }
         }
         page.detail.pregame?.let { SportsPregamePreview(page, it.spoilerSafe(game.start, game.id), spoilerSafe = true) }

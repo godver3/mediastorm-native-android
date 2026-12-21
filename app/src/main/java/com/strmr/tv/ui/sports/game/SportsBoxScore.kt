@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.FilterChip
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsComparison
 import com.strmr.tv.sports.SportsPlayerStats
 import com.strmr.tv.sports.SportsTeam
@@ -68,7 +69,7 @@ fun SportsBoxScore(page: SportsGamePage, target: SportsPlayerTarget? = null) {
     val comparisons = page.detail.comparisons
     when {
         teams.isEmpty() && comparisons.isEmpty() -> SportsPanel(null) {
-            SportsReadout { Text("No box score in the loaded feed.", fontSize = 14.sp, color = SportsMuted) }
+            SportsReadout { Text(tr("No box score in the loaded feed."), fontSize = 14.sp, color = SportsMuted) }
         }
         chosen == null || comparisons.isEmpty() || wide -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             if (chosen != null) Players(teams, chosen, sides[chosen.id].orEmpty(), marked) { teamId = it }
@@ -84,7 +85,7 @@ fun SportsBoxScore(page: SportsGamePage, target: SportsPlayerTarget? = null) {
 /** Every team statistic, then hockey's and basketball's shooting panel (Expo `ShootingComparison`). */
 @Composable
 private fun Comparison(page: SportsGamePage, rows: List<SportsComparison>) {
-    SportsTeamComparison(page, rows, "Team Comparison", if (page.isFootballLeague) SportsComparisonStyle.SHARE else SportsComparisonStyle.CENTRE)
+    SportsTeamComparison(page, rows, tr("Team Comparison"), if (page.isFootballLeague) SportsComparisonStyle.SHARE else SportsComparisonStyle.CENTRE)
     if (SportsShooting.rows(page).isNotEmpty()) SportsShootingComparison(page)
 }
 
@@ -117,9 +118,9 @@ private fun Players(
 
 @Composable
 private fun Table(table: SportsBoxScoreTable, widths: List<Dp>, team: SportsTeam, marked: Marked?) {
-    SportsPanel(table.category.ifEmpty { "Players" }) {
+    SportsPanel(table.category.ifEmpty { tr("Players") }) {
         Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Player", fontSize = 11.sp, color = SportsMuted, modifier = Modifier.weight(1f))
+            Text(tr("Player"), fontSize = 11.sp, color = SportsMuted, modifier = Modifier.weight(1f))
             table.columns.forEachIndexed { index, label ->
                 Text(SportsBoxScoreTable.heading(label), fontSize = 11.sp, color = SportsMuted, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.width(widths[index]))
             }
@@ -133,7 +134,7 @@ private fun Table(table: SportsBoxScoreTable, widths: List<Dp>, team: SportsTeam
                         SportsPlayerPortrait(row.name, row.headshotUrl, team, 22.dp)
                         Text(row.name, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                         row.jersey?.let { Text("#$it", fontSize = 11.sp, color = SportsMuted) }
-                        if (selected) Text("Selected Player", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Accent)
+                        if (selected) Text(tr("Selected Player"), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Accent)
                     }
                     table.columns.forEachIndexed { index, label ->
                         Text(row.value(label) ?: "—", fontSize = 13.sp, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.width(widths[index]))

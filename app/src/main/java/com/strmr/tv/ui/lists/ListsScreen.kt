@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.lists
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -64,52 +65,52 @@ fun ListsScreen() {
         contentPadding = PaddingValues(top = 12.dp, bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        item("for-you") { TileRow("For You", personalTiles(continueWatching, lists?.firstOrNull { it.isSetAside }, hiddenCount, hiddenShown)) }
+        item("for-you") { TileRow(tr("For You"), personalTiles(continueWatching, lists?.firstOrNull { it.isSetAside }, hiddenCount, hiddenShown)) }
         if (lists != null) item("yours") {
-            TileRow("Your Lists", lists.filterNot { it.isSetAside }.map { TileSpec(BrowseList.Custom(it.id, it.name), count = it.itemCount) }) {
+            TileRow(tr("Your Lists"), lists.filterNot { it.isSetAside }.map { TileSpec(BrowseList.Custom(it.id, it.name), count = it.itemCount) }) {
                 naming = true
             }
         }
         // The profile's local, Plex and Jellyfin libraries, each opening its titles.
         val libraries = ListsTabStore.libraries
         if (libraries.isNotEmpty()) item("libraries") {
-            TileRow("Libraries", libraries.map { TileSpec(BrowseList.Library(it.ref), subtitle = it.tileSubtitle) })
+            TileRow(tr("Libraries"), libraries.map { TileSpec(BrowseList.Library(it.ref), subtitle = it.tileSubtitle) })
         }
         // Rows from the shelf config wait for it, rather than showing the default services and then swapping them.
         if (loadedShelves != null) item("services") {
             val services = StreamingService.resolved(shelves.firstOrNull { it.id == "streaming-services" }?.streamingServices)
-            TileRow("Streaming Services", services.map { TileSpec(BrowseList.Service(it), logo = it.logoUrl) })
+            TileRow(tr("Streaming Services"), services.map { TileSpec(BrowseList.Service(it), logo = it.logoUrl) })
         }
         val remote = shelves.filter { it.remoteQuery != null }.mapNotNull { it.browseList }
-        if (remote.isNotEmpty()) item("connected") { TileRow("Connected Lists", remote.map { TileSpec(it) }) }
+        if (remote.isNotEmpty()) item("connected") { TileRow(tr("Connected Lists"), remote.map { TileSpec(it) }) }
         for ((title, tiles) in hubs(shelves)) item("hub-$title") { TileRow(title, tiles) }
         item("charts") {
-            TileRow("Charts", listOf(
+            TileRow(tr("Charts"), listOf(
                 BrowseList.TopTen(), BrowseList.TopTen(BrowseKind.MOVIES), BrowseList.TopTen(BrowseKind.SHOWS),
                 BrowseList.Trending(BrowseKind.MOVIES), BrowseList.Trending(BrowseKind.SHOWS), BrowseList.PopularOnServer,
             ).map { TileSpec(it) })
         }
         item("recommended") {
-            TileRow("Recommended", (listOf(BrowseList.Personalized) + seeds(continueWatching.orEmpty())).map { TileSpec(it) })
+            TileRow(tr("Recommended"), (listOf(BrowseList.Personalized) + seeds(continueWatching.orEmpty())).map { TileSpec(it) })
         }
         // All / Movies / Shows as a button opening a picker: a chip row would change the rows below just by moving past it.
         item("kind") {
-            OutlinedButton(onClick = { choosingKind = true }, modifier = Modifier.padding(start = ContentMargin)) { Text("${kind?.noun ?: "All"}  ▾") }
+            OutlinedButton(onClick = { choosingKind = true }, modifier = Modifier.padding(start = ContentMargin)) { Text("${kind?.noun ?: tr("All")}  ▾") }
         }
         // All shows each kind's genres, then each kind's decades, as the Expo app does.
         val kinds = kind?.let { listOf(it) } ?: BrowseKind.entries
-        fun rowTitle(title: String, rowKind: BrowseKind) =
-            if (kind != null) title else if (rowKind == BrowseKind.MOVIES) "Movie $title" else "Show $title"
-        for (k in kinds) item("genres-$k") { TileRow(rowTitle("Genres", k), k.genres.map { TileSpec(BrowseList.Genre(it.id, it.name, k)) }) }
-        for (k in kinds) item("decades-$k") { TileRow(rowTitle("Decades", k), k.decades.map { TileSpec(BrowseList.Decade(it, k)) }) }
+        fun rowTitle(rowKind: BrowseKind, all: String, movies: String, shows: String) =
+            if (kind != null) all else if (rowKind == BrowseKind.MOVIES) movies else shows
+        for (k in kinds) item("genres-$k") { TileRow(rowTitle(k, tr("Genres"), tr("Movie Genres"), tr("Show Genres")), k.genres.map { TileSpec(BrowseList.Genre(it.id, it.name, k)) }) }
+        for (k in kinds) item("decades-$k") { TileRow(rowTitle(k, tr("Decades"), tr("Movie Decades"), tr("Show Decades")), k.decades.map { TileSpec(BrowseList.Decade(it, k)) }) }
     }
 
     if (choosingKind) {
         val kinds = listOf(null) + BrowseKind.entries
-        PickerDialog("Browse", kinds.map { it?.noun ?: "All" }, kinds.indexOf(kind), onPick = { kind = kinds[it] }, onDismiss = { choosingKind = false })
+        PickerDialog(tr("Browse"), kinds.map { it?.noun ?: tr("All") }, kinds.indexOf(kind), onPick = { kind = kinds[it] }, onDismiss = { choosingKind = false })
     }
     if (naming) {
-        ListNameDialog("New List", "Add titles to it with “Manage Lists…” on any title.", confirm = "Create", onDismiss = { naming = false }) { name ->
+        ListNameDialog(tr("New List"), tr("Add titles to it with “Manage Lists…” on any title."), confirm = tr("Create"), onDismiss = { naming = false }) { name ->
             CustomListsStore.create(name)
         }
     }

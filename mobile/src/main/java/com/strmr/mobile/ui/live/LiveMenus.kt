@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.LiveSourceChoice
 import com.strmr.tv.live.LiveStore
 import com.strmr.tv.live.LiveStremioStream
@@ -49,11 +50,11 @@ fun LiveSourceMenu(store: LiveStore) {
     if (store.sources.size <= 1) return
     var open by remember { mutableStateOf(false) }
     IconButton(onClick = { open = true }) {
-        Icon(Icons.Filled.SettingsInputAntenna, contentDescription = "Source",
+        Icon(Icons.Filled.SettingsInputAntenna, contentDescription = tr("Source"),
              tint = if (store.sourceId != null) Accent else MaterialTheme.colorScheme.onSurfaceVariant)
     }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-        val options = listOf<Pair<String?, String>>(null to "All Sources") + store.sources.map { it.id to it.name }
+        val options = listOf<Pair<String?, String>>(null to tr("All Sources")) + store.sources.map { it.id to it.name }
         options.forEach { (id, name) ->
             DropdownMenuItem(
                 text = { Text(name) },
@@ -68,25 +69,25 @@ fun LiveSourceMenu(store: LiveStore) {
 @Composable
 fun LiveMoreMenu(store: LiveStore, onRefresh: () -> Unit, onRecordings: () -> Unit) {
     var open by remember { mutableStateOf(false) }
-    IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More Options") }
+    IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("More Options")) }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
         store.total?.let {
-            Text("$it channels", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Text(tr("%d channels", it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                  modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
             HorizontalDivider()
         }
         DropdownMenuItem(
-            text = { Text("Show Hidden Channels") },
+            text = { Text(tr("Show Hidden Channels")) },
             trailingIcon = { Accented { Checkbox(checked = store.showHidden, onCheckedChange = null) } },
             onClick = { store.showHidden = !store.showHidden },
         )
         DropdownMenuItem(
-            text = { Text(if (store.epgEnabled == true) "Refresh Guide & Channels" else "Refresh Channels") },
+            text = { Text(if (store.epgEnabled == true) tr("Refresh Guide & Channels") else tr("Refresh Channels")) },
             leadingIcon = { Icon(Icons.Filled.Refresh, null) },
             onClick = { open = false; onRefresh() },
         )
         DropdownMenuItem(
-            text = { Text("Recordings") },
+            text = { Text(tr("Recordings")) },
             leadingIcon = { Icon(Icons.Filled.FiberManualRecord, null) },
             onClick = { open = false; onRecordings() },
         )
@@ -105,7 +106,7 @@ fun LiveSourceSheet(choice: LiveSourceChoice, onDismiss: () -> Unit, onPick: (Li
                     ChannelLogo(choice.channel, 72.dp, 40.dp, namesChannel = false)
                     Column {
                         Text(choice.channel.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text("Choose stream source", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("Choose stream source"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

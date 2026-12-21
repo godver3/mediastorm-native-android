@@ -1,5 +1,6 @@
 package com.strmr.tv.player
 
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.view.Display
@@ -21,6 +22,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import com.strmr.tv.app.AppLanguage
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.playbackSettings
 import com.strmr.tv.live.LiveStream
@@ -48,6 +50,11 @@ class PlayerActivity : ComponentActivity() {
     private var timingLog: PlaybackTimingLog? = null
     /** Add Screen: the channel the multiscreen opens with once this player has let go. */
     private var handover: MultiscreenHandover? = null
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        AppLanguage.attach(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

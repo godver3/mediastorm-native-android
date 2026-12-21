@@ -41,6 +41,7 @@ import com.strmr.mobile.downloads.DownloadSorting
 import com.strmr.mobile.downloads.Downloads
 import com.strmr.mobile.downloads.OfflineProgress
 import com.strmr.mobile.ui.shell.LocalNavigator
+import com.strmr.tv.app.tr
 
 /**
  * Downloads (the iPhone app's `MobileDownloadsView`): storage used, the downloads still in
@@ -93,21 +94,21 @@ private fun DownloadsList(
     if (selecting) BackHandler { selection = null }
     LaunchedEffect(items.isEmpty()) { if (items.isEmpty()) selection = null }
     DownloadPage(
-        title = if (selecting) "${selection!!.size} selected" else "Downloads",
+        title = if (selecting) tr("%d selected", selection!!.size) else tr("Downloads"),
         onBack = if (selecting) ({ selection = null }) else onBack,
         large = !selecting && onBack == null,
-        backIcon = { if (selecting) Icon(Icons.Filled.Close, "Done") else Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") },
+        backIcon = { if (selecting) Icon(Icons.Filled.Close, tr("Done")) else Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Back")) },
         topInset = topInset,
         actions = {
             if (selecting) {
                 IconButton(onClick = { prompts.confirmDelete(selectedIds(items, selection!!)) }, enabled = selection!!.isNotEmpty()) {
-                    Icon(Icons.Outlined.Delete, "Delete")
+                    Icon(Icons.Outlined.Delete, tr("Delete"))
                 }
             } else {
                 if (items.isNotEmpty()) {
-                    IconButton(onClick = { selection = emptySet() }) { Icon(Icons.Outlined.Checklist, "Select") }
+                    IconButton(onClick = { selection = emptySet() }) { Icon(Icons.Outlined.Checklist, tr("Select")) }
                     Box {
-                        IconButton(onClick = { sortMenu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, "Sort") }
+                        IconButton(onClick = { sortMenu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, tr("Sort")) }
                         DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                             DownloadSettings.Sort.entries.forEach { s ->
                                 DropdownMenuItem(
@@ -119,7 +120,7 @@ private fun DownloadsList(
                         }
                     }
                 }
-                IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, "Download Settings") }
+                IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, tr("Download Settings")) }
             }
         },
     ) { padding ->
@@ -143,17 +144,17 @@ private fun LazyListScope.listSections(
     val active = items.filter { !it.isCompleted }
         .sortedWith(compareBy<DownloadItem> { if (it.status == DownloadItem.Status.DOWNLOADING) 0 else 1 }.thenBy { it.createdAt })
     if (active.isNotEmpty()) {
-        item(key = "h-active") { SectionHeader("In Progress") }
+        item(key = "h-active") { SectionHeader(tr("In Progress")) }
         items(active, key = { it.id }) { DownloadRow(it, prompts, selection = selection, onToggle = toggle) }
     }
     val movies = DownloadSorting.sorted(items.filter { it.isCompleted && it.isMovie }, DownloadSettings.sort)
     if (movies.isNotEmpty()) {
-        item(key = "h-movies") { SectionHeader("Movies") }
+        item(key = "h-movies") { SectionHeader(tr("Movies")) }
         items(movies, key = { it.id }) { DownloadRow(it, prompts, selection = selection, onToggle = toggle) }
     }
     val shows = DownloadSorting.shows(items, DownloadSettings.sort)
     if (shows.isNotEmpty()) {
-        item(key = "h-shows") { SectionHeader("Shows") }
+        item(key = "h-shows") { SectionHeader(tr("Shows")) }
         items(shows, key = { "show:" + it.first }) { (key, episodes) ->
             DownloadShowRow(episodes, prompts, selected = selection?.contains("show:$key"),
                             onClick = { if (selection != null) toggle("show:$key") else onOpenShow(key) })
@@ -182,9 +183,9 @@ private fun EmptyDownloads(padding: PaddingValues) {
     ) {
         Icon(Icons.Outlined.DownloadForOffline, null, Modifier.padding(bottom = 16.dp).padding(4.dp),
              tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("No Downloads", style = MaterialTheme.typography.titleLarge)
+        Text(tr("No Downloads"), style = MaterialTheme.typography.titleLarge)
         Text(
-            "Movies and episodes you download can be watched without a connection. Download from a title's page.",
+            tr("Movies and episodes you download can be watched without a connection. Download from a title's page."),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 8.dp),
         )

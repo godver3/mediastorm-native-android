@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports.cycling
 
+import com.strmr.tv.app.tr
 import com.strmr.mobile.ui.sports.*
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
@@ -68,7 +69,7 @@ fun SportsCyclingCard(listing: SportsCyclingListing, spoilers: Boolean, onClick:
                     row.value?.let { Text(it, fontSize = 12.sp, color = SportsMuted, maxLines = 1) }
                 }
             }
-            if (listing.stage?.results?.stale == true) Text("Updates delayed", fontSize = 11.sp, color = SportsAmber)
+            if (listing.stage?.results?.stale == true) Text(tr("Updates delayed"), fontSize = 11.sp, color = SportsAmber)
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -99,7 +100,7 @@ fun SportsNotice(title: String, message: String, modifier: Modifier = Modifier, 
             Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Text(message, fontSize = 12.sp, color = SportsMuted)
         }
-        onRetry?.let { OutlinedButton(onClick = it) { Text("Try Again") } }
+        onRetry?.let { OutlinedButton(onClick = it) { Text(tr("Try Again")) } }
     }
 }
 

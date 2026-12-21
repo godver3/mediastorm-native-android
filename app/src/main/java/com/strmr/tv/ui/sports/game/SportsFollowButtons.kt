@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsGame
 import com.strmr.tv.sports.SportsTeamFollows
 import com.strmr.tv.ui.sports.SportsHub
@@ -37,7 +38,7 @@ fun SportsFollowButtons(game: SportsGame, kind: SportsKind) {
                 Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
             }
-            Text("${if (followed) "Following" else "Follow"} ${team.followName}")
+            Text(if (followed) tr("Following %s", team.followName) else tr("Follow %s", team.followName))
         }
     }
 }

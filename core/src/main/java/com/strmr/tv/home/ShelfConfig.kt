@@ -1,5 +1,6 @@
 package com.strmr.tv.home
 
+import com.strmr.tv.app.tr
 import kotlinx.serialization.Serializable
 
 /** One configured Home shelf (`homeShelves.shelves`), server defaults filled in. */
@@ -51,7 +52,12 @@ data class ShelfConfig(
         val mdblists: Boolean? = null,
     )
 
-    val title: String get() = name?.takeIf { it.isNotEmpty() } ?: id
+    /** The row's name; a built-in row still called by its default name shows it in the app's language. */
+    val title: String
+        get() {
+            val shown = name?.takeIf { it.isNotEmpty() } ?: return id
+            return if (DefaultHomeShelves.isDefaultName(id, shown)) tr(shown) else shown
+        }
 
     /**
      * A library shelf's library: `type: library` with `libraryId`, or the legacy

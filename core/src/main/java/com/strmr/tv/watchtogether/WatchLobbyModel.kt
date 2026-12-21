@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.StartPoint
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlaybackCoordinator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -77,7 +78,7 @@ class WatchLobbyModel(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            error = e.message ?: "Couldn't load this invitation."
+            error = e.message ?: tr("Couldn't load this invitation.")
         } finally {
             busy = false
         }
@@ -113,9 +114,9 @@ class WatchLobbyModel(
         } catch (e: Exception) {
             if (e.isWatchRoomGone) {
                 markEnded()
-                error = if (e.isWatchRoomEnded) null else "This watch room is no longer available."
+                error = if (e.isWatchRoomEnded) null else tr("This watch room is no longer available.")
             } else {
-                error = e.message ?: "Couldn't reach the watch room."
+                error = e.message ?: tr("Couldn't reach the watch room.")
             }
         } finally {
             busy = false
@@ -139,7 +140,7 @@ class WatchLobbyModel(
         }
     }
 
-    private fun act(label: String, block: suspend () -> Unit) {
+    private fun act(failure: String, block: suspend () -> Unit) {
         if (busy) return
         busy = true
         scope.launch {
@@ -149,15 +150,15 @@ class WatchLobbyModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                AppLog.w(LOG, "$label failed: ${e.message}")
-                error = e.message ?: "Couldn't $label."
+                AppLog.w(LOG, "$failure: ${e.message}")
+                error = e.message ?: failure
             } finally {
                 busy = false
             }
         }
     }
 
-    fun acceptInvitation() = act("accept the invitation") {
+    fun acceptInvitation() = act(tr("Couldn't accept the invitation.")) {
         val invite = accountInvitation ?: return@act
         val accepted = ApiClient.acceptAccountInvitation(profileId, invite.id)
         this.accepted = true
@@ -168,20 +169,20 @@ class WatchLobbyModel(
         room?.let { WatchTogetherSession.remember(profileId, it) }
     }
 
-    fun declineInvitation() = act("decline the invitation") {
+    fun declineInvitation() = act(tr("Couldn't decline the invitation.")) {
         val invite = accountInvitation ?: return@act
         ApiClient.declineAccountInvitation(invite.id)
         WatchInvitations.dropAccountInvitation(invite.id)
         closed = true
     }
 
-    fun toggleReady() = act("change ready") {
+    fun toggleReady() = act(tr("Couldn't change ready.")) {
         val ready = me?.ready != true
         room = ApiClient.setWatchRoomReady(profileId, roomId, ready)
     }
 
     /** Host: starts the room at its position; every lobby (this one included) then opens the player. */
-    fun start() = act("start the room") {
+    fun start() = act(tr("Couldn't start the room.")) {
         val current = room ?: return@act
         room = ApiClient.updateWatchRoomState(profileId, roomId, WatchRoomStatus.PLAYING, current.position)
         if (room?.isPlaying == true && !playbackOpened) openPlayback()
@@ -192,7 +193,7 @@ class WatchLobbyModel(
      * never reopens the player by itself; rejoining starts that episode).
      */
     val rejoinLabel: String
-        get() = room?.episode?.let { "Rejoin · Host is on ${it.code}" } ?: "Rejoin"
+        get() = room?.episode?.let { tr("Rejoin · Host is on %s", it.code) } ?: tr("Rejoin")
 
     /** Back in the lobby while the room plays: opens the player again (on the room's episode). */
     fun rejoinPlayback() {
@@ -200,7 +201,7 @@ class WatchLobbyModel(
     }
 
     /** Host Back ends the room; anyone else leaves it. */
-    fun exit() = act(if (isHost) "end the room" else "leave the room") {
+    fun exit() = act(if (isHost) tr("Couldn't end the room.") else tr("Couldn't leave the room.")) {
         if (room?.ended != true && accepted) {
             if (isHost) ApiClient.endWatchRoom(profileId, roomId) else ApiClient.leaveWatchRoom(profileId, roomId)
         }
@@ -210,22 +211,22 @@ class WatchLobbyModel(
         closed = true
     }
 
-    fun inviteAccount(username: String) = act("invite ${username.trim()}") {
+    fun inviteAccount(username: String) = act(tr("Couldn't invite %s.", username.trim())) {
         if (username.isBlank()) return@act
         val invite = ApiClient.inviteAccountToWatchRoom(profileId, roomId, username)
         pendingInvites = pendingInvites.filterNot { it.id == invite.id } + invite
     }
 
-    fun revokeInvite(id: String) = act("revoke the invitation") {
+    fun revokeInvite(id: String) = act(tr("Couldn't revoke the invitation.")) {
         ApiClient.revokeAccountInvitation(profileId, roomId, id)
         pendingInvites = pendingInvites.filterNot { it.id == id }
     }
 
-    fun createExternal() = act("create a guest link") {
+    fun createExternal() = act(tr("Couldn't create a guest link.")) {
         external = ApiClient.createExternalInvitation(profileId, roomId)
     }
 
-    fun revokeExternal() = act("turn off the guest link") {
+    fun revokeExternal() = act(tr("Couldn't turn off the guest link.")) {
         ApiClient.revokeExternalInvitation(profileId, roomId)
         external = null
     }
@@ -261,7 +262,7 @@ class WatchLobbyModel(
                 throw e
             } catch (e: Exception) {
                 // Not retried by the poll: Rejoin tries again.
-                error = e.message ?: "Couldn't start playback."
+                error = e.message ?: tr("Couldn't start playback.")
             }
         }
     }

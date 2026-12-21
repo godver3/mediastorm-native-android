@@ -2,6 +2,7 @@ package com.strmr.mobile.cast
 
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.LiveChannel
 import com.strmr.tv.live.LiveStream
 import com.strmr.tv.live.startLive
@@ -75,5 +76,5 @@ internal suspend fun dlnaLiveMedia(
         AppLog.i(CastController.TAG, "DLNA live: HLS session")
         return media(opened.url, hlsInfo) to opened.sessionId
     }
-    throw CastException("${transport.device.name} can't play this channel's stream.")
+    throw CastException(tr("%s can't play this channel's stream.", transport.device.name))
 }

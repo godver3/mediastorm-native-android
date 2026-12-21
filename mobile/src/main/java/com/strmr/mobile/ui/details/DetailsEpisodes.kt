@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.details
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.settings.AccentColor
 import com.strmr.mobile.ui.theme.Accent
 import androidx.compose.foundation.BorderStroke
@@ -139,7 +140,7 @@ private fun EpisodeCard(
             StatusBadge(episode, watched, progress, Modifier.align(Alignment.TopEnd).padding(8.dp))
             if (inLibrary) {
                 Icon(
-                    Icons.Filled.Storage, contentDescription = "In your library", tint = Color.White,
+                    Icons.Filled.Storage, contentDescription = tr("In your library"), tint = Color.White,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = if (showsProgress(progress)) 16.dp else 8.dp)
                         .background(Color.Black.copy(alpha = 0.7f), CircleShape).padding(5.dp).size(12.dp),
                 )
@@ -147,7 +148,7 @@ private fun EpisodeCard(
             if (showsProgress(progress)) ProgressLine(progress, Modifier.align(Alignment.BottomStart).padding(8.dp))
         }
         Text(
-            episode.name.ifEmpty { "Episode ${episode.episodeNumber}" }, style = MaterialTheme.typography.titleSmall,
+            episode.name.ifEmpty { tr("Episode %d", episode.episodeNumber) }, style = MaterialTheme.typography.titleSmall,
             color = if (watched) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
@@ -175,7 +176,7 @@ private fun StatusBadge(episode: Episode, watched: Boolean, progress: Float, mod
             modifier = modifier.background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 2.dp),
         )
         watched -> Icon(
-            Icons.Filled.Check, contentDescription = "Watched", tint = AccentColor.onColor(Accent),
+            Icons.Filled.Check, contentDescription = tr("Watched"), tint = AccentColor.onColor(Accent),
             modifier = modifier.background(Accent, CircleShape).padding(4.dp).size(14.dp),
         )
         unreleased != null -> Text(

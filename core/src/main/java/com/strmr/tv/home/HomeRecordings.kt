@@ -1,6 +1,7 @@
 package com.strmr.tv.home
 
 import com.strmr.tv.api.ApiClient
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.RecordingRules
 import com.strmr.tv.live.recordings
 
@@ -18,7 +19,7 @@ suspend fun ApiClient.recordingCards(limit: Int): List<HomeCard> =
                 java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM, java.time.format.FormatStyle.SHORT)
                     .withZone(java.time.ZoneId.systemDefault()).format(it)
             }
-            val context = if (RecordingRules.isRecording(r)) "Recording now" else start
+            val context = if (RecordingRules.isRecording(r)) tr("Recording now") else start
             HomeCard(
                 id = "recording:${r.id}",
                 link = HomeLink.Recording(r),

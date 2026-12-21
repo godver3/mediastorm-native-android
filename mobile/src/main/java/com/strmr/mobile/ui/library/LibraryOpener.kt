@@ -13,6 +13,7 @@ import com.strmr.tv.api.ApiError
 import com.strmr.tv.api.LibraryEntry
 import com.strmr.tv.api.LibraryGroup
 import com.strmr.tv.api.libraryGroup
+import com.strmr.tv.app.tr
 import com.strmr.tv.library.LibraryVersion
 import com.strmr.tv.library.LibraryVersions
 import com.strmr.tv.player.PlaybackCoordinator
@@ -38,7 +39,7 @@ fun rememberLibraryOpener(): (LibraryEntry) -> Unit {
             val prepared = LibraryFileStart.prepare(version, versions, group)
             if (prepared.resumeAt != null) pending = prepared else prepared.play(null)
         } catch (e: Exception) {
-            PlaybackCoordinator.errorMessage.value = e.message ?: "Playback failed"
+            PlaybackCoordinator.errorMessage.value = e.message ?: tr("Playback failed")
         }
     }
 
@@ -61,10 +62,10 @@ fun rememberLibraryOpener(): (LibraryEntry) -> Unit {
                     when {
                         only != null -> start(only, versions, group)
                         versions.movie.isNotEmpty() -> choice = group to versions
-                        else -> throw ApiError.NotReady("This title has no playable file.")
+                        else -> throw ApiError.NotReady(tr("This title has no playable file."))
                     }
                 } catch (e: Exception) {
-                    PlaybackCoordinator.errorMessage.value = e.message ?: "Playback failed"
+                    PlaybackCoordinator.errorMessage.value = e.message ?: tr("Playback failed")
                 } finally {
                     busy = false
                 }

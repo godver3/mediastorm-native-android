@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -121,14 +122,14 @@ fun BoxScope.DetailsHeader(
                 // Secondary actions are icon-only, as on the Expo details page. Those Customize Buttons
                 // moved to More ([DetailsButtons]) are left out here and listed there instead.
                 if (primary?.start != null && DetailsButtons.inRow(DetailsAction.START_OVER)) {
-                    CaptionedIconButton("Start from the beginning", onClick = { onStartOver(primary) }) {
-                        Icon(AppIcons.Restart, contentDescription = "Start Over")
+                    CaptionedIconButton(tr("Start from the beginning"), onClick = { onStartOver(primary) }) {
+                        Icon(AppIcons.Restart, contentDescription = tr("Start Over"))
                     }
                 }
                 if (DetailsButtons.inRow(DetailsAction.VERSIONS)) VersionsButton(model, onVersions)
                 if (DetailsButtons.inRow(DetailsAction.CHOOSE_SOURCE)) {
                     IconButton(onClick = onChooseSource, enabled = target.isMovie || model.primaryEpisode != null) {
-                        Icon(Icons.Filled.Search, contentDescription = "Choose Source")
+                        Icon(Icons.Filled.Search, contentDescription = tr("Choose Source"))
                     }
                 }
                 if (DetailsButtons.inRow(DetailsAction.TRACKS)) PrequeueTracksButton(prequeueTracks, warm)
@@ -136,19 +137,19 @@ fun BoxScope.DetailsHeader(
                     IconButton(onClick = { trailer.buttonPressed(target.name) }) {
                         when {
                             trailer.preparingFullScreen -> CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
-                            trailer.showing && !trailer.paused -> Icon(AppIcons.Pause, contentDescription = "Pause Trailer")
-                            else -> Icon(AppIcons.Film, contentDescription = "Play Trailer")
+                            trailer.showing && !trailer.paused -> Icon(AppIcons.Pause, contentDescription = tr("Pause Trailer"))
+                            else -> Icon(AppIcons.Film, contentDescription = tr("Play Trailer"))
                         }
                     }
                 }
                 if (DetailsButtons.inRow(DetailsAction.WATCHLIST)) WatchlistButton(model)
                 if (DetailsButtons.inRow(DetailsAction.LISTS)) {
                     IconButton(onClick = { CustomListsStore.picking = target }) {
-                        Icon(AppIcons.PlaylistAdd, contentDescription = "Manage Lists")
+                        Icon(AppIcons.PlaylistAdd, contentDescription = tr("Manage Lists"))
                     }
                 }
                 if (DetailsButtons.inRow(DetailsAction.WATCHED)) WatchedButton(model, onWatchState)
-                IconButton(onClick = onMore) { Icon(AppIcons.MoreHoriz, contentDescription = "More") }
+                IconButton(onClick = onMore) { Icon(AppIcons.MoreHoriz, contentDescription = tr("More")) }
             }
         }
         DetailsInfoRow(prequeueTracks, warm, Modifier.padding(top = 4.dp))
@@ -191,12 +192,12 @@ private fun PrimaryButton(
                 Row(Modifier.padding(ButtonDefaults.ButtonWithIconContentPadding), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(primary?.label ?: "Play")
+                    Text(primary?.label ?: tr("Play"))
                 }
             }
         }
         val start = primary?.start
-        if (focused && start != null) FocusCaption("From ${start.label}")
+        if (focused && start != null) FocusCaption(tr("From %s", start.label))
     }
 }
 
@@ -235,10 +236,10 @@ private fun VersionsButton(model: DetailsModel, onVersions: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Box(contentAlignment = Alignment.BottomCenter) {
         IconButton(onClick = onVersions, modifier = Modifier.onFocusChanged { focused = it.isFocused }) {
-            Icon(AppIcons.Library, contentDescription = "Versions")
+            Icon(AppIcons.Library, contentDescription = tr("Versions"))
         }
-        if (focused) FocusCaption((if (versions.size > 1) "${versions.size} versions · " else "") +
-            (best?.let { "${it.source.label} · ${it.quality}" } ?: "Play streams"))
+        if (focused) FocusCaption((if (versions.size > 1) tr("%d versions · ", versions.size) else "") +
+            (best?.let { "${it.source.label} · ${it.quality}" } ?: tr("Play streams")))
     }
 }
 
@@ -256,7 +257,7 @@ private fun WatchlistButton(model: DetailsModel) {
             busy = false
         }
     }) {
-        Icon(if (inList) AppIcons.Bookmark else AppIcons.BookmarkBorder, contentDescription = if (inList) "In Watchlist" else "Add to Watchlist")
+        Icon(if (inList) AppIcons.Bookmark else AppIcons.BookmarkBorder, contentDescription = if (inList) tr("In Watchlist") else tr("Add to Watchlist"))
     }
 }
 
@@ -267,7 +268,7 @@ private fun WatchedButton(model: DetailsModel, onWatchState: () -> Unit) {
     if (model.target.isMovie) {
         val watched = model.movieWatched == true
         IconButton(onClick = { scope.launch { model.toggleMovieWatched() } }) {
-            Icon(if (watched) AppIcons.WatchedAll else AppIcons.WatchedNone, contentDescription = if (watched) "Watched" else "Mark as Watched")
+            Icon(if (watched) AppIcons.WatchedAll else AppIcons.WatchedNone, contentDescription = if (watched) tr("Watched") else tr("Mark as Watched"))
         }
     } else if (model.seasons.isNotEmpty()) {
         IconButton(onClick = onWatchState) {
@@ -276,7 +277,7 @@ private fun WatchedButton(model: DetailsModel, onWatchState: () -> Unit) {
                 DetailsModel.WatchState.PARTIAL -> AppIcons.WatchedPartial
                 DetailsModel.WatchState.COMPLETE -> AppIcons.WatchedAll
             }
-            Icon(icon, contentDescription = "Watch State")
+            Icon(icon, contentDescription = tr("Watch State"))
         }
     }
 }

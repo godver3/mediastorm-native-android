@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports.cards
 
+import com.strmr.tv.app.tr
 import com.strmr.mobile.ui.sports.*
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
@@ -69,8 +70,8 @@ fun SportsTennisCard(game: SportsGame, leagueName: String, spoilers: Boolean, st
         if (periods.isNotEmpty() || sets) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 Box(Modifier.weight(1f))
-                periods.indices.forEach { Label("S${it + 1}", SetCell) }
-                if (sets) Label("Sets", SetsCell)
+                periods.indices.forEach { Label(tr("S%d", it + 1), SetCell) }
+                if (sets) Label(tr("Sets"), SetsCell)
             }
         }
         listOf(game.awayTeam, game.homeTeam).forEachIndexed { index, player ->
@@ -105,7 +106,7 @@ fun SportsTennisCard(game: SportsGame, leagueName: String, spoilers: Boolean, st
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         val status = status(game, spoilers)
         if (status.isNotEmpty()) Text(status, fontSize = 12.sp, color = SportsMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (!scheduled && !spoilers && periods.isEmpty()) Text("Set scores not provided", fontSize = 11.sp, color = SportsMuted)
+        if (!scheduled && !spoilers && periods.isEmpty()) Text(tr("Set scores not provided"), fontSize = 11.sp, color = SportsMuted)
         if (stale) SportsCardDelayed()
     }
 }
@@ -117,7 +118,7 @@ private fun Label(text: String, width: Dp) {
 
 /** The live state or reported result; a bare "Final" is left to the pill. */
 private fun status(game: SportsGame, spoilers: Boolean): String {
-    if (game.lifecycle != SportsLifecycle.SCHEDULED && spoilers) return "Scores hidden"
+    if (game.lifecycle != SportsLifecycle.SCHEDULED && spoilers) return tr("Scores hidden")
     val line = SportsFormat.statusLine(game, spoilers)
-    return if (SportsGameFormat.matches("^(final|postponed|cancell?ed|delayed|tbd)$", line)) "" else line
+    return if (line == tr("Final") || SportsGameFormat.matches("^(final|postponed|cancell?ed|delayed|tbd)$", line)) "" else line
 }

@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.recordings
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
@@ -81,9 +82,9 @@ fun RecordingDetail(
         Text("${RecordingRules.dateTime(r.startAt)} — ${RecordingRules.dateTime(r.endAt)}", color = Muted)
         val facts = listOfNotNull(RecordingRules.duration(r.startAt, r.endAt).ifEmpty { null }, RecordingRules.size(r.outputSizeBytes))
         if (facts.isNotEmpty()) Text(facts.joinToString(" · "), color = Muted)
-        Text("Padding: " + RecordingPadding.summary(r.paddingBeforeSeconds, r.paddingAfterSeconds) + if (r.paddingCustom) " (custom)" else "",
+        Text(RecordingPadding.summary(r.paddingBeforeSeconds, r.paddingAfterSeconds).let { if (r.paddingCustom) tr("Padding: %s (custom)", it) else tr("Padding: %s", it) },
              color = Muted)
-        Text(r.description?.ifBlank { null } ?: "No program description available.", color = Color.White.copy(alpha = 0.8f),
+        Text(r.description?.ifBlank { null } ?: tr("No program description available."), color = Color.White.copy(alpha = 0.8f),
              maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
         RecordingRules.visibleError(r.error)?.let { Text(it, color = RecordingRed, maxLines = 3, overflow = TextOverflow.Ellipsis) }
         Spacer(Modifier.height(10.dp))
@@ -125,11 +126,11 @@ private data class Action(val kind: Kind, val label: String, val icon: ImageVect
  */
 private fun actions(r: Recording, rule: SeriesRule?): List<Action> = buildList {
     val recording = RecordingRules.isRecording(r)
-    if (RecordingRules.canPlay(r)) add(Action(Kind.PLAY, if (recording) "Play In Progress" else "Play Recording", Icons.Filled.PlayArrow))
-    if (RecordingPadding.canAdjust(r)) add(Action(Kind.PADDING, "Adjust Padding", Icons.Filled.Schedule))
-    if (RecordingRules.canCancel(r)) add(Action(Kind.CANCEL, if (recording) "Stop Recording" else "Cancel Scheduled Recording", Icons.Filled.Close))
-    if (rule != null) add(Action(Kind.CANCEL_SERIES, "Cancel Series Recording", Icons.Filled.DateRange))
-    if (RecordingRules.canDelete(r)) add(Action(Kind.DELETE, "Delete Recording", Icons.Filled.Delete))
+    if (RecordingRules.canPlay(r)) add(Action(Kind.PLAY, if (recording) tr("Play In Progress") else tr("Play Recording"), Icons.Filled.PlayArrow))
+    if (RecordingPadding.canAdjust(r)) add(Action(Kind.PADDING, tr("Adjust Padding"), Icons.Filled.Schedule))
+    if (RecordingRules.canCancel(r)) add(Action(Kind.CANCEL, if (recording) tr("Stop Recording") else tr("Cancel Scheduled Recording"), Icons.Filled.Close))
+    if (rule != null) add(Action(Kind.CANCEL_SERIES, tr("Cancel Series Recording"), Icons.Filled.DateRange))
+    if (RecordingRules.canDelete(r)) add(Action(Kind.DELETE, tr("Delete Recording"), Icons.Filled.Delete))
 }
 
 /** Long press on a row: the same actions in a dialog. */
@@ -144,7 +145,7 @@ fun RecordingMenu(
         choices = actions(r, rule).map { a ->
             DialogChoice(a.label) { a.run(r, { onPlay() }, { onCancel() }, { onCancelSeries() }, { onDelete() }, { onPadding() }) }
         } +
-            DialogChoice("Cancel") {},
+            DialogChoice(tr("Cancel")) {},
         onDismiss = onDismiss,
         steady = true,
     )
@@ -154,9 +155,9 @@ fun RecordingMenu(
 @Composable
 fun SeriesCancelConfirmation(rule: SeriesRule, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     ChoiceDialog(
-        title = "Cancel series recording?",
-        message = "Stop recording ${rule.summary}? Its scheduled airings will not start; one recording now keeps going.",
-        choices = listOf(DialogChoice("Keep Series") {}, DialogChoice("Cancel Series", onConfirm)),
+        title = tr("Cancel series recording?"),
+        message = tr("Stop recording %s? Its scheduled airings will not start; one recording now keeps going.", rule.summary),
+        choices = listOf(DialogChoice(tr("Keep Series")) {}, DialogChoice(tr("Cancel Series"), onConfirm)),
         onDismiss = onDismiss,
         steady = true,
     )
@@ -169,7 +170,7 @@ fun RecordingConfirmation(r: Recording, delete: Boolean, onConfirm: () -> Unit, 
     ChoiceDialog(
         title = c.title,
         message = c.message,
-        choices = listOf(DialogChoice("Keep Recording") {}, DialogChoice(c.confirm, onConfirm)),
+        choices = listOf(DialogChoice(tr("Keep Recording")) {}, DialogChoice(c.confirm, onConfirm)),
         onDismiss = onDismiss,
         steady = true,
     )

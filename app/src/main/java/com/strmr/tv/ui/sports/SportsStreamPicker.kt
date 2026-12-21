@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports
 
+import com.strmr.tv.app.trCount
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -83,9 +85,9 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
                     Text(target.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                     Text(
                         when {
-                            loading -> "Looking for live channels"
-                            rows.isEmpty() -> "0 streams"
-                            else -> (if (rows.size == 1) "1 stream" else "${rows.size} streams") + " · Hold select on a stream to check its quality"
+                            loading -> tr("Looking for live channels")
+                            rows.isEmpty() -> tr("0 streams")
+                            else -> trCount(rows.size, "%d stream · Hold select on a stream to check its quality", "%d streams · Hold select on a stream to check its quality")
                         },
                         color = SportsMuted, modifier = Modifier.padding(bottom = 16.dp),
                     )
@@ -94,7 +96,7 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp)
-                            Text(if (broad) "Searching all sources…" else "Searching channels…", color = SportsMuted)
+                            Text(if (broad) tr("Searching all sources…") else tr("Searching channels…"), color = SportsMuted)
                         }
                     }
                 } else {
@@ -113,7 +115,7 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
                             supportingContent = {
                                 Column {
                                     Text(SportsStreamSearch.details(match), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    if (match.loadingStreams) Text("Loading streams…", fontSize = 12.sp, color = SportsMuted)
+                                    if (match.loadingStreams) Text(tr("Loading streams…"), fontSize = 12.sp, color = SportsMuted)
                                     val check = quality.states[match.key]
                                     SportsQualityChecks.summary(check).forEach {
                                         Text(it, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -122,7 +124,7 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
                                 }
                             },
                             trailingContent = {
-                                Text(if (match.isStrong) "Strong match" else "Possible match", fontSize = 12.sp,
+                                Text(if (match.isStrong) tr("Strong match") else tr("Possible match"), fontSize = 12.sp,
                                      color = if (match.isStrong) Color(0xFF34C759) else SportsMuted)
                             },
                             modifier = if (match.key == rows.first().key) Modifier.focusRequester(first) else Modifier,
@@ -132,7 +134,7 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
                         item {
                             ListItem(
                                 selected = false, onClick = { search.broad = true },
-                                headlineContent = { Text("Search All Sources") },
+                                headlineContent = { Text(tr("Search All Sources")) },
                                 modifier = (if (rows.isEmpty()) Modifier.focusRequester(first) else Modifier).padding(top = 12.dp),
                             )
                         }

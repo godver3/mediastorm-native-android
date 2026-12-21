@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.ui.sports.SportsAccent
 import com.strmr.tv.ui.sports.SportsMuted
@@ -60,7 +61,7 @@ fun SportsTennisOverview(page: SportsGamePage) {
  */
 private fun info(page: SportsGamePage): List<String> {
     val game = page.game
-    val format = game.bestOf?.takeIf { it == 3 || it == 5 }?.let { "Best of $it sets" }
+    val format = game.bestOf?.takeIf { it == 3 || it == 5 }?.let { tr("Best of %d sets", it) }
     return listOf(
         listOf(SportsTennis.eventContext(game), game.courtName, format),
         listOf(game.venue, game.broadcasts?.joinToString(" · ")),
@@ -86,9 +87,9 @@ private enum class Panel {
         when (this) {
             AVAILABILITY -> SportsAvailabilityNotice(page)
             SETS -> SportsTennisSetScores(page)
-            ACTION -> SportsKeyEvents(page, "Match Action")
+            ACTION -> SportsKeyEvents(page, tr("Match Action"))
             STATS -> SportsTeamComparison(page, SportsTeamStats.priorityRows(page), SportsTeamStats.title(page.kind))
-            INFO -> SportsPanel("Match Information") {
+            INFO -> SportsPanel(tr("Match Information")) {
                 val lines = info(page)
                 if (lines.isNotEmpty()) SportsReadout { lines.forEach { Text(it, fontSize = 14.sp) } }
                 page.coverageNote?.let { note -> SportsReadout { Text(note, fontSize = 12.sp, color = SportsMuted) } }

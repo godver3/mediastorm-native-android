@@ -1,5 +1,6 @@
 package com.strmr.tv.api
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.mediaUrl
 import kotlinx.serialization.Serializable
 
@@ -35,7 +36,7 @@ suspend fun ApiClient.startCastHls(
     val reply = send<HlsStartReply>("GET", "/api/video/hls/start", query, timeoutMs = 90_000)
     val playlist = reply.playlistUrl?.ifEmpty { null }
     val id = reply.sessionId?.ifEmpty { null }
-    if (playlist == null || id == null) throw ApiError.NotReady("The server didn't start a stream for the TV.")
+    if (playlist == null || id == null) throw ApiError.NotReady(tr("The server didn't start a stream for the TV."))
     return CastHlsSession(id, mediaUrl(playlist.removePrefix("/api")), reply.duration?.takeIf { it > 0 })
 }
 

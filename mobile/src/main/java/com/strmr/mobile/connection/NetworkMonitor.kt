@@ -7,6 +7,8 @@ import android.net.NetworkCapabilities
 import android.net.wifi.WifiInfo
 import android.os.Build
 import com.strmr.tv.app.App
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
@@ -23,8 +25,10 @@ import kotlinx.coroutines.launch
  * app may see it. Main thread only.
  */
 object NetworkMonitor {
-    enum class Interface(val title: String) {
-        WIFI("Wi-Fi"), CELLULAR("Cellular"), WIRED("Ethernet"), OTHER("Other"), NONE("None")
+    enum class Interface(private val english: String) {
+        WIFI("Wi-Fi"), CELLULAR(trMark("Cellular")), WIRED("Ethernet"), OTHER(trMark("Other")), NONE(trMark("None"));
+
+        val title: String get() = tr(english)
     }
 
     data class Path(

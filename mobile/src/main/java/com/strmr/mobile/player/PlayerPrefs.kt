@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.app.App
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 
 /**
  * The phone player's device settings, kept across sessions: how it is oriented (the iPhone
@@ -14,10 +16,12 @@ import com.strmr.tv.app.App
  * Settings sheet changes both; Settings › Playback can offer them too.
  */
 object PlayerPrefs {
-    enum class Orientation(val title: String) {
-        LANDSCAPE("Landscape"),
-        PORTRAIT("Portrait"),
-        DEVICE("Follow Device Rotation"),
+    enum class Orientation(private val english: String) {
+        LANDSCAPE(trMark("Landscape")),
+        PORTRAIT(trMark("Portrait")),
+        DEVICE(trMark("Follow Device Rotation"));
+
+        val title: String get() = tr(english)
     }
 
     private val prefs by lazy { App.context.getSharedPreferences("strmr", Context.MODE_PRIVATE) }

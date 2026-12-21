@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.library
 
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,11 +65,11 @@ fun LibraryVersionsDialog(
                 item {
                     Column(Modifier.padding(bottom = 12.dp)) {
                         Text(heading, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                        Text(if (versions.size == 1) "1 version in your libraries" else "${versions.size} versions in your libraries",
+                        Text(trCount(versions.size, "%d version in your libraries", "%d versions in your libraries"),
                              color = Color.White.copy(alpha = 0.6f))
                     }
                 }
-                if (versions.isEmpty()) item { Text("No library copies", color = Color.White.copy(alpha = 0.6f)) }
+                if (versions.isEmpty()) item { Text(tr("No library copies"), color = Color.White.copy(alpha = 0.6f)) }
                 itemsIndexed(versions, key = { _, v -> v.id }) { index, version ->
                     LibraryVersionItem(version, if (index == 0) Modifier.focusRequester(first) else Modifier) {
                         onDismiss()
@@ -81,7 +83,7 @@ fun LibraryVersionsDialog(
                             onDismiss()
                             onStream()
                         },
-                        headlineContent = { Text("Stream Instead", fontWeight = FontWeight.SemiBold) },
+                        headlineContent = { Text(tr("Stream Instead"), fontWeight = FontWeight.SemiBold) },
                         leadingContent = { Icon(AppIcons.CloudDownload, contentDescription = null) },
                     )
                 }

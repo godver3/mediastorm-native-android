@@ -8,6 +8,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.ApiError
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.LiveChannel
 import com.strmr.tv.live.LiveHlsPreference
 import com.strmr.tv.live.LiveStream
@@ -347,11 +348,11 @@ class LiveRetune(
         const val HLS_FALLBACK_DELAY_MS = 300L
         /** How long the fallback plays with no stall before the source is remembered. */
         const val HLS_PROOF_MS = 30_000L
-        const val EXHAUSTED = "The channel keeps dropping out. Try it again in a moment."
-        const val NEVER_PLAYED = "The channel stopped before it started playing. Try it again in a moment."
-        const val BACK_TO_LIVE = "Back to live…"
-        const val TRYING_ANOTHER = "Trying another stream source…"
-        const val TUNING = "Tuning…"
-        const val RETUNE_FAILED = "The channel dropped out and couldn't be tuned again. Try it again in a moment."
+        val EXHAUSTED: String get() = tr("The channel keeps dropping out. Try it again in a moment.")
+        val NEVER_PLAYED: String get() = tr("The channel stopped before it started playing. Try it again in a moment.")
+        val BACK_TO_LIVE: String get() = tr("Back to live…")
+        val TRYING_ANOTHER: String get() = tr("Trying another stream source…")
+        val TUNING: String get() = tr("Tuning…")
+        val RETUNE_FAILED: String get() = tr("The channel dropped out and couldn't be tuned again. Try it again in a moment.")
     }
 }

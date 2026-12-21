@@ -6,6 +6,7 @@ import com.strmr.tv.api.DetailsTarget
 import com.strmr.tv.api.LibraryEntry
 import com.strmr.tv.api.PersonRef
 import com.strmr.tv.api.Title
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.EpgProgram
 import com.strmr.tv.live.LiveChannel
 
@@ -108,22 +109,22 @@ data class HomeCard(
         val watch = watchBadge?.takeIf { visibility.watchState }
         val watchOrCount = when {
             count == null -> watch
-            watch != null -> watch.copy(text = "${watch.text}, $count unwatched", count = count)
-            else -> CardBadge("$count unwatched", count = count)
+            watch != null -> watch.copy(text = tr("%s, %d unwatched", watch.text, count), count = count)
+            else -> CardBadge(tr("%d unwatched", count), count = count)
         }
         return listOfNotNull(badge, releaseBadge?.takeIf { visibility.releaseStatus }, watchOrCount)
     }
 
     companion object {
         fun kindLine(year: Int?, isMovie: Boolean) =
-            listOfNotNull(year?.toString(), if (isMovie) "Movie" else "Series").joinToString(" · ")
+            listOfNotNull(year?.toString(), if (isMovie) tr("Movie") else tr("Series")).joinToString(" · ")
 
         fun from(item: ContinueWatchingItem): HomeCard {
             val ep = item.nextEpisode
             val subtitle = when {
-                item.isMovie -> item.year?.toString() ?: "Movie"
+                item.isMovie -> item.year?.toString() ?: tr("Movie")
                 ep != null -> ep.code + (ep.title?.let { " · $it" } ?: "")
-                else -> "Series"
+                else -> tr("Series")
             }
             // The server's resume state for the item the row plays; older servers send only percentages.
             val progress = item.resume?.let { if (it.eligible) it.fraction else 0f }

@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.playbackSettings
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.WarmPrequeue
 import com.strmr.tv.player.releaseTitle
 
@@ -38,7 +39,7 @@ fun DetailsSourceLine(state: DetailsPageState, warm: WarmPrequeue?) {
     val versions = state.model.playableVersions(state.activeEpisode)
     val best = versions.firstOrNull()
     if (best != null) {
-        val text = (if (versions.size > 1) "${versions.size} versions · " else "") + "${best.source.label} · ${best.quality}"
+        val text = (if (versions.size > 1) tr("%d versions", versions.size) + " · " else "") + "${best.source.label} · ${best.quality}"
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Storage, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
             Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -54,12 +55,12 @@ fun DetailsSourceLine(state: DetailsPageState, warm: WarmPrequeue?) {
     if (status == null) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
-            Text("Finding a source…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Finding a source…"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         return
     }
     Column(
-        Modifier.fillMaxWidth().clickable(onClickLabel = "Audio & Subtitles") { tracks.open = true }.padding(vertical = 4.dp),
+        Modifier.fillMaxWidth().clickable(onClickLabel = tr("Audio & Subtitles")) { tracks.open = true }.padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         status.releaseTitle?.let {
@@ -77,7 +78,7 @@ fun DetailsSourceLine(state: DetailsPageState, warm: WarmPrequeue?) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.ClosedCaption, contentDescription = null, tint = muted, modifier = Modifier.size(14.dp))
-                Text(picked.subtitle ?: "Off", style = MaterialTheme.typography.labelMedium, color = muted, maxLines = 1)
+                Text(picked.subtitle ?: tr("Off"), style = MaterialTheme.typography.labelMedium, color = muted, maxLines = 1)
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = muted.copy(alpha = 0.6f),
                  modifier = Modifier.size(16.dp))

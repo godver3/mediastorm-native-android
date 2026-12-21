@@ -1,5 +1,7 @@
 package com.strmr.tv.live
 
+import com.strmr.tv.app.tr
+
 /** Recording padding values and wording shared by the TV and phone apps. Pure. */
 object RecordingPadding {
     /** The minute steps a D-pad stepper moves through (the server takes 0–60 min). */
@@ -14,11 +16,11 @@ object RecordingPadding {
         return (STEPS.lastOrNull { it < minutes } ?: 0) * 60
     }
 
-    fun minutes(seconds: Int): String = "${seconds / 60} min"
+    fun minutes(seconds: Int): String = tr("%d min", seconds / 60)
 
     /** "2 min before · 5 min after", or "None". */
     fun summary(before: Int, after: Int): String =
-        if (before <= 0 && after <= 0) "None" else "${minutes(before)} before · ${minutes(after)} after"
+        if (before <= 0 && after <= 0) tr("None") else tr("%s before · %s after", minutes(before), minutes(after))
 
     /** A recording whose padding can still change: scheduled (both) or started (after only). */
     fun canAdjust(r: Recording): Boolean = r.status in setOf("pending", "starting", "running")

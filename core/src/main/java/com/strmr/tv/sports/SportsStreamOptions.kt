@@ -1,5 +1,6 @@
 package com.strmr.tv.sports
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.LiveStremioStream
 
 /** Where the picker is with a Stremio channel's stream list (`/api/live/stremio/streams`). */
@@ -32,7 +33,7 @@ object SportsStreamOptions {
 
     /** The stream's label, else its title or name, else "Feed N". */
     fun label(stream: LiveStremioStream): String =
-        listOf(stream.label, stream.title, stream.name).firstOrNull { !it.isNullOrBlank() }?.trim() ?: "Feed ${stream.index + 1}"
+        listOf(stream.label, stream.title, stream.name).firstOrNull { !it.isNullOrBlank() }?.trim() ?: tr("Feed %d", stream.index + 1)
 
     /** The addon's streams with a usable index, each index once, in its order. */
     fun clean(streams: List<LiveStremioStream>): List<LiveStremioStream> = streams.filter { it.index >= 0 }.distinctBy { it.index }

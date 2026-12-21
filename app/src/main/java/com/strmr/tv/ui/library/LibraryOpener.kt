@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.library
 
+import com.strmr.tv.app.tr
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,9 +35,9 @@ fun LibraryResumeDialog(start: LibraryFileStart, onDismiss: () -> Unit) {
     ChoiceDialog(
         title = start.episode?.let { "${start.group.title} · ${it.code}" } ?: start.group.title,
         choices = listOf(
-            DialogChoice("Resume from ${at.label}") { start.play(at) },
-            DialogChoice("Start Over") { start.play(null) },
-            DialogChoice("Cancel") {},
+            DialogChoice(tr("Resume from %s", at.label)) { start.play(at) },
+            DialogChoice(tr("Start Over")) { start.play(null) },
+            DialogChoice(tr("Cancel")) {},
         ),
         onDismiss = onDismiss,
     )
@@ -60,7 +61,7 @@ fun rememberLibraryOpener(): (LibraryEntry) -> Unit {
             val prepared = LibraryFileStart.prepare(version, versions, group)
             if (prepared.resumeAt != null) pending = prepared else prepared.play(null)
         } catch (e: Exception) {
-            PlaybackCoordinator.errorMessage.value = e.message ?: "Playback failed"
+            PlaybackCoordinator.errorMessage.value = e.message ?: tr("Playback failed")
         }
     }
 
@@ -83,10 +84,10 @@ fun rememberLibraryOpener(): (LibraryEntry) -> Unit {
                     when {
                         only != null -> start(only, versions, group)
                         versions.movie.isNotEmpty() -> choice = group to versions
-                        else -> throw ApiError.NotReady("This title has no playable file.")
+                        else -> throw ApiError.NotReady(tr("This title has no playable file."))
                     }
                 } catch (e: Exception) {
-                    PlaybackCoordinator.errorMessage.value = e.message ?: "Playback failed"
+                    PlaybackCoordinator.errorMessage.value = e.message ?: tr("Playback failed")
                 } finally {
                     busy = false
                 }

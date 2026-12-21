@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.hockey
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +52,7 @@ fun SportsHockeyOverview(page: SportsGamePage) {
 /** "Reported strength · Boston Bruins power play · 1:18" while live ("Last reported…" when old). */
 private fun strength(page: SportsGamePage): String? {
     val strength = page.game.liveHockeySituation?.strength?.ifEmpty { null } ?: return null
-    return if (page.isStale()) "Last reported strength · $strength" else "Reported strength · $strength"
+    return if (page.isStale()) tr("Last reported strength · %s", strength) else tr("Reported strength · %s", strength)
 }
 
 private enum class Panel {

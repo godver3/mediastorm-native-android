@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.calendar
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -106,12 +107,12 @@ fun CalendarScreen() {
         )
         Box(Modifier.weight(1f).fillMaxHeight()) {
             when {
-                state.loading && state.items.isEmpty() -> StateMessage(null, null, "Loading calendar...", loading = true)
+                state.loading && state.items.isEmpty() -> StateMessage(null, null, tr("Loading calendar..."), loading = true)
                 state.error != null && state.items.isEmpty() -> StateMessage(
-                    "Calendar unavailable", AppIcons.Event, state.error!!,
-                ) { OutlinedButton(onClick = state::load) { Text("Try again") } }
+                    tr("Calendar unavailable"), AppIcons.Event, state.error!!,
+                ) { OutlinedButton(onClick = state::load) { Text(tr("Try again")) } }
                 !browsing -> StateMessage(
-                    "No calendar items", AppIcons.Event, "Try another filter or enable more calendar sources for this profile.",
+                    tr("No calendar items"), AppIcons.Event, tr("Try another filter or enable more calendar sources for this profile."),
                 )
                 else -> {
                     // A new list (category or reload) opens on the selected day.
@@ -140,14 +141,14 @@ fun CalendarScreen() {
         }
     }
     menuFor?.let { card -> TitleMenu(card, scope, onError = { menuError = it }) { menuFor = null } }
-    menuError?.let { MessageDialog("Couldn't Update", it) { menuError = null } }
+    menuError?.let { MessageDialog(tr("Couldn't Update"), it) { menuError = null } }
 }
 
 /** The category rail (Expo `CalendarNavigationRail`): the selected entry has an accent bar, focus a light fill. */
 @Composable
 private fun CalendarRail(selected: CalendarCategory, onSelect: (CalendarCategory) -> Unit, selectedFocus: FocusRequester, right: FocusRequester) {
     Column(Modifier.width(184.dp).padding(start = 44.dp, end = 12.dp, top = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("Calendar", fontSize = 24.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 2.dp, bottom = 12.dp))
+        Text(tr("Calendar"), fontSize = 24.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 2.dp, bottom = 12.dp))
         CalendarCategory.entries.forEach { category ->
             val isSelected = category == selected
             Surface(

@@ -5,6 +5,7 @@ import com.strmr.tv.api.LibraryGroup
 import com.strmr.tv.api.LibraryItem
 import com.strmr.tv.api.LibraryMatch
 import com.strmr.tv.api.LibrarySource
+import com.strmr.tv.app.tr
 import java.util.Locale
 
 /** One playable copy of a movie or episode: a file in a local, Plex or Jellyfin library. */
@@ -18,7 +19,7 @@ data class LibraryVersion(val item: LibraryItem, val libraryName: String) {
     /** "4K · HEVC · HDR10" from the file's probe, else the server's version name, else the file. */
     val quality: String
         get() = listOfNotNull(resolution, codec, hdr).joinToString(" · ").ifEmpty { null }
-            ?: item.versionLabel?.ifEmpty { null } ?: item.fileName ?: "Library File"
+            ?: item.versionLabel?.ifEmpty { null } ?: item.fileName ?: tr("Library File")
 
     /** "21.1 GB · 28 Mbps". */
     val size: String?

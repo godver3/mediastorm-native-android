@@ -51,6 +51,7 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.LibraryEntry
 import com.strmr.tv.api.isEpisodeWatched
 import com.strmr.tv.api.isMovieWatched
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.HomeCard
 import com.strmr.tv.home.HomeLink
 import com.strmr.tv.library.CustomListsStore
@@ -99,41 +100,41 @@ internal fun TitleMenuSheet(
     val actions = buildList {
         val library = card.link as? HomeLink.Library
         if (library != null) {
-            add(SheetAction(if (library.entry.group.isShow) "Open" else "Play", Icons.Outlined.PlayArrow) { openLibrary(library.entry) })
+            add(SheetAction(if (library.entry.group.isShow) tr("Open") else tr("Play"), Icons.Outlined.PlayArrow) { openLibrary(library.entry) })
         }
         if (target == null) return@buildList
         if (continueWatching) {
-            add(SheetAction("Hide from Continue Watching", Icons.Outlined.RemoveCircleOutline) { act { TitleActions.hideFromContinueWatching(target) } })
-            add(SheetAction("Set Aside", Icons.Outlined.PauseCircle) { act { TitleActions.setAside(target) } })
+            add(SheetAction(tr("Hide from Continue Watching"), Icons.Outlined.RemoveCircleOutline) { act { TitleActions.hideFromContinueWatching(target) } })
+            add(SheetAction(tr("Set Aside"), Icons.Outlined.PauseCircle) { act { TitleActions.setAside(target) } })
         }
         if (SetAsideStore.contains(target)) {
-            add(SheetAction("Remove from Set Aside", Icons.Outlined.PauseCircle) { act { TitleActions.removeFromSetAside(target) } })
+            add(SheetAction(tr("Remove from Set Aside"), Icons.Outlined.PauseCircle) { act { TitleActions.removeFromSetAside(target) } })
         }
-        add(SheetAction("Go to Details", Icons.Outlined.Info) { navigator.openDetails(target) })
+        add(SheetAction(tr("Go to Details"), Icons.Outlined.Info) { navigator.openDetails(target) })
         val inWatchlist = WatchlistStore.contains(target)
-        add(SheetAction(if (inWatchlist) "Remove from Watchlist" else "Add to Watchlist",
+        add(SheetAction(if (inWatchlist) tr("Remove from Watchlist") else tr("Add to Watchlist"),
                         if (inWatchlist) Icons.Outlined.BookmarkRemove else Icons.Outlined.BookmarkAdd) {
-            act { runCatching { WatchlistStore.toggle(target) }.onFailure { AppToast.show(it.message ?: "Couldn't update the watchlist") } }
+            act { runCatching { WatchlistStore.toggle(target) }.onFailure { AppToast.show(it.message ?: tr("Couldn't update the watchlist")) } }
         })
-        add(SheetAction("Add to List…", Icons.AutoMirrored.Outlined.PlaylistAdd) { CustomListsStore.picking = target })
+        add(SheetAction(tr("Add to List…"), Icons.AutoMirrored.Outlined.PlaylistAdd) { CustomListsStore.picking = target })
         val isWatched = watched == true
         if (target.isMovie) {
             // A partly watched movie (Continue Watching) or an unknown state offers Mark as watched.
-            add(SheetAction(if (isWatched) "Mark as Unwatched" else "Mark as Watched", Icons.Outlined.CheckCircle) {
+            add(SheetAction(if (isWatched) tr("Mark as Unwatched") else tr("Mark as Watched"), Icons.Outlined.CheckCircle) {
                 act { TitleActions.setMovieWatched(target, !isWatched) }
             })
         } else {
             if (episode != null) {
-                add(SheetAction(if (isWatched) "Mark ${episode.code} as Unwatched" else "Mark ${episode.code} as Watched", Icons.Outlined.CheckCircle) {
+                add(SheetAction(if (isWatched) tr("Mark %s as Unwatched", episode.code) else tr("Mark %s as Watched", episode.code), Icons.Outlined.CheckCircle) {
                     act { TitleActions.setEpisodeWatched(target, episode, !isWatched) }
                 })
             }
-            add(SheetAction("Watch State…", Icons.Outlined.Checklist) { TitleMenu.watchStateFor = target })
+            add(SheetAction(tr("Watch State…"), Icons.Outlined.Checklist) { TitleMenu.watchStateFor = target })
         }
         if (HiddenItemsStore.isHidden(target)) {
-            add(SheetAction("Unhide", Icons.Outlined.Visibility) { act { TitleActions.unhide(target) } })
+            add(SheetAction(tr("Unhide"), Icons.Outlined.Visibility) { act { TitleActions.unhide(target) } })
         } else {
-            add(SheetAction("Hide from This Profile", Icons.Outlined.VisibilityOff, destructive = true) { act { TitleActions.hide(target) } })
+            add(SheetAction(tr("Hide from This Profile"), Icons.Outlined.VisibilityOff, destructive = true) { act { TitleActions.hide(target) } })
         }
     }
     ActionSheet(onDismiss, header = { SheetHeader(card.title, card.subtitle, card.posterUrl ?: card.artworkUrl) }, actions = actions)

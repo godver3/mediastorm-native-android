@@ -8,6 +8,7 @@ import com.strmr.tv.api.adoptMigration
 import com.strmr.tv.api.resolveSource
 import com.strmr.tv.api.searchSources
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.settings.AutoSwitchSettings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -89,7 +90,7 @@ class AutoSwitch(private val controller: PlayerController) {
         switching = true
         val tried = (request.autoSwitchTried + failed + listOfNotNull(key(session.releaseName))).toMutableSet()
         AppLog.i(TAG, "$reason at ${controller.player.currentPosition / 1000}s on \"${session.releaseName}\"")
-        controller.online.setStatus("Switching to another source…")
+        controller.online.setStatus(tr("Switching to another source…"))
         controller.scope.launch {
             val results = sources ?: runCatching { ApiClient.searchSources(SourceSwitchRules.query(request), request.title, request.episode?.numbering) }
                 .onFailure { AppLog.w(TAG, "source search failed: ${it.message}") }.getOrNull()?.also { sources = it }.orEmpty()
@@ -110,7 +111,7 @@ class AutoSwitch(private val controller: PlayerController) {
                 }
             }
             AppLog.i(TAG, "no other source to switch to (${results.size} sources)")
-            controller.online.setStatus("No other source to switch to", clearAfterMs = 4_000)
+            controller.online.setStatus(tr("No other source to switch to"), clearAfterMs = 4_000)
             failed += tried
             watch.reset()
             switching = false

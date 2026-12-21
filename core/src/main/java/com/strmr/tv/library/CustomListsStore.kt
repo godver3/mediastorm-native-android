@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.ApiError
 import com.strmr.tv.api.DetailsTarget
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.CustomList
 import com.strmr.tv.home.WatchlistItem
 import com.strmr.tv.home.customListItems
@@ -117,9 +118,9 @@ object CustomListsStore {
     fun nameProblem(name: String, renaming: String? = null): String? {
         val trimmed = name.trim()
         return when {
-            trimmed.isEmpty() -> "Enter a name for the list."
-            trimmed.equals("Set Aside", ignoreCase = true) -> "“Set Aside” is reserved for titles parked out of Continue Watching."
-            lists.orEmpty().any { it.id != renaming && it.name.equals(trimmed, ignoreCase = true) } -> "You already have a list called “$trimmed”."
+            trimmed.isEmpty() -> tr("Enter a name for the list.")
+            trimmed.equals("Set Aside", ignoreCase = true) -> tr("“Set Aside” is reserved for titles parked out of Continue Watching.")
+            lists.orEmpty().any { it.id != renaming && it.name.equals(trimmed, ignoreCase = true) } -> tr("You already have a list called “%s”.", trimmed)
             else -> null
         }
     }

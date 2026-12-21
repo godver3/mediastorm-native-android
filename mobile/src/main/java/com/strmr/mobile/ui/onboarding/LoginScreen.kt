@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import com.strmr.tv.api.ApiError
 import com.strmr.tv.app.AppSession
 import com.strmr.tv.app.DebugPrefill
+import com.strmr.tv.app.tr
 import com.strmr.tv.auth.ServerAddress
 import kotlinx.coroutines.launch
 
@@ -57,7 +58,7 @@ fun LoginScreen() {
                 password = ""
             } catch (e: ApiError) {
                 error = if (e.isDefaultPassword) {
-                    "This admin account still uses the default password. Change it in the web UI, then sign in here."
+                    tr("This admin account still uses the default password. Change it in the web UI, then sign in here.")
                 } else {
                     e.message
                 }
@@ -70,8 +71,8 @@ fun LoginScreen() {
     }
 
     OnboardingScaffold(
-        title = "Sign In",
-        subtitle = if (remote) "Remote access" else server?.let { ServerAddress.display(it) },
+        title = tr("Sign In"),
+        subtitle = if (remote) tr("Remote access") else server?.let { ServerAddress.display(it) },
     ) {
         if (notice != null && error == null) {
             Text(notice!!, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
@@ -79,7 +80,7 @@ fun LoginScreen() {
         OutlinedTextField(
             value = username,
             onValueChange = { username = it; error = null },
-            label = { Text("Username") },
+            label = { Text(tr("Username")) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next, autoCorrectEnabled = false),
             modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username },
@@ -87,14 +88,14 @@ fun LoginScreen() {
         OutlinedTextField(
             value = password,
             onValueChange = { password = it; error = null },
-            label = { Text("Password") },
+            label = { Text(tr("Password")) },
             singleLine = true,
             visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
                 IconButton(onClick = { showPassword = !showPassword }) {
                     Icon(
                         if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                        contentDescription = if (showPassword) "Hide password" else "Show password",
+                        contentDescription = if (showPassword) tr("Hide password") else tr("Show password"),
                     )
                 }
             },
@@ -103,7 +104,7 @@ fun LoginScreen() {
             modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Password },
         )
         error?.let { ErrorText(it) }
-        BusyButton("Sign In", busy = signingIn, enabled = username.isNotBlank() && password.isNotEmpty(), onClick = ::signIn)
-        TextButton(onClick = { session.changeServer() }, enabled = !signingIn) { Text("Change Server") }
+        BusyButton(tr("Sign In"), busy = signingIn, enabled = username.isNotBlank() && password.isNotEmpty(), onClick = ::signIn)
+        TextButton(onClick = { session.changeServer() }, enabled = !signingIn) { Text(tr("Change Server")) }
     }
 }

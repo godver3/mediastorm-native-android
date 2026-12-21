@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.FilterChip
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.sports.SportsMuted
 import com.strmr.tv.ui.sports.SportsPanel
 import com.strmr.tv.ui.sports.SportsReadout
@@ -77,7 +78,7 @@ fun SportsPlayByPlay(page: SportsGamePage) {
                         selected = choice == feed.activePeriod,
                         onClick = { period = choice; pageIndex = 0 },
                         modifier = if (choice == feed.activePeriod) Modifier.focusRequester(periodFocus) else Modifier,
-                    ) { Text(choice ?: "All Periods") }
+                    ) { Text(choice ?: tr("All Periods")) }
                 }
             }
         }
@@ -91,12 +92,12 @@ fun SportsPlayByPlay(page: SportsGamePage) {
                     selected = false, enabled = !first,
                     modifier = Modifier.focusRequester(newer).focusProperties { canFocus = !first },
                     onClick = { turn(feed.currentPage - 1, if (feed.currentPage - 1 == 0) older else null) },
-                ) { Text("Newer Plays") }
+                ) { Text(tr("Newer Plays")) }
                 FilterChip(
                     selected = false, enabled = !last,
                     modifier = Modifier.focusRequester(older).focusProperties { canFocus = !last },
                     onClick = { turn(feed.currentPage + 1, if (feed.currentPage + 1 == feed.pageCount - 1) newer else null) },
-                ) { Text("Older Plays") }
+                ) { Text(tr("Older Plays")) }
             }
             Text(feed.summary, fontSize = 12.sp, color = SportsMuted)
         }
@@ -110,7 +111,7 @@ fun SportsPlayByPlay(page: SportsGamePage) {
             }
         }
         if (feed.currentPage < feed.pageCount - 1) {
-            FilterChip(selected = false, onClick = { turn(feed.currentPage + 1, firstPlay) }) { Text("Older Plays") }
+            FilterChip(selected = false, onClick = { turn(feed.currentPage + 1, firstPlay) }) { Text(tr("Older Plays")) }
         }
     }
 }

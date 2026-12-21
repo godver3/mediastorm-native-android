@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsTeam
 import com.strmr.tv.ui.sports.SportsMuted
 import com.strmr.tv.ui.sports.SportsPanel
@@ -52,9 +53,9 @@ fun SportsSoccerPitch(page: SportsGamePage, summaryOnly: Boolean = false) {
         Side(team, formation, SportsSoccerFormation.rows(formation), SportsTeamColors.color(team, game))
     }
     val available = sides.any { it.rows != null }
-    val spoken = sides.joinToString(". ") { "${it.team.name}: ${if (it.rows == null) "formation not supplied" else it.formation}" } +
-        ". Published formations, not live player positions."
-    SportsPanel("Formations") {
+    val spoken = (sides.map { if (it.rows == null) tr("%s: formation not supplied", it.team.name) else "${it.team.name}: ${it.formation}" } +
+        tr("Published formations, not live player positions")).joinToString(". ") + "."
+    SportsPanel(tr("Formations")) {
         SportsReadout(Modifier.semantics { contentDescription = spoken }) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 sides.forEach { side ->
@@ -62,7 +63,7 @@ fun SportsSoccerPitch(page: SportsGamePage, summaryOnly: Boolean = false) {
                         SportsTeamLogo(side.team, 22.dp)
                         Column {
                             Text(side.team.shortName, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                            Text(if (side.rows == null) "Not supplied" else side.formation.orEmpty(), fontSize = 12.sp, color = SportsMuted)
+                            Text(if (side.rows == null) tr("Not supplied") else side.formation.orEmpty(), fontSize = 12.sp, color = SportsMuted)
                         }
                     }
                 }
@@ -76,9 +77,9 @@ fun SportsSoccerPitch(page: SportsGamePage, summaryOnly: Boolean = false) {
             }
             Text(
                 when {
-                    !available -> "Formations have not been supplied for this match."
-                    summaryOnly -> "Published formations · Full pitch in Lineups"
-                    else -> "Published formations · Not live player positions"
+                    !available -> tr("Formations have not been supplied for this match.")
+                    summaryOnly -> tr("Published formations · Full pitch in Lineups")
+                    else -> tr("Published formations · Not live player positions")
                 },
                 fontSize = 12.sp, color = SportsMuted,
             )

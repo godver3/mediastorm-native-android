@@ -1,5 +1,6 @@
 package com.strmr.mobile
 
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
@@ -7,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.strmr.tv.app.AppLanguage
 import com.strmr.mobile.ui.RootScreen
 import com.strmr.mobile.ui.theme.MediaStormTheme
 import com.strmr.tv.app.AppSession
@@ -14,6 +16,11 @@ import com.strmr.tv.launcher.DeepLinkRouter
 import com.strmr.tv.update.AppUpdater
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        AppLanguage.attach(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),

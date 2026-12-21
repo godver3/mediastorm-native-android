@@ -29,6 +29,7 @@ import androidx.tv.material3.Text
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.IDENTIFY_PING_POLL_MS
 import com.strmr.tv.api.checkIdentifyPing
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.delay
 
 /** Polls for the admin page's Identify ping while Settings is open and shows a popup. */
@@ -50,12 +51,12 @@ fun IdentifyPingPopup() {
                 Modifier.width(520.dp).background(Color(0xFF1C1C1E), RoundedCornerShape(20.dp)).padding(28.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text("Ping Received", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(tr("Ping Received"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "This is the device you identified from the admin page.",
+                    tr("This is the device you identified from the admin page."),
                     style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.6f),
                 )
-                Button(onClick = { received = false }, modifier = Modifier.focusRequester(ok)) { Text("OK") }
+                Button(onClick = { received = false }, modifier = Modifier.focusRequester(ok)) { Text(tr("OK")) }
             }
         }
     }

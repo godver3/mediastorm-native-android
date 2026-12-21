@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.ui.sports.game.SportsAvailabilityNotice
 import com.strmr.tv.ui.sports.game.SportsColumn
@@ -79,7 +80,7 @@ private enum class Panel {
             LEADERS -> SportsGameLeaders(page)
             PERIODS -> SportsPeriodBreakdown(page)
             PLAYS -> SportsKeyPlays(page)
-            INFO -> SportsMatchInfo(page, "Game Information")
+            INFO -> SportsMatchInfo(page, tr("Game Information"))
         }
     }
 }

@@ -2,6 +2,7 @@ package com.strmr.tv.ui.live.multiscreen
 
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.LiveChannel
 import com.strmr.tv.live.MultiscreenMemory
 import com.strmr.tv.live.MultiscreenPrefs
@@ -80,7 +81,7 @@ internal class MultiscreenResume(
                 if (occupied >= screenLimit()) break
                 val usage = ApiClient.liveUsage(channel.sourceId)
                 if (!selections.isCurrent(generation)) return
-                if (!usage.hasCapacity) return stopped("Stream limit reached. Remaining screens were not added.")
+                if (!usage.hasCapacity) return stopped(tr("Stream limit reached. Remaining screens were not added."))
                 slotOf[position] = state.slots.size
                 session.tune(state.slots.size, channel).await()
                 listen(position)
@@ -90,7 +91,7 @@ internal class MultiscreenResume(
             throw e
         } catch (e: Exception) {
             AppLog.w("Multiscreen", "resume capacity check failed: ${e.message}")
-            if (selections.isCurrent(generation)) stopped("Unable to check stream capacity. Remaining screens were not added.")
+            if (selections.isCurrent(generation)) stopped(tr("Unable to check stream capacity. Remaining screens were not added."))
         } finally {
             selections.end(generation)
             endRestore()

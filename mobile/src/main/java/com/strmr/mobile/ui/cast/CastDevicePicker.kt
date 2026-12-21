@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import com.strmr.mobile.cast.ActiveCast
 import com.strmr.mobile.cast.CastController
 import com.strmr.mobile.cast.CastDevice
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.launch
 
 /**
@@ -74,18 +75,18 @@ fun CastDevicePicker(onPick: (CastDevice) -> Unit, onShowRemote: () -> Unit, onD
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Cast To", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Text(tr("Cast To"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             IconButton(onClick = { CastController.refreshRenderers() }, enabled = !CastController.isSearching) {
-                Icon(Icons.Filled.Refresh, contentDescription = "Refresh")
+                Icon(Icons.Filled.Refresh, contentDescription = tr("Refresh"))
             }
         }
         LazyColumn(Modifier.fillMaxWidth()) {
             if (active != null && active.phase == ActiveCast.Phase.Active) {
-                header("Now Casting")
+                header(tr("Now Casting"))
                 item {
                     ListItem(
                         headlineContent = { Text(active.title, maxLines = 1) },
-                        supportingContent = { Text("Playing on ${active.device.name}") },
+                        supportingContent = { Text(tr("Playing on %s", active.device.name)) },
                         leadingContent = { Icon(Icons.Filled.CastConnected, null, tint = Accent) },
                         trailingContent = { Icon(Icons.Filled.ChevronRight, null) },
                         modifier = Modifier.clickable(onClick = onShowRemote),
@@ -94,7 +95,7 @@ fun CastDevicePicker(onPick: (CastDevice) -> Unit, onShowRemote: () -> Unit, onD
                 }
                 item {
                     ListItem(
-                        headlineContent = { Text("Stop Casting", color = MaterialTheme.colorScheme.error) },
+                        headlineContent = { Text(tr("Stop Casting"), color = MaterialTheme.colorScheme.error) },
                         leadingContent = { Icon(Icons.Filled.Stop, null, tint = MaterialTheme.colorScheme.error) },
                         modifier = Modifier.clickable { CastController.stop() },
                         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -103,11 +104,11 @@ fun CastDevicePicker(onPick: (CastDevice) -> Unit, onShowRemote: () -> Unit, onD
             }
             devices(
                 "Chromecast", chromecasts, active,
-                empty = "No Chromecasts found. They must be on the same Wi-Fi network as this device.", onPick = onPick,
+                empty = tr("No Chromecasts found. They must be on the same Wi-Fi network as this device."), onPick = onPick,
             )
             devices(
-                "DLNA TVs", CastController.renderers, active, searching = CastController.isSearching,
-                empty = if (CastController.isSearching) null else "No DLNA TVs found. Add one by its address below.", onPick = onPick,
+                tr("DLNA TVs"), CastController.renderers, active, searching = CastController.isSearching,
+                empty = if (CastController.isSearching) null else tr("No DLNA TVs found. Add one by its address below."), onPick = onPick,
             )
             item { AddByAddress(onPick) }
         }
@@ -138,7 +139,7 @@ private fun LazyListScope.devices(
                 Icon(if (device.kind == CastDevice.Kind.GOOGLE_CAST) Icons.Filled.Cast else Icons.Filled.Tv, null,
                      tint = MaterialTheme.colorScheme.primary)
             },
-            trailingContent = { if (active?.device?.id == device.id) Icon(Icons.Filled.Check, "Casting", tint = Accent) },
+            trailingContent = { if (active?.device?.id == device.id) Icon(Icons.Filled.Check, tr("Casting"), tint = Accent) },
             modifier = Modifier.clickable { onPick(device) },
             colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         )
@@ -169,14 +170,14 @@ private fun AddByAddress(onPick: (CastDevice) -> Unit) {
                 address = ""
                 onPick(device)
             } catch (e: Exception) {
-                error = e.message ?: "Couldn't add that TV."
+                error = e.message ?: tr("Couldn't add that TV.")
             } finally {
                 adding = false
             }
         }
     }
     HorizontalDivider(Modifier.padding(top = 12.dp))
-    SectionHeader("Add by Address")
+    SectionHeader(tr("Add by Address"))
     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
             value = address, onValueChange = { address = it }, singleLine = true, placeholder = { Text("192.168.1.42") },
@@ -187,11 +188,11 @@ private fun AddByAddress(onPick: (CastDevice) -> Unit) {
         if (adding) {
             CircularProgressIndicator(Modifier.padding(start = 16.dp).size(24.dp))
         } else {
-            TextButton(onClick = ::add, enabled = address.isNotBlank(), modifier = Modifier.padding(start = 8.dp)) { Text("Add") }
+            TextButton(onClick = ::add, enabled = address.isNotBlank(), modifier = Modifier.padding(start = 8.dp)) { Text(tr("Add")) }
         }
     }
     Text(
-        error ?: "For a DLNA TV that isn't listed, enter its IP address on your network.",
+        error ?: tr("For a DLNA TV that isn't listed, enter its IP address on your network."),
         style = MaterialTheme.typography.bodySmall,
         color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 24.dp),

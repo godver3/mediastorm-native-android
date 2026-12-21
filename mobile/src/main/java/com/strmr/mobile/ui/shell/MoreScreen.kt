@@ -10,12 +10,13 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.strmr.tv.app.tr
 
 /** Phones: the sections that don't fit the navigation bar, each opening as a page. */
 @Composable
 fun MoreScreen(sections: List<Section>) {
     val navigator = LocalNavigator.current
-    PageScaffold("More", showBack = false) { padding ->
+    PageScaffold(tr("More"), showBack = false) { padding ->
         LazyColumn(contentPadding = padding) {
             items(sections, key = { it.name }) { s ->
                 ListItem(

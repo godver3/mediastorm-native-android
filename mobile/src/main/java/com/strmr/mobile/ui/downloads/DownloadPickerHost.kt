@@ -45,6 +45,8 @@ import com.strmr.mobile.downloads.DownloadStorage
 import com.strmr.mobile.downloads.downloadSources
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.SourceResult
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import com.strmr.tv.player.SourceSwitchRules
 import com.strmr.tv.ui.AppToast
 import kotlinx.coroutines.CancellationException
@@ -73,7 +75,7 @@ fun DownloadPickerHost() {
             if (Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-            AppToast.show(if (r.season == null) "Preparing download…" else "Preparing episodes…")
+            AppToast.show(if (r.season == null) tr("Preparing download…") else tr("Preparing episodes…"))
             // Outlives the sheet: a season pack can take minutes to resolve.
             queueScope.launch { AppToast.show(DownloadActions.queue(result, r)) }
         }
@@ -92,23 +94,23 @@ private fun SourceList(request: DownloadRequest, onPick: (SourceResult) -> Unit)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            error = e.message ?: "Search failed"
+            error = e.message ?: tr("Search failed")
         }
     }
     Text(request.heading, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
          modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
     val list = results
     when {
-        error != null -> Message("Search Failed", error!!)
+        error != null -> Message(tr("Search Failed"), error!!)
         list == null -> Row(Modifier.fillMaxWidth().padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            Text("Searching sources…", Modifier.padding(start = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Searching sources…"), Modifier.padding(start = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        list.isEmpty() -> Message(if (request.season == null) "No Sources Found" else "No Season Packs Found", null)
+        list.isEmpty() -> Message(if (request.season == null) tr("No Sources Found") else tr("No Season Packs Found"), null)
         else -> LazyColumn(Modifier.navigationBarsPadding()) {
             item {
-                val header = request.season?.let { "Packs for all ${it.episodes.size} episodes" }
-                    ?: if (list.size == 1) "1 source" else "${list.size} sources"
+                val header = request.season?.let { tr("Packs for all %d episodes", it.episodes.size) }
+                    ?: trCount(list.size, "%d source", "%d sources")
                 Text(header, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                      modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
             }
@@ -127,7 +129,7 @@ private fun SourceList(request: DownloadRequest, onPick: (SourceResult) -> Unit)
                 )
             }
             item {
-                Text("${DownloadFormat.bytes(DownloadStorage.availableBytes)} available on this device.",
+                Text(tr("%s available on this device.", DownloadFormat.bytes(DownloadStorage.availableBytes)),
                      style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                      modifier = Modifier.padding(24.dp))
             }

@@ -8,6 +8,7 @@ import com.strmr.tv.api.Episode
 import com.strmr.tv.api.TrackSelection
 import com.strmr.tv.app.AppLog
 import com.strmr.tv.app.AppSession
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -103,8 +104,12 @@ object Downloads {
         }
         val free = DownloadStorage.availableBytes
         if (!DownloadStorage.hasRoom(expectedBytes, free)) {
-            throw DownloadError("Not enough storage for this download: it needs ${DownloadFormat.bytes(expectedBytes)} " +
-                "and ${DownloadFormat.bytes(free)} is free.")
+            throw DownloadError(
+                tr(
+                    "Not enough storage for this download: it needs %s and %s is free.",
+                    DownloadFormat.bytes(expectedBytes), DownloadFormat.bytes(free),
+                ),
+            )
         }
         val item = DownloadItem.create(target, ep, streamPath, releaseName, expectedBytes, tracks)
         _items.value = _items.value + item

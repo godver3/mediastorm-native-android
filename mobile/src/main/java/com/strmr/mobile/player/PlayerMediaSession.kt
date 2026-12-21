@@ -14,6 +14,7 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.strmr.tv.api.Artwork
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlayerController
 
 /**
@@ -34,10 +35,10 @@ object PlayerMediaSession {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val seekBack = CommandButton.Builder(CommandButton.ICON_SKIP_BACK_10)
-            .setDisplayName("Back 10 seconds").setPlayerCommand(Player.COMMAND_SEEK_BACK)
+            .setDisplayName(tr("Back 10 seconds")).setPlayerCommand(Player.COMMAND_SEEK_BACK)
             .setSlots(CommandButton.SLOT_BACK).build()
         val seekForward = CommandButton.Builder(CommandButton.ICON_SKIP_FORWARD_10)
-            .setDisplayName("Forward 10 seconds").setPlayerCommand(Player.COMMAND_SEEK_FORWARD)
+            .setDisplayName(tr("Forward 10 seconds")).setPlayerCommand(Player.COMMAND_SEEK_FORWARD)
             .setSlots(CommandButton.SLOT_FORWARD).build()
         session = MediaSession.Builder(context, SessionPlayer(controller))
             .setId("strmr-player")

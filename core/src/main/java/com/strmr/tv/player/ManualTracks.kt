@@ -4,6 +4,7 @@ import com.strmr.tv.api.ProbedAudioTrack
 import com.strmr.tv.api.ProbedSubtitleTrack
 import com.strmr.tv.api.SelectedTrack
 import com.strmr.tv.api.TrackSelection
+import com.strmr.tv.app.tr
 
 /**
  * The tracks picked by hand for one manual-selection result (the Expo app's
@@ -171,7 +172,7 @@ object ManualTracks {
         listOfNotNull(languageName(t.language), t.title?.ifBlank { null }).joinToString(" · ")
 
     fun subtitleDetail(t: ProbedSubtitleTrack): String = buildList {
-        if (t.forced) add("Forced")
+        if (t.forced) add(tr("Forced"))
         add(if (t.isBitmap) t.bitmapType?.ifBlank { null } ?: "PGS" else codecName(t.codec))
     }.filter { it.isNotBlank() }.joinToString(" · ")
 
@@ -185,5 +186,5 @@ object ManualTracks {
         else -> codec.uppercase()
     }
 
-    fun languageName(raw: String): String = languageOf(raw)?.let { SubtitleLanguages.displayName(it) } ?: "Unknown"
+    fun languageName(raw: String): String = languageOf(raw)?.let { SubtitleLanguages.displayName(it) } ?: tr("Unknown")
 }

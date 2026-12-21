@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.app.App
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -14,11 +16,13 @@ import kotlinx.coroutines.flow.StateFlow
  * Compose state for the settings page; [changes] for the queue.
  */
 object DownloadSettings {
-    enum class Sort(val label: String) {
-        NEWEST("Newest First"),
-        OLDEST("Oldest First"),
-        NAME_ASCENDING("Name (A–Z)"),
-        NAME_DESCENDING("Name (Z–A)"),
+    enum class Sort(private val english: String) {
+        NEWEST(trMark("Newest First")),
+        OLDEST(trMark("Oldest First")),
+        NAME_ASCENDING(trMark("Name (A–Z)")),
+        NAME_DESCENDING(trMark("Name (Z–A)"));
+
+        val label: String get() = tr(english)
     }
 
     private val prefs by lazy { App.context.getSharedPreferences("strmr.downloads", Context.MODE_PRIVATE) }

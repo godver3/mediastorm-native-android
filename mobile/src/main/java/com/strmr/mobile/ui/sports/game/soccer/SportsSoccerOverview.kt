@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.soccer
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import androidx.compose.foundation.background
@@ -119,7 +120,7 @@ object SportsSoccerStatRules {
  * to 100), then each statistic's figures around its name. One stop per row.
  */
 @Composable
-fun SportsSoccerStats(page: SportsGamePage, rows: List<SportsComparison>, title: String = "Match Stats") {
+fun SportsSoccerStats(page: SportsGamePage, rows: List<SportsComparison>, title: String = tr("Match Stats")) {
     val teams = page.teams
     val colors = teams.map { SportsTeamColors.color(it, page.game) }
     val possession = rows.firstOrNull { SportsGameFormat.matches("possession", it.label) }
@@ -137,7 +138,7 @@ fun SportsSoccerStats(page: SportsGamePage, rows: List<SportsComparison>, title:
             SportsReadout {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(shares?.let { "${SportsSoccerStatRules.format(it.first)}%" } ?: values[0], fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    Text("Possession", fontSize = 12.sp, color = SportsMuted, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                    Text(tr("Possession"), fontSize = 12.sp, color = SportsMuted, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                     Text(shares?.let { "${SportsSoccerStatRules.format(it.second)}%" } ?: values[1], fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
                 shares?.let { (a, b) ->

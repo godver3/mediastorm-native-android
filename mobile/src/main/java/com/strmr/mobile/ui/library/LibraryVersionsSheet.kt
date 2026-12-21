@@ -30,6 +30,8 @@ import androidx.compose.ui.unit.sp
 import com.strmr.mobile.ui.components.SheetHeader
 import com.strmr.tv.api.LibrarySource
 import com.strmr.tv.api.StartPoint
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import com.strmr.tv.library.LibraryVersion
 import com.strmr.tv.ui.library.LibraryFileStart
 
@@ -50,10 +52,10 @@ fun LibraryVersionsSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState()) {
         LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding()) {
             item {
-                SheetHeader(heading, if (versions.size == 1) "1 version in your libraries" else "${versions.size} versions in your libraries", null)
+                SheetHeader(heading, trCount(versions.size, "%d version in your libraries", "%d versions in your libraries"), null)
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
             }
-            if (versions.isEmpty()) item { Text("No library copies", Modifier.padding(24.dp)) }
+            if (versions.isEmpty()) item { Text(tr("No library copies"), Modifier.padding(24.dp)) }
             items(versions, key = { it.id }) { version ->
                 LibraryVersionItem(version) {
                     onDismiss()
@@ -62,7 +64,7 @@ fun LibraryVersionsSheet(
             }
             if (onStream != null) item {
                 ListItem(
-                    headlineContent = { Text("Stream Instead", fontWeight = FontWeight.SemiBold) },
+                    headlineContent = { Text(tr("Stream Instead"), fontWeight = FontWeight.SemiBold) },
                     leadingContent = { Icon(Icons.Outlined.CloudQueue, contentDescription = null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable {
@@ -108,9 +110,9 @@ fun ResumeDialog(heading: String, resumeAt: StartPoint, onPlay: (StartPoint?) ->
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(heading) },
-        text = { Text("You stopped at ${resumeAt.label}.") },
-        confirmButton = { TextButton(onClick = { onDismiss(); onPlay(resumeAt) }) { Text("Resume") } },
-        dismissButton = { TextButton(onClick = { onDismiss(); onPlay(null) }) { Text("Start Over") } },
+        text = { Text(tr("You stopped at %s.", resumeAt.label)) },
+        confirmButton = { TextButton(onClick = { onDismiss(); onPlay(resumeAt) }) { Text(tr("Resume")) } },
+        dismissButton = { TextButton(onClick = { onDismiss(); onPlay(null) }) { Text(tr("Start Over")) } },
     )
 }
 

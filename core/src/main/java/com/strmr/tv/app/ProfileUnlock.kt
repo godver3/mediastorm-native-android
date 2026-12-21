@@ -46,7 +46,7 @@ internal object ProfileUnlock {
         try {
             if (!ApiClient.verifyPin(pin, current.profile.id)) return PinVerification.Wrong
         } catch (e: Exception) {
-            return PinVerification.Failed(e.message ?: "Couldn't check the PIN.")
+            return PinVerification.Failed(e.message ?: tr("Couldn't check the PIN."))
         }
         pinChallenge.value = null
         challenge?.second?.complete(true)

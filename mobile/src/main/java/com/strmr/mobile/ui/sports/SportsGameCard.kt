@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import androidx.compose.foundation.background
@@ -191,7 +192,7 @@ private fun StatusLine(game: SportsGame, spoilers: Boolean, stale: Boolean) {
         append(SportsFormat.statusLine(game, spoilers, now))
         if (stale) {
             append(" · ")
-            withStyle(SpanStyle(color = SportsAmber)) { append("Updates delayed") }
+            withStyle(SpanStyle(color = SportsAmber)) { append(tr("Updates delayed")) }
         }
     }
     BasicText(

@@ -12,6 +12,7 @@ import com.strmr.tv.api.playbackSettings
 import com.strmr.tv.api.searchSubtitles
 import com.strmr.tv.api.subtitleServerSettings
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -167,15 +168,15 @@ class OnlineSubtitles(private val controller: PlayerController, private val scop
     fun use(result: SubtitleSearchResult, language: String) {
         userChose()
         log(SEARCH_TAG, "selected", "provider=${result.provider} release=${result.release}")
-        setStatus("Downloading subtitles…")
+        setStatus(tr("Downloading subtitles…"))
         scope.launch {
             val cues = download(result, language, SEARCH_TAG, "manual-download")
             if (cues == null) {
-                setStatus("No usable subtitles found", 3_000)
+                setStatus(tr("No usable subtitles found"), 3_000)
                 return@launch
             }
-            controller.showExternal(ExternalTrack("Online: ${SubtitleLanguages.displayName(language)}", result.release.ifEmpty { result.provider }, cues))
-            setStatus("Subtitles ready", 2_000)
+            controller.showExternal(ExternalTrack(tr("Online: %s", SubtitleLanguages.displayName(language)), result.release.ifEmpty { result.provider }, cues))
+            setStatus(tr("Subtitles ready"), 2_000)
         }
     }
 
@@ -238,7 +239,7 @@ class OnlineSubtitles(private val controller: PlayerController, private val scop
         val label = listOfNotNull(track.format.menuTitle(""), track.format.label).joinToString(" ")
         val source = TranslationSource.language(TranslationSource.stream(id, streams)?.language?.ifEmpty { null } ?: track.format.knownLanguage, label)
         log(TRANSLATE_TAG, "translate_requested", "track=$index id=$id from=$source to=$target label=$label")
-        setStatus("Translating subtitles…")
+        setStatus(tr("Translating subtitles…"))
         translateJob = scope.launch {
             val shown = try {
                 SubtitleTranslation(this@OnlineSubtitles, controller, TRANSLATE_TAG, "").run(index, source, target)
@@ -248,7 +249,7 @@ class OnlineSubtitles(private val controller: PlayerController, private val scop
                 log(TRANSLATE_TAG, "translate_error", "error=${e.message}")
                 false
             }
-            if (!shown) setStatus("Translation failed", 3_000)
+            if (!shown) setStatus(tr("Translation failed"), 3_000)
         }
     }
 

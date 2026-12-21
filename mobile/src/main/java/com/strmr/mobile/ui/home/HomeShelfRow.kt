@@ -35,6 +35,7 @@ import com.strmr.mobile.ui.components.ArtImage
 import com.strmr.mobile.ui.components.CardShape
 import com.strmr.mobile.ui.components.LandscapeCard
 import com.strmr.mobile.ui.components.PosterCard
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.ExploreCard
 import com.strmr.tv.home.HomeCard
 import com.strmr.tv.home.HomeShelf
@@ -89,7 +90,7 @@ fun ShelfHeader(title: String, onOpen: (() -> Unit)?) {
     ) {
         Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         if (onOpen != null) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "See all", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = tr("See all"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -104,7 +105,7 @@ private fun ExploreTile(explore: ExploreCard, landscape: Boolean, width: Dp, onC
     Box(
         Modifier.width(width).aspectRatio(if (landscape) 16f / 9f else 2f / 3f).clip(CardShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = "See all in ${explore.title}" },
+            .semantics(mergeDescendants = true) { contentDescription = tr("See all in %s", explore.title) },
     ) {
         Column(Modifier.fillMaxSize()) {
             for (row in 0 until 2) {
@@ -118,7 +119,7 @@ private fun ExploreTile(explore: ExploreCard, landscape: Boolean, width: Dp, onC
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)))
         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("+${explore.moreCount}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
-            Text("See All", style = MaterialTheme.typography.labelMedium, color = Color.White)
+            Text(tr("See All"), style = MaterialTheme.typography.labelMedium, color = Color.White)
         }
     }
 }

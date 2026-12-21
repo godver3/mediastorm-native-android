@@ -1,5 +1,8 @@
 package com.strmr.tv.sports
 
+import com.strmr.tv.app.trMark
+import com.strmr.tv.app.tr
+
 /** A choice of the hub's Sport or League filter. [sport] is the league's sport family. */
 data class SportsFilterOption(val id: String, val label: String, val sport: String? = null)
 
@@ -18,15 +21,15 @@ object SportsHubFilters {
 
     /** Every sport in Expo's order; only those with a league turned on are offered. */
     val sports = listOf(
-        "american-football" to "Football", "basketball" to "Basketball", "baseball" to "Baseball",
-        "australian-football" to "Australian Football", "lacrosse" to "Lacrosse", "volleyball" to "Volleyball",
-        "field-hockey" to "Field Hockey", "water-polo" to "Water Polo", "softball" to "Softball", "golf" to "Golf",
-        "cricket" to "Cricket", "boxing" to "Boxing", "ice-hockey" to "Hockey", "soccer" to "Soccer", "tennis" to "Tennis",
-        "mma" to "MMA", "rugby-union" to "Rugby Union", "rugby-league" to "Rugby League", MOTORSPORT to "Motorsport",
-        SportsCycling.SPORT to "Cycling", COLLEGE to "College",
+        "american-football" to trMark("Football"), "basketball" to trMark("Basketball"), "baseball" to trMark("Baseball"),
+        "australian-football" to trMark("Australian Football"), "lacrosse" to trMark("Lacrosse"), "volleyball" to trMark("Volleyball"),
+        "field-hockey" to trMark("Field Hockey"), "water-polo" to trMark("Water Polo"), "softball" to trMark("Softball"), "golf" to trMark("Golf"),
+        "cricket" to trMark("Cricket"), "boxing" to trMark("Boxing"), "ice-hockey" to trMark("Hockey"), "soccer" to trMark("Soccer"), "tennis" to trMark("Tennis"),
+        "mma" to "MMA", "rugby-union" to trMark("Rugby Union"), "rugby-league" to trMark("Rugby League"), MOTORSPORT to trMark("Motorsport"),
+        SportsCycling.SPORT to trMark("Cycling"), COLLEGE to trMark("College"),
     )
 
-    fun sportLabel(id: String): String = if (id == ALL) "All Sports" else sports.firstOrNull { it.first == id }?.second ?: id
+    fun sportLabel(id: String): String = if (id == ALL) tr("All Sports") else sports.firstOrNull { it.first == id }?.second?.let { tr(it) } ?: id
 
     /** A league's sport family: the catalog's, else the feed sport's name for it. */
     fun family(league: SportsLeague): String? = league.applicationSport?.ifEmpty { null } ?: familyOf(league.sport)
@@ -46,7 +49,7 @@ object SportsHubFilters {
         val usable = leagues.filter { it.isUsable }
         val present = usable.mapNotNull(::family).toMutableSet()
         if (usable.any { it.college == true }) present += COLLEGE
-        val offered = sports.filter { it.first in present }.map { SportsFilterOption(it.first, it.second) }
+        val offered = sports.filter { it.first in present }.map { SportsFilterOption(it.first, tr(it.second)) }
         val pinIndex = { option: SportsFilterOption -> pinned.indexOf(option.id).let { if (it < 0) Int.MAX_VALUE else it } }
         return offered.sortedBy(pinIndex) // stable: Expo's order among the unpinned
     }

@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports
 
+import com.strmr.tv.app.trCount
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsGame
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.sports.liveBaseballSituation
@@ -39,7 +41,7 @@ data class SportsCardFooter(val glyph: SportsGlyph? = null, val bases: List<Bool
             }
             game.liveBasketballSituation?.let { basketball ->
                 val side = game.side(basketball.possession)?.shortName ?: basketball.possession
-                val text = listOfNotNull(side.ifEmpty { null }?.let { "$it possession" }, basketball.bonus)
+                val text = listOfNotNull(side.ifEmpty { null }?.let { tr("%s possession", it) }, basketball.bonus)
                 if (text.isNotEmpty()) return SportsCardFooter(SportsGlyph.BASKETBALL, text = text.joinToString(" · "))
             }
             return reported(game, kind)
@@ -51,7 +53,7 @@ data class SportsCardFooter(val glyph: SportsGlyph? = null, val bases: List<Bool
             val phase = "${game.periodLabel.orEmpty()} ${game.statusDetail.orEmpty()} ${situation.inning}"
             if (SportsGameFormat.matches("""middle|mid\b|end\b|delay|suspend|final|break""", phase)) return null
             val parts = listOfNotNull(
-                if (situation.balls != null && situation.strikes != null) "${situation.balls}–${situation.strikes} count" else null,
+                if (situation.balls != null && situation.strikes != null) tr("%d–%d count", situation.balls, situation.strikes) else null,
                 situation.outs?.let(SportsBaseballState::outs),
             )
             val bases = situation.occupiedBases
@@ -95,16 +97,16 @@ object SportsScoreChange {
 
 /** Expo `sportsCardCountdown`: never "live" on the clock alone. */
 fun SportsFormat.countdown(start: Instant?, now: Instant): String {
-    if (start == null || start == Instant.EPOCH) return "Upcoming"
+    if (start == null || start == Instant.EPOCH) return tr("Upcoming")
     val seconds = Duration.between(now, start).toMillis() / 1000.0
-    if (seconds <= 0) return "Awaiting start"
+    if (seconds <= 0) return tr("Awaiting start")
     val minutes = ceil(seconds / 60).toInt()
-    if (minutes < 60) return "Starts in $minutes min"
+    if (minutes < 60) return tr("Starts in %d min", minutes)
     if (minutes < 1440) {
         val hours = minutes / 60
         val rest = minutes % 60
-        return if (rest == 0) "Starts in ${hours}h" else "Starts in ${hours}h ${rest}m"
+        return if (rest == 0) tr("Starts in %dh", hours) else tr("Starts in %dh %dm", hours, rest)
     }
     val days = ceil(minutes / 1440.0).toInt()
-    return if (days == 1) "Starts in 1 day" else "Starts in $days days"
+    return trCount(days, "Starts in %d day", "Starts in %d days")
 }

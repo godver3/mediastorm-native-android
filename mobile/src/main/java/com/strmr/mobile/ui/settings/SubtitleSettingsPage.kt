@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.playbackSettings
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.SubtitleStyle
 import com.strmr.tv.player.SubtitleStyle.Overrides
 import com.strmr.tv.player.SubtitleStyleStore
@@ -48,38 +49,38 @@ fun SubtitleSettingsPage() {
         }
     }
 
-    SettingsPage("Subtitle Style") {
+    SettingsPage(tr("Subtitle Style")) {
         Preview(style)
-        SettingsSection("Text") {
-            Choice("Size", o.size, server.size, SubtitleStyle.sizes, SubtitleStyle::sizeName) { s, v -> s.copy(size = v) }
-            Choice("Colour", o.textColor, server.textColor, colors, SubtitleStyle::colorName) { s, v -> s.copy(textColor = v) }
-            Choice("Opacity", o.textOpacity, server.textOpacity, SubtitleStyle.opacities, SubtitleStyle::percent) { s, v -> s.copy(textOpacity = v) }
-            Choice("Bold", o.bold, server.bold, listOf(true, false), ::onOff) { s, v -> s.copy(bold = v) }
+        SettingsSection(tr("Text")) {
+            Choice(tr("Size"), o.size, server.size, SubtitleStyle.sizes, SubtitleStyle::sizeName) { s, v -> s.copy(size = v) }
+            Choice(tr("Colour"), o.textColor, server.textColor, colors, SubtitleStyle::colorName) { s, v -> s.copy(textColor = v) }
+            Choice(tr("Opacity"), o.textOpacity, server.textOpacity, SubtitleStyle.opacities, SubtitleStyle::percent) { s, v -> s.copy(textOpacity = v) }
+            Choice(tr("Bold"), o.bold, server.bold, listOf(true, false), ::onOff) { s, v -> s.copy(bold = v) }
         }
-        SettingsSection("Edge") {
-            Choice("Style", o.edge, server.edge, SubtitleStyle.Edge.entries, { it.label }) { s, v -> s.copy(edge = v) }
+        SettingsSection(tr("Edge")) {
+            Choice(tr("Style"), o.edge, server.edge, SubtitleStyle.Edge.entries, { it.label }) { s, v -> s.copy(edge = v) }
             if (style.edge == SubtitleStyle.Edge.OUTLINE) {
-                Choice("Outline Colour", o.outlineColor, server.outlineColor, colors, SubtitleStyle::colorName) { s, v -> s.copy(outlineColor = v) }
-                Choice("Outline Width", o.outlineWeight, server.outlineWeight, SubtitleStyle.outlineWeights, SubtitleStyle::weightName) { s, v ->
+                Choice(tr("Outline Colour"), o.outlineColor, server.outlineColor, colors, SubtitleStyle::colorName) { s, v -> s.copy(outlineColor = v) }
+                Choice(tr("Outline Width"), o.outlineWeight, server.outlineWeight, SubtitleStyle.outlineWeights, SubtitleStyle::weightName) { s, v ->
                     s.copy(outlineWeight = v)
                 }
             }
         }
-        SettingsSection("Background") {
-            Choice("Box Opacity", o.backgroundOpacity, server.backgroundOpacity, SubtitleStyle.backgroundOpacities, SubtitleStyle::percent) { s, v ->
+        SettingsSection(tr("Background")) {
+            Choice(tr("Box Opacity"), o.backgroundOpacity, server.backgroundOpacity, SubtitleStyle.backgroundOpacities, SubtitleStyle::percent) { s, v ->
                 s.copy(backgroundOpacity = v)
             }
             if (style.backgroundOpacity > 0) {
-                Choice("Box Colour", o.backgroundColor, server.backgroundColor, colors, SubtitleStyle::colorName) { s, v -> s.copy(backgroundColor = v) }
+                Choice(tr("Box Colour"), o.backgroundColor, server.backgroundColor, colors, SubtitleStyle::colorName) { s, v -> s.copy(backgroundColor = v) }
             }
         }
         SettingsSection(
-            "Placement",
-            "Default follows the server's setting for this device or profile; a choice here applies to this device only. Bitmap subtitles (PGS, DVB, DVD) follow the size.",
+            tr("Placement"),
+            tr("Default follows the server's setting for this device or profile; a choice here applies to this device only. Bitmap subtitles (PGS, DVB, DVD) follow the size."),
         ) {
-            Choice("Position", o.bottomMargin, server.bottomMargin, SubtitleStyle.margins, SubtitleStyle::marginName) { s, v -> s.copy(bottomMargin = v) }
+            Choice(tr("Position"), o.bottomMargin, server.bottomMargin, SubtitleStyle.margins, SubtitleStyle::marginName) { s, v -> s.copy(bottomMargin = v) }
         }
-        if (!o.isEmpty) SettingsSection { SettingsRow("Reset All to Default") { store.reset() } }
+        if (!o.isEmpty) SettingsSection { SettingsRow(tr("Reset All to Default")) { store.reset() } }
     }
 }
 
@@ -100,7 +101,7 @@ private fun Preview(style: SubtitleStyle) {
             SubtitleStyle.Edge.NONE -> null
         }
         Text(
-            "The quick brown fox\njumps over the lazy dog.",
+            tr("The quick brown fox\njumps over the lazy dog."),
             style = TextStyle(
                 color = text, fontSize = (SubtitleStyle.BASE_POINTS * style.size * scale).sp,
                 fontWeight = if (style.bold) FontWeight.Bold else FontWeight.Normal, shadow = shadow, textAlign = TextAlign.Center,

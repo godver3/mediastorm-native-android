@@ -1,5 +1,6 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -56,8 +57,8 @@ fun WatchRoomOverlays(sync: WatchRoomSync, controlsVisible: Boolean = false, mod
             ) {
                 val ready = current.members.count { it.joined && it.ready }
                 val joined = current.members.count { it.joined }
-                Text(switching?.let { "Switching to the host's episode, ${it.code}…" } ?: "Getting everyone ready…", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Text("$ready of $joined ready", color = Color.White.copy(alpha = 0.7f))
+                Text(switching?.let { tr("Switching to the host's episode, %s…", it.code) } ?: tr("Getting everyone ready…"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(tr("%d of %d ready", ready, joined), color = Color.White.copy(alpha = 0.7f))
                 current.members.filter { it.joined }.forEach { m ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         MemberDot(m, 22)

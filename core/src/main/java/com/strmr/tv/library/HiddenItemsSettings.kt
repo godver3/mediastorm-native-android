@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.hiddenFromContinueWatching
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
@@ -52,14 +53,14 @@ class HiddenItemsSettings {
             throw e
         } catch (e: Exception) {
             AppLog.w("HiddenItems", "continue watching list failed: ${e.message}")
-            Load.Failed(e.message ?: "Couldn't load")
+            Load.Failed(e.message ?: tr("Couldn't load"))
         }
     }
 
     suspend fun loadProfile() {
         profileLoad = Load.Loading
         HiddenItemsStore.refresh()
-        profileLoad = if (HiddenItemsStore.isLoaded) Load.Loaded else Load.Failed("Couldn't load")
+        profileLoad = if (HiddenItemsStore.isLoaded) Load.Loaded else Load.Failed(tr("Couldn't load"))
     }
 
     /** Shows the title in Continue Watching again; true when it left this list. */

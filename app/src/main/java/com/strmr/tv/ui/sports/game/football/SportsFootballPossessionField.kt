@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsTeam
 import com.strmr.tv.ui.Accent
 import com.strmr.tv.ui.sports.SportsMuted
@@ -43,20 +44,20 @@ fun SportsFootballPossessionField(page: SportsGamePage, possession: SportsFootba
     SportsPanel(null) {
         SportsReadout(Modifier.semantics { contentDescription = spoken(possession, lanes) }) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(pause?.title ?: "${offense.shortName} possession →", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Accent)
+                Text(pause?.title ?: tr("%s possession →", offense.shortName), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Accent)
                 Spacer(Modifier.weight(1f))
                 Text(pause?.let { it.subtitle.orEmpty() } ?: situationLine(possession), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End)
             }
             val stats = possession.currentDrive?.statsLine
-            if (pause == null && stats != null) Text("${offense.nickname?.ifEmpty { null } ?: offense.name} · Current drive · $stats", fontSize = 11.sp, color = SportsMuted)
+            if (pause == null && stats != null) Text(tr("%s · Current drive · %s", offense.nickname?.ifEmpty { null } ?: offense.name, stats), fontSize = 11.sp, color = SportsMuted)
             SportsFootballField(
                 offense, possession.opponent, page.colorHex(offense), page.colorHex(possession.opponent),
                 Modifier.widthIn(max = 500.dp).fillMaxWidth(),
             ) { marks(page, possession, lanes) }
             Text(legend(possession, more = fieldPlays.size > 4), fontSize = 11.sp, color = SportsMuted)
             when {
-                pause == null && possession.currentDrive == null -> Text("Waiting for current-drive details.", fontSize = 11.sp, color = SportsMuted)
-                pause == null && possession.plays.isEmpty() -> Text("Individual plays not supplied yet.", fontSize = 11.sp, color = SportsMuted)
+                pause == null && possession.currentDrive == null -> Text(tr("Waiting for current-drive details."), fontSize = 11.sp, color = SportsMuted)
+                pause == null && possession.plays.isEmpty() -> Text(tr("Individual plays not supplied yet."), fontSize = 11.sp, color = SportsMuted)
             }
         }
     }
@@ -66,8 +67,8 @@ private fun situationLine(possession: SportsFootballPossession) =
     listOfNotNull(possession.situation?.downDistance, possession.situation?.fieldPosition).filter { it.isNotEmpty() }.joinToString(" · ")
 
 private fun legend(possession: SportsFootballPossession, more: Boolean): String =
-    (listOf(possession.pause?.title ?: "Current drive", "Blue: ball", "Yellow: first down", "Yards: net field movement") +
-        if (more) listOf("Latest four plays on field") else emptyList()).joinToString(" · ")
+    (listOf(possession.pause?.title ?: tr("Current drive"), tr("Blue: ball"), tr("Yellow: first down"), tr("Yards: net field movement")) +
+        if (more) listOf(tr("Latest four plays on field")) else emptyList()).joinToString(" · ")
 
 private fun SportsFieldPen.marks(page: SportsGamePage, possession: SportsFootballPossession, lanes: List<SportsFootballPlayInfo>) {
     val hex = page.colorHex(possession.offense)
@@ -125,10 +126,10 @@ internal val SportsRibbonLabel.Anchor.pen: SportsFieldPen.Anchor
 private fun spoken(possession: SportsFootballPossession, lanes: List<SportsFootballPlayInfo>): String {
     val pause = possession.pause
     if (pause != null && pause.kind == SportsFootballPause.Kind.WAITING) return listOfNotNull(pause.title, pause.subtitle).joinToString(". ")
-    val opening = pause?.let { listOfNotNull(it.title, it.subtitle).joinToString(". ") } ?: "${possession.offense.name} possession, attacks right."
-    val spot = possession.situation?.fieldPosition?.ifEmpty { null } ?: "Position unavailable"
+    val opening = pause?.let { listOfNotNull(it.title, it.subtitle).joinToString(". ") } ?: tr("%s possession, attacks right.", possession.offense.name)
+    val spot = possession.situation?.fieldPosition?.ifEmpty { null } ?: tr("Position unavailable")
     val plays = lanes.joinToString(". ") { "${it.type}, ${it.movement}" }
-    return listOf(opening, possession.situation?.downDistance.orEmpty(), spot, "Current drive only.", plays).filter { it.isNotEmpty() }.joinToString(" ")
+    return listOf(opening, possession.situation?.downDistance.orEmpty(), spot, tr("Current drive only."), plays).filter { it.isNotEmpty() }.joinToString(" ")
 }
 
 /** The sides' readable colours as `#rrggbb` (Expo `sportsMatchupColors`). */

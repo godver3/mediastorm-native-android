@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.lists
 
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -142,7 +144,7 @@ fun ListGridScreen(list: BrowseList, query: Map<String, String> = emptyMap(), as
             nearEndCards = ListGridModel.PAGE / 2,
             continueWatching = list == BrowseList.ContinueWatching,
             // Set Aside titles leave through the menu's Remove from Set Aside.
-            extraActions = { card -> if (manageable) listOf(DialogChoice("Remove from List") { model.remove(card) }) else emptyList() },
+            extraActions = { card -> if (manageable) listOf(DialogChoice(tr("Remove from List")) { model.remove(card) }) else emptyList() },
             header = {
                 fullWidth("header") {
                     Column(Modifier.padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -150,7 +152,7 @@ fun ListGridScreen(list: BrowseList, query: Map<String, String> = emptyMap(), as
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                                total?.let { Text(if (it == 1) "1 title" else "$it titles", color = Color.White.copy(alpha = 0.6f)) }
+                                total?.let { Text(trCount(it, "%d title", "%d titles"), color = Color.White.copy(alpha = 0.6f)) }
                             }
                             GridCardSizeButton()
                         }
@@ -182,7 +184,7 @@ fun ListGridScreen(list: BrowseList, query: Map<String, String> = emptyMap(), as
                         when {
                             loadError != null -> Text(loadError!!, color = Color(0xFFFF6B6B))
                             total != null -> Text(
-                                if (options.isFiltered || options.letter != null) "No titles match these filters." else "Nothing in this list yet.",
+                                if (options.isFiltered || options.letter != null) tr("No titles match these filters.") else tr("Nothing in this list yet."),
                                 color = Color.White.copy(alpha = 0.6f),
                             )
                             else -> CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
@@ -194,16 +196,16 @@ fun ListGridScreen(list: BrowseList, query: Map<String, String> = emptyMap(), as
     }
 
     if (renaming && customId != null) {
-        ListNameDialog("Rename List", confirm = "Rename", initial = title, renaming = customId, onDismiss = { renaming = false }) { name ->
+        ListNameDialog(tr("Rename List"), confirm = tr("Rename"), initial = title, renaming = customId, onDismiss = { renaming = false }) { name ->
             if (name != title) CustomListsStore.rename(customId, name)
         }
     }
     if (deleting && customId != null) {
         ChoiceDialog(
-            title = "Delete “$title”?",
-            message = "The titles stay in your library; only the list goes.",
+            title = tr("Delete “%s”?", title),
+            message = tr("The titles stay in your library; only the list goes."),
             choices = listOf(
-                DialogChoice("Delete List") {
+                DialogChoice(tr("Delete List")) {
                     scope.launch {
                         try {
                             CustomListsStore.delete(customId)
@@ -213,7 +215,7 @@ fun ListGridScreen(list: BrowseList, query: Map<String, String> = emptyMap(), as
                         }
                     }
                 },
-                DialogChoice("Cancel") {},
+                DialogChoice(tr("Cancel")) {},
             ),
             onDismiss = { deleting = false },
         )

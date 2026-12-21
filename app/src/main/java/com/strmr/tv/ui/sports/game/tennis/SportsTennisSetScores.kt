@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.sports.SportsPeriodScore
 import com.strmr.tv.sports.SportsTeam
@@ -46,23 +47,23 @@ fun SportsTennisSetScores(page: SportsGamePage) {
     val periods = page.detail.periods
     val live = page.lifecycle == SportsLifecycle.LIVE
     val latest = SportsTennis.latestSet(periods)
-    SportsPanel("Set Scores", note = if (page.lifecycle == SportsLifecycle.FINAL) "Final" else null) {
+    SportsPanel(tr("Set Scores"), note = if (page.lifecycle == SportsLifecycle.FINAL) tr("Final") else null) {
         SportsReadout(Modifier.semantics { contentDescription = description(page, periods) }) {
             if (live && latest != null) {
                 Text(
-                    "Set ${latest + 1} · ${if (page.isStale()) "Last reported" else "Live"}",
+                    if (page.isStale()) tr("Set %d · Last reported", latest + 1) else tr("Set %d · Live", latest + 1),
                     fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = SportsTennis.accent, modifier = Modifier.padding(bottom = 4.dp),
                 )
             }
             Row(Modifier.padding(bottom = 4.dp)) {
-                Text("Player", fontSize = 12.sp, color = SportsMuted, modifier = Modifier.weight(1f))
+                Text(tr("Player"), fontSize = 12.sp, color = SportsMuted, modifier = Modifier.weight(1f))
                 periods.indices.forEach { index ->
                     Text(
-                        "Set ${index + 1}", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.width(SetWidth),
+                        tr("Set %d", index + 1), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.width(SetWidth),
                         color = if (live && index == latest) SportsTennis.accent else SportsMuted,
                     )
                 }
-                Text("Sets", fontSize = 12.sp, color = SportsMuted, textAlign = TextAlign.Center, modifier = Modifier.width(SetWidth))
+                Text(tr("Sets"), fontSize = 12.sp, color = SportsMuted, textAlign = TextAlign.Center, modifier = Modifier.width(SetWidth))
             }
             page.teams.forEach { player ->
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.12f)))
@@ -103,9 +104,9 @@ private fun PlayerRow(page: SportsGamePage, player: SportsTeam, periods: List<Sp
 private fun description(page: SportsGamePage, periods: List<SportsPeriodScore>): String {
     val players = page.teams.map { player ->
         val away = player.id == page.game.awayTeam.id
-        "${SportsTennis.name(player)}: ${periods.joinToString(", ") { SportsTennis.games(it, away) }}. Sets won: ${player.score ?: "unknown"}"
+        tr("%s: %s. Sets won: %s", SportsTennis.name(player), periods.joinToString(", ") { SportsTennis.games(it, away) }, player.score ?: tr("unknown"))
     }
-    return (listOf("Set scores") + players).joinToString(". ")
+    return (listOf(tr("Set scores")) + players).joinToString(". ")
 }
 
 /**
@@ -117,7 +118,7 @@ private fun description(page: SportsGamePage, periods: List<SportsPeriodScore>):
 fun SportsTennisHeaderSets(page: SportsGamePage) {
     val periods = page.detail.periods
     val latest = if (page.lifecycle == SportsLifecycle.LIVE) SportsTennis.latestSet(periods) else null
-    Column(Modifier.semantics { contentDescription = "Set scores" }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.semantics { contentDescription = tr("Set scores") }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         page.teams.forEach { player ->
             val away = player.id == page.game.awayTeam.id
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

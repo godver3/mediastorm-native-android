@@ -8,6 +8,7 @@ import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.SessionManagerListener
 import com.strmr.tv.app.App
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import java.util.concurrent.Executors
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -51,11 +52,11 @@ object GoogleCastService {
     private val sessions = object : SessionManagerListener<CastSession> {
         override fun onSessionStarted(session: CastSession, sessionId: String) = started(session)
         override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) = started(session)
-        override fun onSessionStartFailed(session: CastSession, error: Int) = failed("couldn't start ($error)")
-        override fun onSessionResumeFailed(session: CastSession, error: Int) = failed("couldn't resume ($error)")
+        override fun onSessionStartFailed(session: CastSession, error: Int) = failed(tr("The Chromecast couldn't start (%d).", error))
+        override fun onSessionResumeFailed(session: CastSession, error: Int) = failed(tr("The Chromecast couldn't resume (%d).", error))
         override fun onSessionEnded(session: CastSession, error: Int) {
             AppLog.i(TAG, "session ended ($error)")
-            if (session.castDevice?.deviceId == pendingDeviceId) failed("ended ($error)")
+            if (session.castDevice?.deviceId == pendingDeviceId) failed(tr("The Chromecast ended (%d).", error))
             onSessionEnded?.invoke(session)
         }
         override fun onSessionStarting(session: CastSession) {}
@@ -71,8 +72,8 @@ object GoogleCastService {
         pendingStart = null
     }
 
-    private fun failed(reason: String) {
-        pendingStart?.takeIf { it.isActive }?.resumeWithException(CastException("The Chromecast $reason."))
+    private fun failed(message: String) {
+        pendingStart?.takeIf { it.isActive }?.resumeWithException(CastException(message))
         pendingStart = null
     }
 
@@ -121,9 +122,9 @@ object GoogleCastService {
 
     /** Connects to [device] (launching, or joining, the Default Media Receiver). */
     suspend fun connect(device: CastDevice): GoogleCastTransport {
-        val cast = castContext() ?: throw CastException("Casting needs Google Play services on this device.")
+        val cast = castContext() ?: throw CastException(tr("Casting needs Google Play services on this device."))
         val route = castRoutes().firstOrNull { "cast:${it.id}" == device.id }
-            ?: throw CastException("${device.name} is no longer on the network.")
+            ?: throw CastException(tr("%s is no longer on the network.", device.name))
         val wanted = GmsCastDevice.getFromBundle(route.extras)?.deviceId
         cast.sessionManager.currentCastSession?.let { current ->
             if (current.isConnected && current.castDevice?.deviceId == wanted && current.remoteMediaClient != null) {
@@ -139,7 +140,7 @@ object GoogleCastService {
                 router.selectRoute(route)
             }
         }
-        if (session.remoteMediaClient == null) throw CastException("Couldn't connect to ${device.name}.")
+        if (session.remoteMediaClient == null) throw CastException(tr("Couldn't connect to %s.", device.name))
         return GoogleCastTransport(device, session)
     }
 

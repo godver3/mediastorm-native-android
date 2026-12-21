@@ -9,6 +9,7 @@ import com.strmr.tv.api.DetailsTarget
 import com.strmr.tv.api.deleteMovieProgress
 import com.strmr.tv.api.setWatched
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.hideFromContinueWatching
 import com.strmr.tv.home.showInContinueWatching
 import com.strmr.tv.ui.AppToast
@@ -41,31 +42,31 @@ object TitleActions {
         }
 
     suspend fun setAside(target: DetailsTarget) =
-        run("set-aside", target, "Added to Set Aside", "Failed to add to Set Aside") { SetAsideStore.add(target) }
+        run("set-aside", target, tr("Added to Set Aside"), tr("Failed to add to Set Aside")) { SetAsideStore.add(target) }
 
     suspend fun removeFromSetAside(target: DetailsTarget) =
-        run("remove-set-aside", target, "Removed from Set Aside", "Failed to remove from Set Aside") { SetAsideStore.remove(target) }
+        run("remove-set-aside", target, tr("Removed from Set Aside"), tr("Failed to remove from Set Aside")) { SetAsideStore.remove(target) }
 
     suspend fun hideFromContinueWatching(target: DetailsTarget) =
-        run("hide-continue-watching", target, "Removed from Continue Watching", "Failed to remove from Continue Watching") {
+        run("hide-continue-watching", target, tr("Removed from Continue Watching"), tr("Failed to remove from Continue Watching")) {
             ApiClient.hideFromContinueWatching(target.titleId)
         }
 
     /** Undoes [hideFromContinueWatching] (Settings › Hidden Items). */
     suspend fun showInContinueWatching(target: DetailsTarget) =
-        run("show-continue-watching", target, "Back in Continue Watching", "Failed to show in Continue Watching") {
+        run("show-continue-watching", target, tr("Back in Continue Watching"), tr("Failed to show in Continue Watching")) {
             ApiClient.showInContinueWatching(target.titleId)
         }
 
     suspend fun hide(target: DetailsTarget) =
-        run("hide", target, "Hidden from this profile", "Failed to hide item") { HiddenItemsStore.hide(target) }
+        run("hide", target, tr("Hidden from this profile"), tr("Failed to hide item")) { HiddenItemsStore.hide(target) }
 
     suspend fun unhide(target: DetailsTarget) =
-        run("unhide", target, "Unhidden", "Failed to unhide item") { HiddenItemsStore.unhide(target) }
+        run("unhide", target, tr("Unhidden"), tr("Failed to unhide item")) { HiddenItemsStore.unhide(target) }
 
     suspend fun setMovieWatched(movie: DetailsTarget, watched: Boolean) = run(
         if (watched) "mark-watched" else "mark-unwatched", movie,
-        if (watched) "Marked as watched" else "Marked as unwatched", "Failed to update watched state",
+        if (watched) tr("Marked as watched") else tr("Marked as unwatched"), tr("Failed to update watched state"),
     ) {
         // As the Expo app and tvOS: unwatched also drops the resume point, after the history change.
         ApiClient.setWatched(watched, movie)
@@ -74,7 +75,7 @@ object TitleActions {
 
     suspend fun setEpisodeWatched(series: DetailsTarget, episode: CardEpisode, watched: Boolean) = run(
         if (watched) "mark-watched ${episode.code}" else "mark-unwatched ${episode.code}", series,
-        if (watched) "Marked as watched" else "Marked as unwatched", "Failed to update watched state",
+        if (watched) tr("Marked as watched") else tr("Marked as unwatched"), tr("Failed to update watched state"),
     ) { ApiClient.setWatched(watched, episode, series) }
 
     /** Something else changed a title's state (a details page's watched button): refresh what shows it. */

@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.hockey
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import androidx.compose.foundation.Canvas
@@ -71,9 +72,9 @@ data class SportsHockeyGoalBadge(val short: String, val label: String) {
         fun of(play: SportsPlay): SportsHockeyGoalBadge? {
             if (play.shootout) return null
             return when (SportsHockeyEvent.normalized(play.title)) {
-                "power play goal" -> SportsHockeyGoalBadge("PP", "Power-play goal")
-                "short handed goal", "shorthanded goal" -> SportsHockeyGoalBadge("SH", "Shorthanded goal")
-                "empty net goal" -> SportsHockeyGoalBadge("EN", "Empty-net goal")
+                "power play goal" -> SportsHockeyGoalBadge("PP", tr("Power-play goal"))
+                "short handed goal", "shorthanded goal" -> SportsHockeyGoalBadge("SH", tr("Shorthanded goal"))
+                "empty net goal" -> SportsHockeyGoalBadge("EN", tr("Empty-net goal"))
                 else -> null
             }
         }

@@ -5,15 +5,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.app.App
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 
 /** Settings › Updates › Automatic Updates, kept on this device. */
 object UpdateSettings {
-    enum class Mode(val label: String, val detail: String) {
+    enum class Mode(private val englishLabel: String, private val englishDetail: String) {
         /** Download in the background; install when the app is left, or ask where the system must. */
-        Auto("On", "Download new builds and install them when you leave the app"),
+        Auto(trMark("On"), trMark("Download new builds and install them when you leave the app")),
         /** Download in the background, then ask before installing. */
-        Ask("Ask First", "Download new builds, then ask before installing"),
-        Off("Off", "Only check from this screen"),
+        Ask(trMark("Ask First"), trMark("Download new builds, then ask before installing")),
+        Off(trMark("Off"), trMark("Only check from this screen"));
+
+        val label: String get() = tr(englishLabel)
+        val detail: String get() = tr(englishDetail)
     }
 
     private val prefs by lazy { App.context.getSharedPreferences("strmr", Context.MODE_PRIVATE) }

@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.recordings
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -77,11 +78,11 @@ fun TvMinutesStepper(title: String, seconds: Int, enabled: Boolean = true, first
         IconButton(
             onClick = { onChange(RecordingPadding.down(seconds)) }, enabled = enabled,
             modifier = lock.then(first?.let { Modifier.focusRequester(it) } ?: Modifier),
-        ) { Icon(Icons.Filled.Remove, contentDescription = "Less $title") }
+        ) { Icon(Icons.Filled.Remove, contentDescription = tr("Less %s", title)) }
         Text(RecordingPadding.minutes(seconds), textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 72.dp),
              style = MaterialTheme.typography.titleMedium, color = if (enabled) Color.White else Muted)
         IconButton(onClick = { onChange(RecordingPadding.up(seconds)) }, enabled = enabled, modifier = lock) {
-            Icon(Icons.Filled.Add, contentDescription = "More $title")
+            Icon(Icons.Filled.Add, contentDescription = tr("More %s", title))
         }
     }
 }
@@ -102,13 +103,13 @@ fun PaddingDialog(
     PaddingCard(onDismiss, 460) {
         Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         message?.let { Text(it, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-        TvMinutesStepper("Before", b, enabled = !beforeLocked, first = if (beforeLocked) null else firstFocus) { b = it }
-        TvMinutesStepper("After", a, first = if (beforeLocked) firstFocus else null) { a = it }
-        if (beforeLocked) Text("Recording has started, so only the end can move.", color = Muted, style = MaterialTheme.typography.bodySmall)
+        TvMinutesStepper(tr("Before"), b, enabled = !beforeLocked, first = if (beforeLocked) null else firstFocus) { b = it }
+        TvMinutesStepper(tr("After"), a, first = if (beforeLocked) firstFocus else null) { a = it }
+        if (beforeLocked) Text(tr("Recording has started, so only the end can move."), color = Muted, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.size(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(onClick = { onDismiss(); onConfirm(b, a) }) { Text(confirm) }
-            OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+            OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) }
         }
     }
 }
@@ -125,27 +126,27 @@ fun RecordingPaddingSettingsDialog(onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { model.load() }
     LaunchedEffect(model.loading) { if (!model.loading) runCatching { firstFocus.requestFocus() } }
     PaddingCard(onDismiss, 620) {
-        Text("Recording Padding", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(tr("Recording Padding"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         model.error?.let { Text(it, color = RecordingRed) }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f, fill = false)) {
-            item { Text("DEFAULT FOR NEW RECORDINGS", color = Muted, style = MaterialTheme.typography.labelMedium) }
+            item { Text(tr("Default for new recordings").uppercase(), color = Muted, style = MaterialTheme.typography.labelMedium) }
             item {
                 val s = model.settings
                 if (s == null) {
-                    Text(if (model.loading) "Loading…" else "Unavailable", color = Muted)
+                    Text(if (model.loading) tr("Loading…") else tr("Unavailable"), color = Muted)
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        TvMinutesStepper("Before", s.paddingBeforeSeconds, first = firstFocus) {
+                        TvMinutesStepper(tr("Before"), s.paddingBeforeSeconds, first = firstFocus) {
                             model.saveSettings(RecordingSettings(it, s.paddingAfterSeconds))
                         }
-                        TvMinutesStepper("After", s.paddingAfterSeconds) { model.saveSettings(RecordingSettings(s.paddingBeforeSeconds, it)) }
+                        TvMinutesStepper(tr("After"), s.paddingAfterSeconds) { model.saveSettings(RecordingSettings(s.paddingBeforeSeconds, it)) }
                     }
                 }
             }
             item {
-                Text("RECURRING RECORDINGS", color = Muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 12.dp))
+                Text(tr("Recurring recordings").uppercase(), color = Muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 12.dp))
             }
-            if (!model.loading && model.rules.isEmpty()) item { Text("No recurring recordings yet.", color = Muted) }
+            if (!model.loading && model.rules.isEmpty()) item { Text(tr("No recurring recordings yet."), color = Muted) }
             items(model.rules, key = { it.id }) { rule ->
                 Column(
                     Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(12.dp)).padding(12.dp),
@@ -153,11 +154,11 @@ fun RecordingPaddingSettingsDialog(onDismiss: () -> Unit) {
                 ) {
                     Text(rule.pattern, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(RecordingRulesModel.summary(rule), color = Muted, style = MaterialTheme.typography.bodySmall)
-                    TvMinutesStepper("Before", rule.paddingBeforeSeconds) { model.setPadding(rule, before = it) }
-                    TvMinutesStepper("After", rule.paddingAfterSeconds) { model.setPadding(rule, after = it) }
+                    TvMinutesStepper(tr("Before"), rule.paddingBeforeSeconds) { model.setPadding(rule, before = it) }
+                    TvMinutesStepper(tr("After"), rule.paddingAfterSeconds) { model.setPadding(rule, after = it) }
                 }
             }
         }
-        OutlinedButton(onClick = onDismiss) { Text("Done") }
+        OutlinedButton(onClick = onDismiss) { Text(tr("Done")) }
     }
 }

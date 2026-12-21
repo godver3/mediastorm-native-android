@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports
 
+import com.strmr.tv.app.tr
 import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +33,7 @@ import kotlinx.coroutines.launch
 
 /** Customize's Teams: each followed team with Unfollow, then Add Team (a league, then its teams). */
 fun LazyListScope.sportsTeamsSection(state: SportsTeamsSectionState, teamIds: List<String>, enabled: Boolean) {
-    item(key = "teams") { Heading("Teams") }
+    item(key = "teams") { Heading(tr("Teams")) }
     items(teamIds, key = { "team:$it" }) { id ->
         val name = SportsTeamFollows.name(id, state.tables, SportsHub.state.games)
         val league = SportsTeamFollows.parse(id)?.first
@@ -42,16 +43,16 @@ fun LazyListScope.sportsTeamsSection(state: SportsTeamsSectionState, teamIds: Li
             trailingContent = {
                 TextButton(enabled = enabled && league != null, onClick = {
                     league?.let { l -> state.toggle(l, id.removePrefix("$l:"), name, follow = false) }
-                }) { Text("Unfollow") }
+                }) { Text(tr("Unfollow")) }
             },
         )
     }
     item(key = "teams:add") {
         val loading = state.loadingLeague
         ListItem(
-            headlineContent = { Text("Add Team") },
+            headlineContent = { Text(tr("Add Team")) },
             leadingContent = { Icon(Icons.Filled.Add, null) },
-            supportingContent = loading?.let { { Text("Loading ${it.label}…") } },
+            supportingContent = loading?.let { { Text(tr("Loading %s…", it.label)) } },
             modifier = Modifier.clickable(enabled = enabled && loading == null) { state.choosingLeague = true },
         )
     }
@@ -66,7 +67,7 @@ fun SportsTeamsDialogs(state: SportsTeamsSectionState, teamIds: List<String>) {
     if (state.choosingLeague) {
         val leagues = remember(hub.leagues, hub.preferences) { teamLeagues(hub) }
         PickerDialog(
-            title = "League", options = leagues.map { it.label }, selected = -1,
+            title = tr("League"), options = leagues.map { it.label }, selected = -1,
             onPick = { scope.launch { state.open(leagues[it]) } }, onDismiss = { state.choosingLeague = false },
         )
     }
@@ -87,15 +88,15 @@ fun SportsTeamsDialogs(state: SportsTeamsSectionState, teamIds: List<String>) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { state.teams = null }) { Text("Done") } },
+            confirmButton = { TextButton(onClick = { state.teams = null }) { Text(tr("Done")) } },
         )
     }
     state.unavailable?.let { league ->
         AlertDialog(
             onDismissRequest = { state.unavailable = null },
             title = { Text(league.label) },
-            text = { Text("Teams for this league aren't available yet — follow one from a game page.") },
-            confirmButton = { TextButton(onClick = { state.unavailable = null }) { Text("OK") } },
+            text = { Text(tr("Teams for this league aren't available yet — follow one from a game page.")) },
+            confirmButton = { TextButton(onClick = { state.unavailable = null }) { Text(tr("OK")) } },
         )
     }
 }

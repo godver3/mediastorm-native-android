@@ -46,6 +46,7 @@ import com.strmr.mobile.ui.sports.SportsMuted
 import com.strmr.mobile.ui.sports.SportsReadout
 import com.strmr.mobile.ui.sports.SportsStreamPicker
 import com.strmr.tv.api.ApiClient
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlaybackCoordinator
 import com.strmr.tv.sports.SportsGame
 import com.strmr.tv.sports.SportsLifecycle
@@ -89,18 +90,18 @@ fun SportsGameScreen(id: String) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (game == null) error = e.message ?: "Couldn't load the game"
+                if (game == null) error = e.message ?: tr("Couldn't load the game")
             }
             delay(if (game?.lifecycle == SportsLifecycle.LIVE) 30_000 else 60_000)
         }
     }
 
     PageScaffold(
-        game?.displayTitle ?: "Game", showBack = true,
+        game?.displayTitle ?: tr("Game"), showBack = true,
         actions = {
             IconButton(onClick = { SportsSpoilers.toggle() }) {
                 Icon(if (spoilers) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
-                     contentDescription = if (spoilers) "Show Scores" else "Hide Scores")
+                     contentDescription = if (spoilers) tr("Show Scores") else tr("Hide Scores"))
             }
         },
     ) { padding ->
@@ -176,10 +177,10 @@ private fun Actions(page: SportsGamePage, spoilers: Boolean, onWatch: () -> Unit
             Button(onClick = onWatch) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
-                Text(if (game.lifecycle == SportsLifecycle.LIVE) "Watch Live" else "Find Streams")
+                Text(if (game.lifecycle == SportsLifecycle.LIVE) tr("Watch Live") else tr("Find Streams"))
             }
         }
         SportsFollowButtons(game, page.kind)
-        if (spoilers) OutlinedButton(onClick = { SportsSpoilers.toggle() }) { Text("Show Scores") }
+        if (spoilers) OutlinedButton(onClick = { SportsSpoilers.toggle() }) { Text(tr("Show Scores")) }
     }
 }

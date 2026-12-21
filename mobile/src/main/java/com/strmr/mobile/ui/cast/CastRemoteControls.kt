@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.strmr.mobile.cast.ActiveCast
 import com.strmr.mobile.cast.CastController
 import com.strmr.tv.api.formatTimestamp
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.delay
 
 /** The running cast's controls: the timeline and transport (LIVE and play / pause for a channel), volume, Stop Casting. */
@@ -46,7 +47,7 @@ import kotlinx.coroutines.delay
 fun CastRemoteControls(cast: ActiveCast) {
     if (cast.isLive) {
         Surface(color = Color(0xFFD32F2F), contentColor = Color.White, shape = CircleShape) {
-            Text("LIVE", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black,
+            Text(tr("LIVE"), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black,
                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
         }
         PlayPause(cast)
@@ -54,11 +55,11 @@ fun CastRemoteControls(cast: ActiveCast) {
         Timeline(cast)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(32.dp)) {
             IconButton(onClick = { CastController.skip(-10.0) }, enabled = cast.canSeek, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Filled.Replay10, "Back 10 seconds", Modifier.size(32.dp))
+                Icon(Icons.Filled.Replay10, tr("Back 10 seconds"), Modifier.size(32.dp))
             }
             PlayPause(cast)
             IconButton(onClick = { CastController.skip(10.0) }, enabled = cast.canSeek, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Filled.Forward10, "Forward 10 seconds", Modifier.size(32.dp))
+                Icon(Icons.Filled.Forward10, tr("Forward 10 seconds"), Modifier.size(32.dp))
             }
         }
     }
@@ -69,7 +70,7 @@ fun CastRemoteControls(cast: ActiveCast) {
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     ) {
         Icon(Icons.Filled.Stop, null, Modifier.padding(end = 8.dp))
-        Text("Stop Casting")
+        Text(tr("Stop Casting"))
     }
 }
 
@@ -77,7 +78,7 @@ fun CastRemoteControls(cast: ActiveCast) {
 private fun PlayPause(cast: ActiveCast) {
     val playing = cast.state.isPlaying
     FilledIconButton(onClick = { CastController.togglePlayPause() }, modifier = Modifier.size(72.dp)) {
-        Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (playing) "Pause" else "Play", Modifier.size(40.dp))
+        Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (playing) tr("Pause") else tr("Play"), Modifier.size(40.dp))
     }
 }
 
@@ -112,7 +113,7 @@ private fun Timeline(cast: ActiveCast) {
             Text(if (duration > 0) "-" + formatTimestamp((duration - position).coerceAtLeast(0.0)) else "--:--", style = style, color = color)
         }
         if (!cast.canSeek) {
-            Text("Seeking isn't available for this stream.", style = MaterialTheme.typography.labelSmall,
+            Text(tr("Seeking isn't available for this stream."), style = MaterialTheme.typography.labelSmall,
                  color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
         }
     }
@@ -141,6 +142,6 @@ private fun Volume(cast: ActiveCast) {
             },
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
         ) }
-        Icon(Icons.AutoMirrored.Filled.VolumeUp, "TV volume", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.AutoMirrored.Filled.VolumeUp, tr("TV volume"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

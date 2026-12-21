@@ -1,5 +1,6 @@
 package com.strmr.tv.ui
 
+import com.strmr.tv.app.tr
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,12 +13,12 @@ import androidx.tv.material3.Text
 @Composable
 fun GridCardSizeButton() {
     var picking by remember { mutableStateOf(false) }
-    OutlinedButton(onClick = { picking = true }) { Text("Size: ${GridCardSizeStore.size.label}") }
+    OutlinedButton(onClick = { picking = true }) { Text(tr("Size: %s", GridCardSizeStore.size.label)) }
     if (picking) {
         // "Default (the profile's size)" first, then each size on this device.
         val setting = GridCardSizeStore.setting
         PickerDialog(
-            "Card Size", listOf("Default (${setting.serverValue.label})") + GridCardSize.entries.map { it.label },
+            tr("Card Size"), listOf(tr("Default (%s)", setting.serverValue.label)) + GridCardSize.entries.map { it.label },
             setting.override?.let { it.ordinal + 1 } ?: 0,
             onPick = { GridCardSizeStore.choose(if (it == 0) null else GridCardSize.entries[it - 1]) }, onDismiss = { picking = false },
         )

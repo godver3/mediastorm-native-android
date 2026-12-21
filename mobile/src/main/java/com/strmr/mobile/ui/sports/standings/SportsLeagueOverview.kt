@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports.standings
 
+import com.strmr.tv.app.tr
 import com.strmr.mobile.ui.sports.*
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
@@ -64,12 +65,12 @@ fun SportsLeagueOverview(league: String) {
             )
         }
         SportsColumn(1f) {
-            SportsSectionHeading(team?.second ?: "Games", "${hub.day.label} · ${hub.leagueName(league)}")
-            team?.let { OutlinedButton(onClick = { team = null }) { Text("Show All Teams") } }
+            SportsSectionHeading(team?.second ?: tr("Games"), "${hub.day.label} · ${hub.leagueName(league)}")
+            team?.let { OutlinedButton(onClick = { team = null }) { Text(tr("Show All Teams")) } }
             if (games.isEmpty()) {
                 Text(
-                    if (team != null) "No games for this team in the current selection. Choose another day or show all teams."
-                    else "No games in this selection. The league table remains available.",
+                    if (team != null) tr("No games for this team in the current selection. Choose another day or show all teams.")
+                    else tr("No games in this selection. The league table remains available."),
                     fontSize = 13.sp, color = SportsMuted,
                 )
             }

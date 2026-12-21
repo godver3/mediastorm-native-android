@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.recordings
 
 import com.strmr.mobile.ui.theme.Accented
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.recordings.RecordingRulesModel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,38 +57,38 @@ fun RecordingRulesScreen() {
     var deleting by remember { mutableStateOf<SeriesRule?>(null) }
     LaunchedEffect(Unit) { model.load() }
 
-    PageScaffold("Rules & Buffers", showBack = true) { padding ->
+    PageScaffold(tr("Rules & Buffers"), showBack = true) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item { Header("Default Buffers") }
+            item { Header(tr("Default Buffers")) }
             item {
                 val s = model.settings
                 if (s == null) {
                     if (model.loading) CircularProgressIndicator(Modifier.padding(16.dp))
                 } else {
-                    MinutesStepper("Before", s.paddingBeforeSeconds) { model.saveSettings(RecordingSettings(it, s.paddingAfterSeconds)) }
-                    MinutesStepper("After", s.paddingAfterSeconds) { model.saveSettings(RecordingSettings(s.paddingBeforeSeconds, it)) }
+                    MinutesStepper(tr("Before"), s.paddingBeforeSeconds) { model.saveSettings(RecordingSettings(it, s.paddingAfterSeconds)) }
+                    MinutesStepper(tr("After"), s.paddingAfterSeconds) { model.saveSettings(RecordingSettings(s.paddingBeforeSeconds, it)) }
                 }
-                Footer("Added before and after new guide and manual recordings.")
+                Footer(tr("Added before and after new guide and manual recordings."))
             }
-            item { Header("Add a Regex Rule") }
+            item { Header(tr("Add a Regex Rule")) }
             item {
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(pattern, { pattern = it }, placeholder = { Text("For example: (News|Weather).*") },
+                    OutlinedTextField(pattern, { pattern = it }, placeholder = { Text(tr("For example: (News|Weather).*")) },
                                       singleLine = true, modifier = Modifier.fillMaxWidth())
                     Button(onClick = { model.createRegex(pattern) { pattern = "" } }, enabled = pattern.isNotBlank() && !model.busy) {
-                        Text("Create Regex Rule")
+                        Text(tr("Create Regex Rule"))
                     }
                 }
-                Footer("Matches guide titles in the next 7 days on every channel, ignoring case. Use (?-i) to match exact capitalization.")
+                Footer(tr("Matches guide titles in the next 7 days on every channel, ignoring case. Use (?-i) to match exact capitalization."))
             }
-            item { Header("Recurring Recordings") }
+            item { Header(tr("Recurring Recordings")) }
             if (model.rules.isEmpty() && !model.loading) {
-                item { Footer("No rules yet. Long press a programme on Live TV and choose Record Series to record it whenever it airs.") }
+                item { Footer(tr("No rules yet. Long press a programme on Live TV and choose Record Series to record it whenever it airs.")) }
             }
             items(model.rules, key = { it.id }) { rule ->
                 ListItem(
                     headlineContent = { Text(rule.pattern, maxLines = 2) },
-                    overlineContent = { Text(if (rule.isRegex) "REGEX" else "TITLE") },
+                    overlineContent = { Text(if (rule.isRegex) tr("REGEX") else tr("TITLE")) },
                     supportingContent = { Text(RecordingRulesModel.summary(rule)) },
                     trailingContent = { Accented { Switch(rule.enabled, { model.setEnabled(rule, it) }, enabled = !model.busy) } },
                     modifier = Modifier.clickable { editing = rule.id },
@@ -105,12 +106,12 @@ fun RecordingRulesScreen() {
     deleting?.let { rule ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Delete recurring recording?") },
-            text = { Text("Remove the rule for “${rule.pattern}”? Upcoming recordings from this rule will be cancelled.") },
+            title = { Text(tr("Delete recurring recording?")) },
+            text = { Text(tr("Remove the rule for “%s”? Upcoming recordings from this rule will be cancelled.", rule.pattern)) },
             confirmButton = {
-                TextButton(onClick = { deleting = null; model.delete(rule) }) { Text("Delete Rule", color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = { deleting = null; model.delete(rule) }) { Text(tr("Delete Rule"), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Keep Rule") } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr("Keep Rule")) } },
         )
     }
 }
@@ -132,8 +133,8 @@ private fun Footer(text: String) {
 fun MinutesStepper(title: String, seconds: Int, enabled: Boolean = true, onChange: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, modifier = Modifier.weight(1f))
-        IconButton(onClick = { onChange(RecordingPadding.down(seconds)) }, enabled = enabled && seconds > 0) { Icon(Icons.Filled.Remove, "Less") }
+        IconButton(onClick = { onChange(RecordingPadding.down(seconds)) }, enabled = enabled && seconds > 0) { Icon(Icons.Filled.Remove, tr("Less")) }
         Text(RecordingPadding.minutes(seconds), style = MaterialTheme.typography.bodyLarge)
-        IconButton(onClick = { onChange(RecordingPadding.up(seconds)) }, enabled = enabled && seconds < 3600) { Icon(Icons.Filled.Add, "More") }
+        IconButton(onClick = { onChange(RecordingPadding.up(seconds)) }, enabled = enabled && seconds < 3600) { Icon(Icons.Filled.Add, tr("More")) }
     }
 }

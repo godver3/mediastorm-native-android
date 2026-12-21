@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.onboarding
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
@@ -53,7 +54,7 @@ fun LoginScreen() {
                 password = ""
             } catch (e: ApiError) {
                 error = if (e.isDefaultPassword) {
-                    "This admin account still uses the default password. Change it in the web UI, then sign in here."
+                    tr("This admin account still uses the default password. Change it in the web UI, then sign in here.")
                 } else {
                     e.message // rate limiting includes Retry-After
                 }
@@ -66,17 +67,17 @@ fun LoginScreen() {
     }
 
     OnboardingLayout(
-        title = "Sign In",
-        subtitle = if (remote) "Remote access" else server?.let { ServerAddress.display(it) },
+        title = tr("Sign In"),
+        subtitle = if (remote) tr("Remote access") else server?.let { ServerAddress.display(it) },
     ) {
         if (notice != null && error == null) Text(notice!!, color = Color.White.copy(alpha = 0.6f))
-        FormField(username, { username = it }, label = "Username", modifier = Modifier.focusRequester(userFocus))
-        FormField(password, { password = it }, label = "Password", password = true, imeAction = ImeAction.Done, onSubmit = ::signIn)
+        FormField(username, { username = it }, label = tr("Username"), modifier = Modifier.focusRequester(userFocus))
+        FormField(password, { password = it }, label = tr("Password"), password = true, imeAction = ImeAction.Done, onSubmit = ::signIn)
         error?.let { OnboardingError(it) }
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            BusyButton("Sign In", busy = signingIn, enabled = username.isNotEmpty() && password.isNotEmpty(),
+            BusyButton(tr("Sign In"), busy = signingIn, enabled = username.isNotEmpty() && password.isNotEmpty(),
                        modifier = Modifier.focusRequester(signInFocus), onClick = ::signIn)
-            OutlinedButton(onClick = { session.changeServer() }, enabled = !signingIn) { Text("Change Server") }
+            OutlinedButton(onClick = { session.changeServer() }, enabled = !signingIn) { Text(tr("Change Server")) }
         }
     }
 }

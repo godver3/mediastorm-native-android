@@ -1,5 +1,6 @@
 package com.strmr.tv.home
 
+import com.strmr.tv.app.tr
 import kotlinx.serialization.Serializable
 
 // Home views: Movies, Shows and the profile's custom Home pages (`homeShelves.views`), a port
@@ -91,10 +92,10 @@ object HomeViews {
 
     /** "Home", "Movies", "Shows", or the page's name (`homeViewLabel`). */
     fun label(view: String, views: Map<String, HomeViewSettings>): String = when (view) {
-        ALL -> "Home"
-        MOVIES -> "Movies"
-        SHOWS -> "Shows"
-        else -> views[view]?.name?.takeIf { it.isNotEmpty() } ?: "Home page"
+        ALL -> tr("Home")
+        MOVIES -> tr("Movies")
+        SHOWS -> tr("Shows")
+        else -> views[view]?.name?.takeIf { it.isNotEmpty() } ?: tr("Home page")
     }
 }
 

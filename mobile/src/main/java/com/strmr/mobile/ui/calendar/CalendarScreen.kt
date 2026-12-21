@@ -38,6 +38,7 @@ import com.strmr.mobile.ui.lists.GridStatus
 import com.strmr.mobile.ui.shell.LocalNavigator
 import com.strmr.mobile.ui.shell.PageScaffold
 import com.strmr.tv.app.AppSession
+import com.strmr.tv.app.tr
 import com.strmr.tv.calendar.CalendarDay
 import com.strmr.tv.calendar.CalendarModel
 import com.strmr.tv.calendar.CalendarTimeline
@@ -69,9 +70,9 @@ fun CalendarScreen(asPage: Boolean) {
         CalendarLayout.headerIndex(days, key)?.let { listState.scrollToItem(it) }
     }
     val total = days.sumOf { it.items.size }
-    val subtitle = if (total > 0) "$total releases across ${days.size} days" else null
+    val subtitle = if (total > 0) tr("%d releases across %d days", total, days.size) else null
 
-    PageScaffold("Calendar", showBack = asPage, large = false) { padding ->
+    PageScaffold(tr("Calendar"), showBack = asPage, large = false) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             subtitle?.let {
                 Text(
@@ -94,10 +95,10 @@ fun CalendarScreen(asPage: Boolean) {
                 when {
                     state.loading && state.items.isEmpty() -> Column { GridSpinner() }
                     state.error != null && state.items.isEmpty() -> Column {
-                        GridStatus("Calendar unavailable", state.error, Icons.Filled.EventBusy, "Try Again", state::load)
+                        GridStatus(tr("Calendar unavailable"), state.error, Icons.Filled.EventBusy, tr("Try Again"), state::load)
                     }
                     days.isEmpty() -> Column {
-                        GridStatus("Nothing here yet", "Try another category or enable more calendar sources for this profile.", Icons.Filled.CalendarMonth)
+                        GridStatus(tr("Nothing here yet"), tr("Try another category or enable more calendar sources for this profile."), Icons.Filled.CalendarMonth)
                     }
                     else -> Agenda(days, listState)
                 }

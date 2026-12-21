@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports.cycling
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,8 +47,8 @@ import com.strmr.tv.ui.sports.race.MapDialog
 fun SportsCyclingRoute(state: SportsCyclingPageState, race: SportsCyclingRace, stage: SportsCyclingStage) {
     val guide = stage.routeGuide
     val assets = listOfNotNull(
-        guide?.mapUrl?.takeIf { it.startsWith("https://") }?.let { "Route map" to it },
-        guide?.profileUrl?.takeIf { it.startsWith("https://") }?.let { "Stage profile" to it },
+        guide?.mapUrl?.takeIf { it.startsWith("https://") }?.let { tr("Route map") to it },
+        guide?.profileUrl?.takeIf { it.startsWith("https://") }?.let { tr("Stage profile") to it },
     )
     var chosen by remember(stage.id) { mutableStateOf(0) }
     var expanded by remember { mutableStateOf(false) }
@@ -55,14 +56,14 @@ fun SportsCyclingRoute(state: SportsCyclingPageState, race: SportsCyclingRace, s
     val title = "${race.name} · ${stage.name}"
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (guide?.state == "pending" && state.loading) {
-            SportsNotice("Loading stage guide", "Checking the selected stage's official map and profile.", loading = true)
+            SportsNotice(tr("Loading stage guide"), tr("Checking the selected stage's official map and profile."), loading = true)
         }
         SportsPanel(title = null) {
             Column(Modifier.padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Eyebrow(if (guide != null) "Official stage guide" else if (race.calendarOnly) "Calendar source" else "Organizer race center")
+                Eyebrow(if (guide != null) tr("Official stage guide") else if (race.calendarOnly) tr("Calendar source") else tr("Organizer race center"))
                 Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 stage.route.ifEmpty { null }?.let { Text(it, fontSize = 13.sp, color = SportsMuted) }
-                if (guide?.state == "stale") Text("Updates delayed · Showing the last verified guide.", fontSize = 12.sp, color = SportsMuted)
+                if (guide?.state == "stale") Text(tr("Updates delayed · Showing the last verified guide."), fontSize = 12.sp, color = SportsMuted)
                 if (assets.size > 1) {
                     val focus = remember { FocusRequester() }
                     SportsChipRow(focus) {
@@ -75,27 +76,27 @@ fun SportsCyclingRoute(state: SportsCyclingPageState, race: SportsCyclingRace, s
                 if (asset != null) {
                     SubcomposeAsyncImage(
                         model = asset.second, contentDescription = asset.first, contentScale = ContentScale.Fit,
-                        loading = { Text("Loading ${asset.first.lowercase()}…", fontSize = 12.sp, color = SportsMuted) },
-                        error = { Text("Guide image unavailable", fontSize = 12.sp, color = SportsMuted) },
+                        loading = { Text(tr("Loading %s…", asset.first.lowercase()), fontSize = 12.sp, color = SportsMuted) },
+                        error = { Text(tr("Guide image unavailable"), fontSize = 12.sp, color = SportsMuted) },
                         modifier = Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFF5F2E9)),
                     )
                 } else {
                     Text(
-                        guide?.reason ?: if (race.calendarOnly) "This calendar supplies race dates only. Check the organizer for the published schedule."
-                        else "Stage map and profile are unavailable here. The organizer guide may have further route details.",
+                        guide?.reason ?: if (race.calendarOnly) tr("This calendar supplies race dates only. Check the organizer for the published schedule.")
+                        else tr("Stage map and profile are unavailable here. The organizer guide may have further route details."),
                         fontSize = 13.sp, color = SportsMuted,
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (asset != null) OutlinedButton(onClick = { expanded = true }) { Text("Expand ${asset.first}") }
-                    if (guide != null && guide.state in setOf("unavailable", "stale")) OutlinedButton(onClick = state::retry) { Text("Retry Guide") }
+                    if (asset != null) OutlinedButton(onClick = { expanded = true }) { Text(tr("Expand %s", asset.first)) }
+                    if (guide != null && guide.state in setOf("unavailable", "stale")) OutlinedButton(onClick = state::retry) { Text(tr("Retry Guide")) }
                 }
             }
         }
     }
     if (expanded && asset != null) {
         MapDialog(title = title, subtitle = listOf(asset.first, stage.route).filter { it.isNotEmpty() }.joinToString(" · "),
-                  note = "Published organizer diagram", onClose = { expanded = false }) {
+                  note = tr("Published organizer diagram"), onClose = { expanded = false }) {
             SubcomposeAsyncImage(
                 model = asset.second, contentDescription = asset.first, contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(8.dp)).background(Color(0xFFF5F2E9)),

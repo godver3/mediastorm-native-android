@@ -41,6 +41,8 @@ import com.strmr.tv.api.CastMember
 import com.strmr.tv.api.PersonRef
 import com.strmr.tv.api.Title
 import com.strmr.tv.app.AppSession
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trKey
 import com.strmr.tv.home.HomeCard
 import com.strmr.tv.ui.details.DetailsModel
 
@@ -51,9 +53,9 @@ import com.strmr.tv.ui.details.DetailsModel
 fun LazyListScope.relatedRows(model: DetailsModel) {
     val kids = AppSession.profile.value?.isKidsProfile == true
     model.title?.collection?.let { collection ->
-        if (model.collectionMovies.isNotEmpty()) item(key = "collection") { PosterRow("Part of ${collection.name}", model.collectionMovies) }
+        if (model.collectionMovies.isNotEmpty()) item(key = "collection") { PosterRow(tr("Part of %s", collection.name), model.collectionMovies) }
     }
-    if (!kids && model.similar.isNotEmpty()) item(key = "similar") { PosterRow("More Like This", model.similar.take(20)) }
+    if (!kids && model.similar.isNotEmpty()) item(key = "similar") { PosterRow(tr("More Like This"), model.similar.take(20)) }
     val cast = model.cast
     if (!kids && cast.isNotEmpty()) item(key = "cast") { CastRow(cast) }
 }
@@ -88,7 +90,7 @@ private fun PosterRow(heading: String, titles: List<Title>) {
 private fun CastRow(cast: List<CastMember>) {
     val navigator = LocalNavigator.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        RelatedHeading("Cast")
+        RelatedHeading(trKey("cast.people", "Cast"))
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(cast, key = { it.id }) { member ->
                 Column(

@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports.cycling
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,7 +69,7 @@ fun SportsCyclingCard(listing: SportsCyclingListing, spoilers: Boolean, onClick:
                     row.value?.let { Text(it, fontSize = 12.sp, color = SportsMuted, maxLines = 1) }
                 }
             }
-            if (listing.stage?.results?.stale == true) Text("Updates delayed", fontSize = 11.sp, color = SportsAmber)
+            if (listing.stage?.results?.stale == true) Text(tr("Updates delayed"), fontSize = 11.sp, color = SportsAmber)
         }
     }
 }

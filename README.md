@@ -22,6 +22,13 @@ Requires JDK 17 and the Android SDK.
 An optional, gitignored `secrets.properties` (`serverUrl`, `username`, `password`,
 `profileName`, `profilePin`) prefills the sign-in screens in debug builds.
 
+## Languages
+
+English and French, chosen in Settings › Language or by the device. The English is written in the code as
+`tr("Season %d", number)` (also `trCount` for plurals, `trKey` where one English word needs two translations, `trMark`
+for text kept in a constant), and is the key into `core/src/main/resources/l10n/fr.json`. `TranslationsTest` fails for
+text without French, for placeholders that differ, and for French no longer used.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

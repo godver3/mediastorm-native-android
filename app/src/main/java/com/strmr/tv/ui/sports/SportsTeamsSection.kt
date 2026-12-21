@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -35,7 +36,7 @@ import kotlinx.coroutines.launch
 /** [first] takes the page's initial focus: the first followed team, else Add Team. */
 fun LazyListScope.sportsTeamsSection(state: SportsTeamsSectionState, teamIds: List<String>, enabled: Boolean, first: FocusRequester? = null) {
     item(key = "teams") {
-        Text("Teams", style = MaterialTheme.typography.titleSmall, color = SportsMuted, modifier = Modifier.padding(top = 14.dp, start = 4.dp))
+        Text(tr("Teams"), style = MaterialTheme.typography.titleSmall, color = SportsMuted, modifier = Modifier.padding(top = 14.dp, start = 4.dp))
     }
     items(teamIds, key = { "team:$it" }) { id ->
         val name = SportsTeamFollows.name(id, state.tables, SportsHub.state.games)
@@ -51,7 +52,7 @@ fun LazyListScope.sportsTeamsSection(state: SportsTeamsSectionState, teamIds: Li
             },
             headlineContent = { Text(name) },
             supportingContent = league?.let { { Text(SportsHub.state.leagueName(it), color = SportsMuted) } },
-            trailingContent = { Text("Unfollow", color = SportsMuted) },
+            trailingContent = { Text(tr("Unfollow"), color = SportsMuted) },
             modifier = if (first != null && id == teamIds.first()) Modifier.focusRequester(first) else Modifier,
         )
     }
@@ -61,10 +62,10 @@ fun LazyListScope.sportsTeamsSection(state: SportsTeamsSectionState, teamIds: Li
             selected = false,
             enabled = enabled && loading == null,
             onClick = { state.choosingLeague = true },
-            headlineContent = { Text("Add Team") },
+            headlineContent = { Text(tr("Add Team")) },
             modifier = Modifier.focusRequester(state.addTeam)
                 .then(if (first != null && teamIds.isEmpty()) Modifier.focusRequester(first) else Modifier),
-            trailingContent = loading?.let { { Text("Loading ${it.label}…", color = SportsMuted) } },
+            trailingContent = loading?.let { { Text(tr("Loading %s…", it.label), color = SportsMuted) } },
         )
     }
 }
@@ -78,7 +79,7 @@ fun SportsTeamsDialogs(state: SportsTeamsSectionState, teamIds: List<String>) {
     if (state.choosingLeague) {
         val leagues = remember(hub.leagues, hub.preferences) { teamLeagues(hub) }
         PickerDialog(
-            title = "League", options = leagues.map { it.label }, selected = -1,
+            title = tr("League"), options = leagues.map { it.label }, selected = -1,
             onPick = { scope.launch { state.open(leagues[it]) } }, onDismiss = { state.choosingLeague = false },
         )
     }
@@ -93,6 +94,6 @@ fun SportsTeamsDialogs(state: SportsTeamsSectionState, teamIds: List<String>) {
         )
     }
     state.unavailable?.let { league ->
-        MessageDialog(league.label, "Teams for this league aren't available yet — follow one from a game page.") { state.unavailable = null }
+        MessageDialog(league.label, tr("Teams for this league aren't available yet — follow one from a game page.")) { state.unavailable = null }
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.api.ApiClient
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -14,11 +15,11 @@ sealed interface LiveFilter {
     val label: String
     val categories: Set<String> get() = emptySet()
 
-    data object All : LiveFilter { override val label = "All Channels" }
-    data object Favorites : LiveFilter { override val label = "Favorites" }
+    data object All : LiveFilter { override val label: String get() = tr("All Channels") }
+    data object Favorites : LiveFilter { override val label: String get() = tr("Favorites") }
     /** Never empty: no categories is [All] (see [selecting]). */
     data class Categories(override val categories: Set<String>) : LiveFilter {
-        override val label get() = if (categories.size == 1) categories.first() else "${categories.size} Categories"
+        override val label get() = if (categories.size == 1) categories.first() else tr("%d Categories", categories.size)
     }
 
     companion object {
@@ -220,7 +221,7 @@ class LiveStore(private val scope: CoroutineScope) {
      */
     fun chooseSource(channel: LiveChannel) {
         if (sourceChoiceJob?.isActive == true) return
-        showNotice("Loading sources…", clears = false)
+        showNotice(tr("Loading sources…"), clears = false)
         sourceChoiceJob = scope.launch {
             try {
                 val streams = ApiClient.liveStremioStreams(channel)
@@ -229,12 +230,12 @@ class LiveStore(private val scope: CoroutineScope) {
                     notice = null
                     sourceChoice = LiveSourceChoice(channel, streams)
                 } else {
-                    showNotice(if (streams.isEmpty()) "No playable sources found." else "Only one source is available.")
+                    showNotice(if (streams.isEmpty()) tr("No playable sources found.") else tr("Only one source is available."))
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                showNotice(e.message ?: "Failed to load sources.")
+                showNotice(e.message ?: tr("Failed to load sources."))
             }
         }
     }
@@ -283,16 +284,16 @@ class LiveStore(private val scope: CoroutineScope) {
         var before: EpgStatus? = null
         if (epgOn) {
             before = runCatching { ApiClient.epgStatus() }.getOrNull()
-            showNotice("Refreshing the guide…", clears = false)
+            showNotice(tr("Refreshing the guide…"), clears = false)
             if (!ApiClient.startEpgRefresh()) {
-                showNotice("Couldn't start a guide refresh.")
+                showNotice(tr("Couldn't start a guide refresh."))
                 before = null
             }
         }
         guide.clearNowNext()
         reload(force = true)
         if (!epgOn) {
-            showNotice("Channels refreshed.")
+            showNotice(tr("Channels refreshed."))
             return
         }
         val start = before ?: return
@@ -316,9 +317,9 @@ class LiveStore(private val scope: CoroutineScope) {
         guide.refetch()
         val error = status?.lastError
         if (!error.isNullOrEmpty() && status?.lastRefresh == before.lastRefresh) {
-            showNotice("Guide refresh failed: $error")
+            showNotice(tr("Guide refresh failed: %s", error))
         } else {
-            showNotice("Guide refreshed.")
+            showNotice(tr("Guide refreshed."))
         }
     }
 

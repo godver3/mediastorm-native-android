@@ -1,5 +1,6 @@
 package com.strmr.tv.ui
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,7 +60,7 @@ private fun SidePanel(
                 selected = selected,
                 onClick = { onClick(index) },
                 headlineContent = { Text(option, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                trailingContent = if (selected) { { Icon(Icons.Filled.Check, contentDescription = "Selected") } } else null,
+                trailingContent = if (selected) { { Icon(Icons.Filled.Check, contentDescription = tr("Selected")) } } else null,
                 modifier = if (index == focusIndex) Modifier.focusRequester(current) else Modifier,
             )
         }

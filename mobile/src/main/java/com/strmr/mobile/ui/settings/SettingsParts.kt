@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.strmr.mobile.ui.shell.LocalNavigator
 import com.strmr.mobile.ui.shell.PageScaffold
 import com.strmr.mobile.ui.shell.Route
+import com.strmr.tv.app.tr
 
 /** A settings page's frame: the top bar, then grouped sections in a scrolling column, centred on tablets. */
 @Composable
@@ -150,7 +151,7 @@ fun OverrideRow(
     currentName: String? = null,
     onPick: (Int?) -> Unit,
 ) {
-    val defaultLabel = "Default" + (defaultName?.let { " ($it)" } ?: "")
+    val defaultLabel = defaultName?.let { tr("Default (%s)", it) } ?: tr("Default")
     PickerRow(
         title, listOf(defaultLabel) + choices, selected?.let { it + 1 } ?: 0, supporting,
         value = selected?.let { choices[it] } ?: currentName ?: defaultLabel,
@@ -185,7 +186,7 @@ fun ChoiceDialog(title: String, choices: List<String>, selected: Int, onDismiss:
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -193,4 +194,4 @@ fun ChoiceDialog(title: String, choices: List<String>, selected: Int, onDismiss:
 @Composable
 fun RowDivider() = HorizontalDivider(Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
-fun onOff(value: Boolean) = if (value) "On" else "Off"
+fun onOff(value: Boolean) = if (value) tr("On") else tr("Off")

@@ -1,5 +1,6 @@
 package com.strmr.tv.api
 
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
@@ -74,13 +75,13 @@ suspend fun ApiClient.probeTracks(result: SourceResult): TrackProbe {
         val deadline = System.currentTimeMillis() + 120_000
         while (true) {
             val h = send<DebridHealth>("POST", "/api/debrid/cached", body = body, timeoutMs = 90_000)
-            if (!h.cached) return TrackProbe.Failed(h.errorMessage?.ifEmpty { null } ?: "Not cached")
+            if (!h.cached) return TrackProbe.Failed(h.errorMessage?.ifEmpty { null } ?: tr("Not cached"))
             if (h.tracksLoading && System.currentTimeMillis() < deadline) {
                 delay(2_000)
                 continue
             }
             h.trackProbeError?.ifEmpty { null }?.let { return TrackProbe.Failed(it) }
-            if (h.tracksLoading) return TrackProbe.Failed("Timed out reading the tracks")
+            if (h.tracksLoading) return TrackProbe.Failed(tr("Timed out reading the tracks"))
             return TrackProbe.Tracks(h.audioTracks.orEmpty(), h.subtitleTracks.orEmpty())
         }
     }
@@ -90,7 +91,7 @@ suspend fun ApiClient.probeTracks(result: SourceResult): TrackProbe {
         put("profileId", profileId)
     }
     val h = send<UsenetHealth>("POST", "/api/usenet/health", body = body, timeoutMs = 90_000)
-    if (!h.healthy) return TrackProbe.Failed(if (h.status.isNotEmpty()) "Unhealthy (${h.status.replace('_', ' ')})" else "Unhealthy")
+    if (!h.healthy) return TrackProbe.Failed(if (h.status.isNotEmpty()) tr("Unhealthy (%s)", h.status.replace('_', ' ')) else tr("Unhealthy"))
     h.trackProbeError?.ifEmpty { null }?.let { return TrackProbe.Failed(it) }
     return TrackProbe.Tracks(h.audioTracks.orEmpty(), h.subtitleTracks.orEmpty())
 }

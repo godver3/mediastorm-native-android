@@ -10,6 +10,7 @@ import com.strmr.tv.api.TrackProbe
 import com.strmr.tv.api.playbackSettings
 import com.strmr.tv.api.probeTracks
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.EffectiveTracks
 import com.strmr.tv.player.ManualSourceTracks
 import com.strmr.tv.player.ManualTrackChoice
@@ -54,7 +55,7 @@ class SourceTracks(private val scope: CoroutineScope) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                TrackProbe.Failed(e.message ?: "Request failed")
+                TrackProbe.Failed(e.message ?: tr("Request failed"))
             }
             when (probe) {
                 is TrackProbe.Tracks -> AppLog.i(TAG, "probed \"${result.title}\": audio=${probe.audio.map { "${it.index}:${it.language}/${it.codec}" }} " +

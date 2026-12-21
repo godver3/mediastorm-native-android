@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.live
 
+import com.strmr.tv.app.tr
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.gestures.scrollBy
 import kotlinx.coroutines.launch
@@ -266,8 +267,8 @@ private fun ChannelColumn(channel: LiveChannel, favorite: Boolean, marked: Boole
         Column(Modifier.weight(1f)) {
             Text(channel.name, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (favorite) Icon(Icons.Filled.Star, contentDescription = "Favorite", tint = Color(0xFFFFD60A), modifier = Modifier.size(10.dp))
-                if (marked) Icon(com.strmr.tv.ui.AppIcons.Multiscreen, contentDescription = "On this screen", tint = com.strmr.tv.ui.Accent,
+                if (favorite) Icon(Icons.Filled.Star, contentDescription = tr("Favorite"), tint = Color(0xFFFFD60A), modifier = Modifier.size(10.dp))
+                if (marked) Icon(com.strmr.tv.ui.AppIcons.Multiscreen, contentDescription = tr("On this screen"), tint = com.strmr.tv.ui.Accent,
                                  modifier = Modifier.size(10.dp))
             }
         }
@@ -310,10 +311,10 @@ private fun Cell(
         Column(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalArrangement = Arrangement.Center) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 recording?.let { RecordingBadge(it) }
-                if (replayable) Icon(AppIcons.Restart, contentDescription = "Catch-up", modifier = Modifier.size(10.dp))
+                if (replayable) Icon(AppIcons.Restart, contentDescription = tr("Catch-up"), modifier = Modifier.size(10.dp))
                 if (cell.program?.isNew == true) NewAiringTag()
                 Text(
-                    (if (cell.program?.let { it.startMs < cell.start } == true) "‹ " else "") + (cell.program?.title ?: "No Information"),
+                    (if (cell.program?.let { it.startMs < cell.start } == true) "‹ " else "") + (cell.program?.title ?: tr("No Information")),
                     fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -353,12 +354,12 @@ private fun InfoPanel(channel: LiveChannel?, program: EpgProgram?, now: Long, pr
             if (program != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (program.isAiring(now)) {
-                        Text("LIVE", fontSize = 9.sp, fontWeight = FontWeight.Black,
+                        Text(tr("LIVE"), fontSize = 9.sp, fontWeight = FontWeight.Black,
                              modifier = Modifier.background(Color(0xFFE5332A), RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 1.dp))
                     }
                     if (program.isNew) NewAiringTag(prominent = true)
                     if (channel != null && LiveCatchups.canReplay(channel, program, now)) {
-                        Text(if (program.stopMs <= now) "CATCH-UP" else "START OVER", fontSize = 9.sp, fontWeight = FontWeight.Black,
+                        Text(if (program.stopMs <= now) tr("CATCH-UP") else tr("START OVER"), fontSize = 9.sp, fontWeight = FontWeight.Black,
                              modifier = Modifier.background(Color.White.copy(alpha = 0.18f), RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 1.dp))
                     }
                     Text(details(program, now), fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f), maxLines = 1)
@@ -399,11 +400,11 @@ private fun details(p: EpgProgram, now: Long): String {
     val range = timeRange(p.startMs, p.endMs)
     val parts = mutableListOf(if (day == java.time.LocalDate.now(zone)) range else
         "${day.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault())} $range")
-    if (p.isAiring(now)) parts += "${(p.endMs - now) / 60_000} min left"
-    else if (p.startMs > now) parts += "in ${(p.startMs - now) / 60_000} min"
-    else parts += "${(now - p.startMs) / 3_600_000}h ago"
+    if (p.isAiring(now)) parts += tr("%d min left", (p.endMs - now) / 60_000)
+    else if (p.startMs > now) parts += tr("in %d min", (p.startMs - now) / 60_000)
+    else parts += tr("%dh ago", (now - p.startMs) / 3_600_000)
     p.episode?.takeIf { it.isNotEmpty() }?.let { parts += it }
-    if (p.isRerun && !p.isNew) parts += "Rerun"
+    if (p.isRerun && !p.isNew) parts += tr("Rerun")
     p.categories?.firstOrNull()?.let { parts += it }
     return parts.joinToString(" · ")
 }

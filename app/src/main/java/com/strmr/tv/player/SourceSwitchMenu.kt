@@ -1,5 +1,6 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
@@ -19,5 +20,5 @@ fun SourceSwitchMenu(controller: PlayerController, onDone: () -> Unit, modifier:
     LaunchedEffect(Unit) { candidates.load() }
     val choices = candidates.choices(onDone)
     // Re-keyed once loaded, so the menu focuses the playing source then.
-    key(candidates.results != null) { ChoiceMenu("Switch Source", choices, candidates.emptyText, modifier, width = 760.dp) }
+    key(candidates.results != null) { ChoiceMenu(tr("Switch Source"), choices, candidates.emptyText, modifier, width = 760.dp) }
 }

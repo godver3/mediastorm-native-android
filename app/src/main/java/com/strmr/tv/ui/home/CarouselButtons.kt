@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.home
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -83,14 +84,14 @@ fun CarouselButtons(slide: HomeCard, state: CarouselState, focus: FocusRequester
         ) {
             Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-            Text(if (slide.progress > 0f) "Resume" else "Play")
+            Text(if (slide.progress > 0f) tr("Resume") else tr("Play"))
         }
         WatchlistToggle(target, state, button(1))
         IconButton(
             onClick = { if (!state.selectBlocked()) navigator.openDetails(target) },
             modifier = button(2),
         ) {
-            Icon(Icons.Outlined.Info, contentDescription = "Details")
+            Icon(Icons.Outlined.Info, contentDescription = tr("Details"))
         }
     }
 }
@@ -113,6 +114,6 @@ private fun WatchlistToggle(target: DetailsTarget, state: CarouselState, modifie
         },
         modifier = modifier,
     ) {
-        Icon(if (inList) Icons.Filled.Check else Icons.Filled.Add, contentDescription = if (inList) "In Watchlist" else "Add to Watchlist")
+        Icon(if (inList) Icons.Filled.Check else Icons.Filled.Add, contentDescription = if (inList) tr("In Watchlist") else tr("Add to Watchlist"))
     }
 }

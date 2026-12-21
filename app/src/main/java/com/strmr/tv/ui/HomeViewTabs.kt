@@ -1,5 +1,6 @@
 package com.strmr.tv.ui
 
+import com.strmr.tv.app.tr
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
@@ -35,7 +36,7 @@ internal object HomeViewTabs {
     /** The Home tab's name, from Home's own view (kept while a view tab is open). */
     fun homeTitle(viewTabs: List<String>): String {
         val view = HomeViewStore.home
-        return if (view == HomeViews.ALL || view in viewTabs) "Home" else HomeViewStore.label(view)
+        return if (view == HomeViews.ALL || view in viewTabs) tr("Home") else HomeViewStore.label(view)
     }
 
     /** The view's icon (`homeViewIcon`), for its tab. */
@@ -71,7 +72,7 @@ internal fun HomeViewSwitcher(onClick: () -> Unit, modifier: Modifier = Modifier
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
     ) {
         Text(
-            "${if (view == HomeViews.ALL) "All" else HomeViewStore.label(view)}  ▾",
+            "${if (view == HomeViews.ALL) tr("All") else HomeViewStore.label(view)}  ▾",
             style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 7.dp),
         )
@@ -83,8 +84,8 @@ internal fun HomeViewSwitcher(onClick: () -> Unit, modifier: Modifier = Modifier
 internal fun HomeViewPicker(views: List<String>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val ids = listOf(HomeViews.ALL) + views
     PickerDialog(
-        title = "Home View",
-        options = ids.map { if (it == HomeViews.ALL) "All" else HomeViewStore.label(it) },
+        title = tr("Home View"),
+        options = ids.map { if (it == HomeViews.ALL) tr("All") else HomeViewStore.label(it) },
         selected = ids.indexOf(HomeViewStore.current),
         onPick = { onPick(ids[it]) },
         onDismiss = onDismiss,

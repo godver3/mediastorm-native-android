@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import com.strmr.mobile.ui.library.LibraryVersionsSheet
 import com.strmr.mobile.ui.library.ResumeDialog
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.WarmPrequeue
 import com.strmr.tv.player.releaseTitle
 import com.strmr.tv.ui.details.ProbeState
@@ -36,7 +37,7 @@ fun DetailsPresentations(state: DetailsPageState, warm: WarmPrequeue?, scope: Co
                 defaults = tracks.defaults(status),
                 choice = tracks.choiceFor(status),
                 preselected = tracks.preselected(status),
-                playLabel = state.primary?.label ?: "Play",
+                playLabel = state.primary?.label ?: tr("Play"),
                 onChoice = { tracks.choose(status, it) },
                 onRetry = null,
                 onPlay = {

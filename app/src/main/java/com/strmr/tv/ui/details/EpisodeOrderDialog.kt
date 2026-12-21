@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -37,9 +38,9 @@ fun EpisodeOrderDialog(model: DetailsModel, scope: CoroutineScope, onDismiss: ()
     val focusIndex = orderings.indexOfFirst { it.type == current?.type }.coerceAtLeast(0)
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    SidePanelDialog("Episode Order", model.target.name, onDismiss) {
+    SidePanelDialog(tr("Episode Order"), model.target.name, onDismiss) {
         item {
-            Text("Non-default orders pause watch-history sync for this show.",
+            Text(tr("Non-default orders pause watch-history sync for this show."),
                  fontSize = 14.sp, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(bottom = 8.dp))
         }
         itemsIndexed(orderings) { index, ordering ->
@@ -48,11 +49,11 @@ fun EpisodeOrderDialog(model: DetailsModel, scope: CoroutineScope, onDismiss: ()
                 selected = selected,
                 onClick = { onDismiss(); scope.launch { model.pickOrdering(ordering) } },
                 headlineContent = { Text(ordering.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                trailingContent = if (selected) { { Icon(Icons.Filled.Check, contentDescription = "Selected") } } else null,
+                trailingContent = if (selected) { { Icon(Icons.Filled.Check, contentDescription = tr("Selected")) } } else null,
                 modifier = if (index == focusIndex) Modifier.focusRequester(focus) else Modifier,
             )
         }
     }
 }
 
-private val SeriesOrdering.label: String get() = if (isOfficial) "$name (Default)" else name
+private val SeriesOrdering.label: String get() = if (isOfficial) tr("%s (Default)", name) else name

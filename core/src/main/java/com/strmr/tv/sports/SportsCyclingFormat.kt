@@ -1,5 +1,7 @@
 package com.strmr.tv.sports
 
+import com.strmr.tv.app.tr
+
 /** A ranked line of a cycling card: position, name and gap (or time, or DNF…). */
 data class SportsCyclingCardRow(val rank: Int, val name: String, val value: String?)
 
@@ -9,19 +11,19 @@ data class SportsCyclingCardRow(val rank: Int, val name: String, val value: Stri
  */
 object SportsCyclingFormat {
     /** The card's heading. */
-    fun cardLabel(race: SportsCyclingRace): String = if (race.scheduleOnly) "Cycling · Published schedule" else "Cycling"
+    fun cardLabel(race: SportsCyclingRace): String = if (race.scheduleOnly) tr("Cycling · Published schedule") else tr("Cycling")
 
     /** The card's status pill: REST DAY, CANCELED, SCHEDULE (dates only), else the lifecycle's. */
     fun cardPill(listing: SportsCyclingListing): String = when {
-        listing.restDay -> "REST DAY"
+        listing.restDay -> tr("REST DAY")
         listing.stage?.cancelled == true -> SportsLifecycle.CANCELED.pill
-        listing.race.scheduleOnly -> "SCHEDULE"
+        listing.race.scheduleOnly -> tr("SCHEDULE")
         else -> listing.lifecycle.pill
     }
 
     /** "Rest day", the stage's name, or "Race schedule" when the day has no stage. */
     fun stageTitle(listing: SportsCyclingListing): String =
-        if (listing.restDay) "Rest day" else listing.stage?.name?.ifEmpty { null } ?: "Race schedule"
+        if (listing.restDay) tr("Rest day") else listing.stage?.name?.ifEmpty { null } ?: tr("Race schedule")
 
     /** Under the race's name: country and class for a calendar listing, else the stage. */
     fun cardSubtitle(listing: SportsCyclingListing): String =
@@ -34,7 +36,7 @@ object SportsCyclingFormat {
      */
     fun cardProgress(listing: SportsCyclingListing): String {
         val stage = listing.stage
-        if (listing.restDay) return "Racing resumes ${SportsCycling.date(listing.nextStage?.date)}"
+        if (listing.restDay) return tr("Racing resumes %s", SportsCycling.date(listing.nextStage?.date))
         if (listing.race.calendarOnly) return SportsCycling.dateRange(listing.race)
         val title = stageTitle(listing).lowercase()
         val metadata = listOfNotNull(
@@ -53,12 +55,12 @@ object SportsCyclingFormat {
 
     /** What the card says when it lists nobody. */
     fun cardEmpty(listing: SportsCyclingListing, spoilers: Boolean): String = when {
-        listing.restDay -> "No racing scheduled today"
-        listing.stage?.cancelled == true -> "Stage canceled"
-        listing.race.scheduleOnly -> "Start time TBC · Find streams in event details"
+        listing.restDay -> tr("No racing scheduled today")
+        listing.stage?.cancelled == true -> tr("Stage canceled")
+        listing.race.scheduleOnly -> tr("Start time TBC · Find streams in event details")
         listing.lifecycle == SportsLifecycle.SCHEDULED -> SportsCycling.date(listing.stage?.date)
-        spoilers -> "Hide Scores is on"
-        else -> "Results unavailable"
+        spoilers -> tr("Hide Scores is on")
+        else -> tr("Results unavailable")
     }
 
     /** The stage picker's line: "Stage 21 · Jul 26, 2026". */
@@ -71,45 +73,45 @@ object SportsCyclingFormat {
 
     /** The page's state line for the shown classification. */
     fun stageState(race: SportsCyclingRace, stage: SportsCyclingStage, classification: SportsCyclingResults?): String = when {
-        stage.cancelled -> "Cancelled"
-        classification != null && classification.rows.isNotEmpty() -> if (classification.stale) "Saved classification" else "Results"
-        race.scheduleOnly -> "Published schedule"
-        stage.status == "scheduled" -> "Scheduled"
-        else -> "Classification not available"
+        stage.cancelled -> tr("Cancelled")
+        classification != null && classification.rows.isNotEmpty() -> if (classification.stale) tr("Saved classification") else tr("Results")
+        race.scheduleOnly -> tr("Published schedule")
+        stage.status == "scheduled" -> tr("Scheduled")
+        else -> tr("Classification not available")
     }
 
     /** The first tab: a stage race's "Stage Overview", else "Race Overview". */
     fun overviewTab(race: SportsCyclingRace): String =
-        if (race.scheduleOnly || race.oneDay || race.championship) "Race Overview" else "Stage Overview"
+        if (race.scheduleOnly || race.oneDay || race.championship) tr("Race Overview") else tr("Stage Overview")
 
     /** The results panel's title. */
     fun resultsTitle(race: SportsCyclingRace, overall: Boolean, teams: Boolean): String = when {
-        overall && !race.oneDay -> "General Classification"
-        race.oneDay || race.championship -> "Race Classification"
-        teams -> "Team Results"
-        else -> "Stage Results"
+        overall && !race.oneDay -> tr("General Classification")
+        race.oneDay || race.championship -> tr("Race Classification")
+        teams -> tr("Team Results")
+        else -> tr("Stage Results")
     }
 
     /** When there is no classification to list: title and message (Expo's empty notice). */
     fun emptyNotice(race: SportsCyclingRace, stage: SportsCyclingStage, classification: SportsCyclingResults?): Pair<String, String> {
-        val event = if (race.oneDay || race.championship) "Race" else "Stage"
+        val wholeRace = race.oneDay || race.championship
         val title = when {
-            stage.cancelled -> "$event cancelled"
-            stage.status == "scheduled" -> "$event scheduled"
-            else -> "Classification not available"
+            stage.cancelled -> if (wholeRace) tr("Race cancelled") else tr("Stage cancelled")
+            stage.status == "scheduled" -> if (wholeRace) tr("Race scheduled") else tr("Stage scheduled")
+            else -> tr("Classification not available")
         }
         val message = when {
-            stage.cancelled -> "The organizer reports this event as cancelled."
-            race.captured -> "This capture does not contain the selected classification. Check the organizer for current results."
+            stage.cancelled -> tr("The organizer reports this event as cancelled.")
+            race.captured -> tr("This capture does not contain the selected classification. Check the organizer for current results.")
             classification?.state == "unavailable" && !classification.reason.isNullOrEmpty() -> classification.reason
-            else -> "The selected classification is not available in this feed."
+            else -> tr("The selected classification is not available in this feed.")
         }
         return title to message
     }
 
     /** A rider's second line: team, nationality, bib. */
     fun riderLine(result: SportsCyclingResult): String =
-        listOfNotNull(result.team?.ifEmpty { null }, result.nationality?.ifEmpty { null }, result.bib?.let { "Bib $it" }).joinToString(" · ")
+        listOfNotNull(result.team?.ifEmpty { null }, result.nationality?.ifEmpty { null }, result.bib?.let { tr("Bib %s", it) }).joinToString(" · ")
 
     /** The leaders panel's value: the winner's time, the others' gap. */
     fun leaderValue(result: SportsCyclingResult, gapFirst: Boolean): String? =
@@ -119,9 +121,9 @@ object SportsCyclingFormat {
     fun sourceLine(evidence: SportsCyclingEvidence?): String? {
         evidence ?: return null
         return listOfNotNull(
-            evidence.provider.ifEmpty { "Organizer" },
-            "Retrieved ${SportsCycling.date(evidence.observedAt)}",
-            evidence.updatedAt?.let { "Provider update ${SportsCycling.date(it)}" },
+            evidence.provider.ifEmpty { tr("Organizer") },
+            tr("Retrieved %s", SportsCycling.date(evidence.observedAt)),
+            evidence.updatedAt?.let { tr("Provider update %s", SportsCycling.date(it)) },
         ).joinToString(" · ")
     }
 }

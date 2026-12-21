@@ -17,17 +17,22 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import com.strmr.tv.player.PlayerController
 import com.strmr.tv.player.SubtitleStyleStore
 
 /** How the picture fills the screen (the Aspect sheet). */
-enum class AspectMode(val title: String, val detail: String, val resizeMode: Int) {
+enum class AspectMode(private val englishTitle: String, private val englishDetail: String, val resizeMode: Int) {
     @OptIn(UnstableApi::class)
-    FIT("Fit", "The whole picture, with bars", AspectRatioFrameLayout.RESIZE_MODE_FIT),
+    FIT(trMark("Fit"), trMark("The whole picture, with bars"), AspectRatioFrameLayout.RESIZE_MODE_FIT),
     @OptIn(UnstableApi::class)
-    ZOOM("Zoom", "Fill the screen, cropping the edges", AspectRatioFrameLayout.RESIZE_MODE_ZOOM),
+    ZOOM(trMark("Zoom"), trMark("Fill the screen, cropping the edges"), AspectRatioFrameLayout.RESIZE_MODE_ZOOM),
     @OptIn(UnstableApi::class)
-    FILL("Stretch", "Fill the screen, stretching the picture", AspectRatioFrameLayout.RESIZE_MODE_FILL),
+    FILL(trMark("Stretch"), trMark("Fill the screen, stretching the picture"), AspectRatioFrameLayout.RESIZE_MODE_FILL);
+
+    val title: String get() = tr(englishTitle)
+    val detail: String get() = tr(englishDetail)
 }
 
 /**

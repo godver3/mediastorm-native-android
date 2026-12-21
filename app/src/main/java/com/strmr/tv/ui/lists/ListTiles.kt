@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.lists
 
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -120,7 +122,7 @@ private fun Label(name: String, count: Int?, subtitle: String?, modifier: Modifi
             .padding(start = 11.dp, end = 11.dp, top = 20.dp, bottom = 8.dp),
     ) {
         Text(name, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        val line = count?.let { if (it == 1) "1 title" else "$it titles" } ?: subtitle
+        val line = count?.let { trCount(it, "%d title", "%d titles") } ?: subtitle
         line?.let { Text(it, fontSize = 12.5.sp, color = Color.White.copy(alpha = 0.6f)) }
     }
 }
@@ -152,7 +154,7 @@ private fun NewListTile(onClick: () -> Unit) {
             verticalArrangement = Arrangement.Center,
         ) {
             Icon(Icons.Filled.Add, contentDescription = null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(30.dp))
-            Text("New List", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.6f),
+            Text(tr("New List"), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.6f),
                  modifier = Modifier.padding(top = 8.dp).height(22.dp))
         }
     }

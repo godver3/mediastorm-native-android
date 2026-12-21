@@ -9,6 +9,7 @@ import com.strmr.tv.api.await
 import com.strmr.tv.app.App
 import com.strmr.tv.app.AppLog
 import com.strmr.tv.app.Config
+import com.strmr.tv.app.tr
 import com.strmr.tv.auth.SecureStore
 import expo.modules.irohbridge.IrohBridgeNative
 import java.security.SecureRandom
@@ -83,7 +84,7 @@ object RemoteAccess {
     /** Pairs with the server behind `code`; returns the proxy's base URL. */
     suspend fun pair(code: String): HttpUrl {
         val normalized = normalize(code)
-            ?: throw RemoteAccessError("Enter the connection code from your server, like mshost-ABC123-DEF456-GHJ789.")
+            ?: throw RemoteAccessError(tr("Enter the connection code from your server, like mshost-ABC123-DEF456-GHJ789."))
         AppLog.i("RemoteAccess", "pairing with code ${normalized.take(13)}…")
         var step = "resolve"
         val invite: String
@@ -91,7 +92,7 @@ object RemoteAccess {
         val credential = makeCredential()
         try {
             invite = call { IrohBridgeNative.resolveCode(normalized) }["invite"].string()
-                ?: throw RemoteAccessError("No server answered for that code.")
+                ?: throw RemoteAccessError(tr("No server answered for that code."))
             step = "proxy"
             base = startProxy(invite)
             step = "health"
@@ -146,9 +147,9 @@ object RemoteAccess {
 
     private suspend fun startProxy(invite: String): HttpUrl {
         val raw = call { IrohBridgeNative.startProxy(invite) }["url"].string()
-            ?: throw RemoteAccessError("The bridge returned no address")
+            ?: throw RemoteAccessError(tr("The bridge returned no address"))
         // The bridge's URL ends in /api; request paths already start with it.
-        return raw.trimEnd('/').removeSuffix("/api").toHttpUrlOrNull() ?: throw RemoteAccessError("The bridge returned a bad address")
+        return raw.trimEnd('/').removeSuffix("/api").toHttpUrlOrNull() ?: throw RemoteAccessError(tr("The bridge returned a bad address"))
     }
 
     /** One blocking bridge call off the main thread, its `{"ok":…}` envelope checked. */
@@ -156,11 +157,11 @@ object RemoteAccess {
         val text = try {
             body()
         } catch (e: UnsatisfiedLinkError) {
-            throw RemoteAccessError("Remote access isn't in this build (run scripts/sync-vendor.sh).")
+            throw RemoteAccessError(tr("Remote access isn't in this build (run scripts/sync-vendor.sh)."))
         }
         val json = runCatching { Json.parseToJsonElement(text) as JsonObject }.getOrNull()
-            ?: throw RemoteAccessError("The bridge returned nothing")
-        if (json["ok"]?.jsonPrimitive?.booleanOrNull != true) throw RemoteAccessError(json["error"].string() ?: "Remote access failed")
+            ?: throw RemoteAccessError(tr("The bridge returned nothing"))
+        if (json["ok"]?.jsonPrimitive?.booleanOrNull != true) throw RemoteAccessError(json["error"].string() ?: tr("Remote access failed"))
         json
     }
 
@@ -177,7 +178,7 @@ object RemoteAccess {
         val request = Request.Builder().url(base.resolve("/health")!!)
             .header("X-Client-ID", Config.clientId).header("X-Remote-Access-Credential", credential).build()
         val response = ApiClient.http.newCall(request).apply { timeout().timeout(10, TimeUnit.SECONDS) }.await()
-        if (response.code != 200) throw RemoteAccessError("The server didn't answer over remote access.")
+        if (response.code != 200) throw RemoteAccessError(tr("The server didn't answer over remote access."))
     }
 
     /** `POST /api/remote-access/invites/claim`: registers this device under the code. */
@@ -192,7 +193,7 @@ object RemoteAccess {
         val response = ApiClient.http.newCall(request).apply { timeout().timeout(20, TimeUnit.SECONDS) }.await()
         if (!response.isSuccessful) {
             val message = runCatching { (Json.parseToJsonElement(response.text) as JsonObject)["error"].string() }.getOrNull()
-            throw RemoteAccessError(message ?: "The server refused the code (HTTP ${response.code}).")
+            throw RemoteAccessError(message ?: tr("The server refused the code (HTTP %d).", response.code))
         }
     }
 

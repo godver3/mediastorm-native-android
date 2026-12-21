@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,21 +43,21 @@ fun QualityPresetDialog(state: QualityPresetState, title: String, onDismiss: () 
     val focusIndex = presets.indexOfFirst { it.id == active }.coerceAtLeast(0)
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { focus.requestFocus() } }
-    SidePanelDialog("Quality", title, onDismiss) {
+    SidePanelDialog(tr("Quality"), title, onDismiss) {
         itemsIndexed(presets) { index, preset ->
             val selected = preset.id == active
             ListItem(
                 selected = selected,
                 onClick = { onDismiss(); state.pick(preset.id) },
                 headlineContent = {
-                    Text(if (preset.id == state.defaultId) "${preset.name} (default)" else preset.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (preset.id == state.defaultId) tr("%s (default)", preset.name) else preset.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
-                trailingContent = if (selected) { { Icon(Icons.Filled.Check, contentDescription = "Selected") } } else null,
+                trailingContent = if (selected) { { Icon(Icons.Filled.Check, contentDescription = tr("Selected")) } } else null,
                 modifier = if (index == focusIndex) Modifier.focusRequester(focus) else Modifier,
             )
         }
         item {
-            Text("Used for every title on this device.",
+            Text(tr("Used for every title on this device."),
                  fontSize = 13.sp, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(top = 12.dp))
         }
     }
@@ -74,7 +75,7 @@ fun QualityDropdown(state: QualityPresetState, onClick: () -> Unit) {
         contentPadding = PaddingValues(start = 16.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(state.activeName ?: "Quality", maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 180.dp))
+            Text(state.activeName ?: tr("Quality"), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 180.dp))
             Spacer(Modifier.width(4.dp))
             Icon(Icons.Filled.ArrowDropDown, contentDescription = state.label, modifier = Modifier.size(20.dp))
         }

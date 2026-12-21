@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports
 
+import com.strmr.tv.app.tr
 import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -74,9 +75,9 @@ fun SportsHubControls(state: SportsHubState, navigator: Navigator) {
                      sportIds.map(SportsHubFilters::sportLabel), sportIds.indexOf(state.sport)) { state.chooseSport(sportIds[it]) }
             val leagueIds = listOf(SportsHubFilters.ALL) + state.leagueOptions.map { it.id }
             MenuChip(leagueLabel(state), state.league != SportsHubFilters.ALL,
-                     listOf("All Leagues") + state.leagueOptions.map { it.label }, leagueIds.indexOf(state.league)) { state.league = leagueIds[it] }
-            Accented { FilterChip(selected = state.followingOnly, onClick = { state.followingOnly = !state.followingOnly }, label = { Text("Following") }) }
-            Accented { FilterChip(selected = state.myTeamsOnly, onClick = { state.myTeamsOnly = !state.myTeamsOnly }, label = { Text("My Teams") }) }
+                     listOf(tr("All Leagues")) + state.leagueOptions.map { it.label }, leagueIds.indexOf(state.league)) { state.league = leagueIds[it] }
+            Accented { FilterChip(selected = state.followingOnly, onClick = { state.followingOnly = !state.followingOnly }, label = { Text(tr("Following")) }) }
+            Accented { FilterChip(selected = state.myTeamsOnly, onClick = { state.myTeamsOnly = !state.myTeamsOnly }, label = { Text(tr("My Teams")) }) }
         }
     }
 }
@@ -108,16 +109,16 @@ private fun MenuChip(label: String, on: Boolean, options: List<String>, selected
 fun SportsHubMenu(state: SportsHubState, navigator: Navigator) {
     var open by remember { mutableStateOf(false) }
     IconButton(onClick = { open = true }) {
-        Icon(if (SportsSpoilers.hidden) Icons.Filled.VisibilityOff else Icons.Filled.MoreVert, contentDescription = "Options")
+        Icon(if (SportsSpoilers.hidden) Icons.Filled.VisibilityOff else Icons.Filled.MoreVert, contentDescription = tr("Options"))
     }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
         DropdownMenuItem(
-            text = { Text("Hide Scores") },
+            text = { Text(tr("Hide Scores")) },
             trailingIcon = { Accented { Checkbox(checked = SportsSpoilers.hidden, onCheckedChange = null) } },
             onClick = { SportsSpoilers.toggle() },
         )
         DropdownMenuItem(
-            text = { Text("Customize Sports") },
+            text = { Text(tr("Customize Sports")) },
             leadingIcon = { Icon(Icons.Filled.Tune, null) },
             onClick = { open = false; navigator.push(Route.SportsPreferences) },
         )
@@ -140,28 +141,28 @@ fun SportsFilterSummary(state: SportsHubState, navigator: Navigator) {
     val summary = listOfNotNull(
         SportsHubFilters.sportLabel(state.sport).takeIf { state.sport != SportsHubFilters.ALL },
         leagueLabel(state).takeIf { state.league != SportsHubFilters.ALL },
-        "Following only".takeIf { state.followingOnly },
-        "My Teams only".takeIf { state.myTeamsOnly },
-        "Scores hidden".takeIf { SportsSpoilers.hidden },
+        tr("Following only").takeIf { state.followingOnly },
+        tr("My Teams only").takeIf { state.myTeamsOnly },
+        tr("Scores hidden").takeIf { SportsSpoilers.hidden },
     ).joinToString(" · ")
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(summary, style = MaterialTheme.typography.bodySmall, color = SportsMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (state.hasDetails) {
                 Button(onClick = { navigator.push(Route.SportsCompetition(state.sport, state.league)) }) {
-                    Text(if (state.sport == SportsCycling.SPORT && state.league == SportsHubFilters.ALL) "Browse All Cycling Dates" else "Competition Details")
+                    Text(if (state.sport == SportsCycling.SPORT && state.league == SportsHubFilters.ALL) tr("Browse All Cycling Dates") else tr("Competition Details"))
                 }
             }
-            OutlinedButton(onClick = state::clearFilters) { Text("Clear Filters") }
+            OutlinedButton(onClick = state::clearFilters) { Text(tr("Clear Filters")) }
         }
     }
 }
 
 private fun leagueLabel(state: SportsHubState): String =
-    if (state.league == SportsHubFilters.ALL) "All Leagues"
+    if (state.league == SportsHubFilters.ALL) tr("All Leagues")
     else state.leagueOptions.firstOrNull { it.id == state.league }?.label ?: state.leagueName(state.league)
 
 private fun freshness(updated: Instant): String {
     val minutes = Duration.between(updated, Instant.now()).toMinutes()
-    return if (minutes < 1) "Updated just now" else "Updated $minutes min ago"
+    return if (minutes < 1) tr("Updated just now") else tr("Updated %d min ago", minutes)
 }

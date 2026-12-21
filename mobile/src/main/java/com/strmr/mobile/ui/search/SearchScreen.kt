@@ -46,6 +46,8 @@ import com.strmr.mobile.ui.shell.Route
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.PersonRef
 import com.strmr.tv.app.AppSession
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import com.strmr.tv.home.HomeCard
 import com.strmr.tv.home.HomeLink
 import com.strmr.tv.api.Title
@@ -68,11 +70,11 @@ import com.strmr.tv.ui.AppIcons
 @Composable
 fun SearchScreen(asPage: Boolean) {
     val profile by AppSession.profile.collectAsState()
-    PageScaffold("Search", showBack = asPage, large = false) { padding ->
+    PageScaffold(tr("Search"), showBack = asPage, large = false) { padding ->
         if (profile?.isKidsCurated == true) {
             Column(Modifier.padding(padding)) {
                 GridStatus(
-                    "Search is unavailable", "Content is limited to the curated lists selected for this profile.", Icons.Filled.Lock,
+                    tr("Search is unavailable"), tr("Content is limited to the curated lists selected for this profile."), Icons.Filled.Lock,
                 )
             }
             return@PageScaffold
@@ -130,12 +132,12 @@ private fun SearchContent(modifier: Modifier) {
             onClearRecents = recents::clear,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             focusRequester = fieldFocus,
-            placeholder = if (aiMode) AiSearchState.PLACEHOLDER else "Movies, shows and people",
+            placeholder = if (aiMode) AiSearchState.PLACEHOLDER else tr("Movies, shows and people"),
             extraAction = if (!aiOffered) null else {
                 {
                     IconToggleButton(checked = aiMode, onCheckedChange = { query = ""; ai.toggle() }) {
                         Icon(
-                            AppIcons.Sparkles, if (aiMode) "Turn off AI search" else "AI search",
+                            AppIcons.Sparkles, if (aiMode) tr("Turn off AI search") else tr("AI search"),
                             tint = if (aiMode) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -159,11 +161,11 @@ private fun SearchContent(modifier: Modifier) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Filled.Warning, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(notice, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = state::retry) { Text("Retry") }
+                    TextButton(onClick = state::retry) { Text(tr("Retry")) }
                 }
             }
             if (!hasQuery && cards.isNotEmpty()) fullWidth("top-ten") {
-                Text("Top 10 Today", style = MaterialTheme.typography.titleMedium)
+                Text(tr("Top 10 Today"), style = MaterialTheme.typography.titleMedium)
             }
             if (!loading) {
                 items(cards.size, key = { cards[it].id }, contentType = { if (cards[it].link is HomeLink.Person) "person" else "poster" }) { i ->
@@ -183,16 +185,18 @@ private fun SearchContent(modifier: Modifier) {
                 loading -> fullWidth("spinner") { GridSpinner() }
                 cards.isNotEmpty() -> Unit
                 hasQuery && normalized.length >= SearchRanking.MIN_QUERY_LENGTH && state.resultQuery == normalized && notice == null ->
-                    fullWidth("none") { GridStatus("No results for “$normalized”", "Check the spelling or try another search.", Icons.Filled.Search) }
-                !hasQuery -> fullWidth("start") { GridStatus("Search MediaStorm", "Find movies, shows and people.", Icons.Filled.Search) }
+                    fullWidth("none") { GridStatus(tr("No results for “%s”", normalized), tr("Check the spelling or try another search."), Icons.Filled.Search) }
+                !hasQuery -> fullWidth("start") { GridStatus(tr("Search MediaStorm"), tr("Find movies, shows and people."), Icons.Filled.Search) }
             }
         }
     }
 }
 
 /** All, Movies or TV Shows; people only under All (as Expo). */
-private enum class SearchScope(val label: String) {
-    ALL("All"), MOVIES("Movies"), SHOWS("TV Shows");
+private enum class SearchScope(private val english: String) {
+    ALL(trMark("All")), MOVIES(trMark("Movies")), SHOWS(trMark("TV Shows"));
+
+    val label: String get() = tr(english)
 
     fun includes(mediaType: String?) = when (this) {
         ALL -> true
@@ -209,7 +213,7 @@ private fun searchCard(title: Title): HomeCard {
         id = title.id,
         link = HomeLink.Person(PersonRef(tmdbId.toInt(), title.name, title.poster?.url)),
         title = title.name,
-        subtitle = "Person",
+        subtitle = tr("Person"),
         posterUrl = title.poster?.url,
     )
 }
@@ -227,22 +231,22 @@ private fun AiResults(ai: AiSearchState, open: (HomeCard) -> Unit, gridState: an
             ai.loading -> fullWidth("ai-loading") {
                 Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircularProgressIndicator()
-                    Text("Asking AI…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Asking AI…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             error != null -> fullWidth("ai-error") {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Filled.Warning, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(error, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = ai::retry) { Text("Retry") }
+                    TextButton(onClick = ai::retry) { Text(tr("Retry")) }
                 }
             }
             cards.isEmpty() && ai.prompt != null ->
-                fullWidth("ai-none") { GridStatus("No AI picks", "Try describing it differently.", Icons.Filled.Search) }
+                fullWidth("ai-none") { GridStatus(tr("No AI picks"), tr("Try describing it differently."), Icons.Filled.Search) }
             cards.isEmpty() ->
-                fullWidth("ai-start") { GridStatus("AI search", "Describe a mood, theme or era, e.g. “80s sci-fi with robots”.", AppIcons.Sparkles) }
+                fullWidth("ai-start") { GridStatus(tr("AI search"), tr("Describe a mood, theme or era, e.g. “80s sci-fi with robots”."), AppIcons.Sparkles) }
             else -> {
-                fullWidth("ai-prompt") { Text("AI picks for “${ai.prompt}”", style = MaterialTheme.typography.titleMedium) }
+                fullWidth("ai-prompt") { Text(tr("AI picks for “%s”", ai.prompt), style = MaterialTheme.typography.titleMedium) }
                 items(cards.size, key = { cards[it].id }) { i ->
                     val card = cards[i]
                     PosterCard(card, Dp.Unspecified, onClick = { open(card) }, onLongClick = { TitleMenu.show(card) }, modifier = Modifier.fillMaxWidth())

@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsPeriodScore
 import com.strmr.tv.sports.SportsTeam
 import com.strmr.tv.ui.sports.SportsMuted
@@ -43,9 +44,9 @@ fun SportsPeriodBreakdown(page: SportsGamePage) {
                 val cell = CellWidths.firstOrNull { teamWidth + it * periods.size + TotalWidth <= maxWidth } ?: CellWidths.last()
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Cell("TEAM", teamWidth, SportsMuted, size = 11, align = TextAlign.Start)
+                        Cell(tr("TEAM"), teamWidth, SportsMuted, size = 11, align = TextAlign.Start)
                         periods.forEach { Cell(it.label, cell, SportsMuted, size = 11) }
-                        Cell("TOTAL", TotalWidth, SportsMuted, size = 11)
+                        Cell(tr("TOTAL"), TotalWidth, SportsMuted, size = 11)
                     }
                     page.teams.forEach { team ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -64,12 +65,12 @@ fun SportsPeriodBreakdown(page: SportsGamePage) {
 }
 
 private fun title(kind: SportsKind) = when (kind) {
-    SportsKind.HOCKEY -> "Goals by Period"
-    SportsKind.VOLLEYBALL -> "Points by Set"
-    SportsKind.BASEBALL, SportsKind.SOFTBALL -> "Innings"
-    SportsKind.TENNIS -> "Sets"
-    SportsKind.FOOTBALL -> "Scoring by Quarter"
-    else -> "Scoring by Period"
+    SportsKind.HOCKEY -> tr("Goals by Period")
+    SportsKind.VOLLEYBALL -> tr("Points by Set")
+    SportsKind.BASEBALL, SportsKind.SOFTBALL -> tr("Innings")
+    SportsKind.TENNIS -> tr("Sets")
+    SportsKind.FOOTBALL -> tr("Scoring by Quarter")
+    else -> tr("Scoring by Period")
 }
 
 private fun score(page: SportsGamePage, period: SportsPeriodScore, team: SportsTeam): String =

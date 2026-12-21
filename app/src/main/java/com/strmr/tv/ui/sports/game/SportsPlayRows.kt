@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.sports.SportsPlay
 import com.strmr.tv.ui.Accent
@@ -56,7 +57,7 @@ fun SportsPlayRow(page: SportsGamePage, play: SportsPlay, modifier: Modifier = M
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(play.title, fontSize = 14.sp, fontWeight = if (play.scoring) FontWeight.Bold else FontWeight.SemiBold)
-                        if (play.scoring) Text("Scoring Play", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SportsTeamColors.scoring)
+                        if (play.scoring) Text(tr("Scoring Play"), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SportsTeamColors.scoring)
                     }
                     if (page.game.league == "nhl") SportsHockeyGoalBadge.of(play)?.let { SportsHockeyGoalBadgeTag(it) }
                     play.description?.trim()?.takeIf { it != play.title }?.let {
@@ -94,6 +95,6 @@ val SportsGamePage.keyPlays: Pair<String, List<SportsPlay>>
             game.league == "mlb" -> plays.filterNot { SportsGameFormat.matches("""^pitch\s*\d*\s*:""", it.title) }
             else -> plays
         }
-        val title = if (final && picked.isNotEmpty()) "Scoring Plays" else "Recent Plays"
+        val title = if (final && picked.isNotEmpty()) tr("Scoring Plays") else tr("Recent Plays")
         return title to picked.ifEmpty { plays.take(1) }.take(3)
     }

@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -73,7 +74,7 @@ fun SportsPreferencesScreen() {
                 message = null
             } catch (e: ApiError) {
                 if (e.statusCode == 409) {
-                    message = "Another device changed these. Reloaded the saved list."
+                    message = tr("Another device changed these. Reloaded the saved list.")
                     reload()
                 } else message = e.message
             } catch (e: Exception) {
@@ -90,12 +91,12 @@ fun SportsPreferencesScreen() {
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 36.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            item { Text("Follow Teams and Competitions", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
+            item { Text(tr("Follow Teams and Competitions"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
             message?.let { item { Text(it, color = SportsMuted) } }
             val current = envelope
             when {
                 loading -> Unit
-                current == null -> item { Text("This server doesn't save sports preferences.", color = SportsMuted) }
+                current == null -> item { Text(tr("This server doesn't save sports preferences."), color = SportsMuted) }
                 else -> {
                     sportsTeamsSection(teams, hub.teamIds, enabled = !saving, first = first)
                     bySport.entries.forEach { (sport, leagues) ->
@@ -110,7 +111,7 @@ fun SportsPreferencesScreen() {
                                 enabled = !saving,
                                 onClick = { toggle(league) },
                                 headlineContent = { Text(league.label) },
-                                trailingContent = { Text(if (followed) "On" else "Off", color = SportsMuted) },
+                                trailingContent = { Text(if (followed) tr("On") else tr("Off"), color = SportsMuted) },
                             )
                         }
                     }

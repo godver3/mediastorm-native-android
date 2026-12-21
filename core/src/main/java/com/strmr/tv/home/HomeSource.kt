@@ -1,5 +1,7 @@
 package com.strmr.tv.home
 
+import com.strmr.tv.app.tr
+
 /** Where a shelf's cards come from. */
 sealed interface HomeSource {
     data object ContinueWatching : HomeSource
@@ -59,7 +61,7 @@ sealed interface HomeSource {
             }
             else -> when {
                 config.libraryID != null -> Library(
-                    com.strmr.tv.api.LibraryRef(config.libraryID!!, if (config.name.isNullOrEmpty()) "Recently Added" else config.title),
+                    com.strmr.tv.api.LibraryRef(config.libraryID!!, if (config.name.isNullOrEmpty()) tr("Recently Added") else config.title),
                 )
                 config.type == "collection-hub" -> {
                     val byId = all.associateBy { it.id }

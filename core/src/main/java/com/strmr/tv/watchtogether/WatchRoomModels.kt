@@ -1,5 +1,6 @@
 package com.strmr.tv.watchtogether
 
+import com.strmr.tv.app.tr
 import kotlinx.serialization.Serializable
 
 // Watch Together, as the server's models/watch_room.go sends it. Times stay RFC 3339 strings;
@@ -91,11 +92,11 @@ data class WatchRoom(
     /** Why it ended, in words; null while it runs. */
     val endedMessage: String?
         get() = if (!ended) null else when (endReason) {
-            "host_ended" -> "The host ended this room."
-            "host_disconnected" -> "The host disconnected."
-            "all_left" -> "Everyone left this room."
-            "expired" -> "This room expired."
-            else -> "This room has ended."
+            "host_ended" -> tr("The host ended this room.")
+            "host_disconnected" -> tr("The host disconnected.")
+            "all_left" -> tr("Everyone left this room.")
+            "expired" -> tr("This room expired.")
+            else -> tr("This room has ended.")
         }
 }
 

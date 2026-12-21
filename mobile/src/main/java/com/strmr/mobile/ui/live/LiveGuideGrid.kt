@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.LiveCatchups
 import com.strmr.tv.live.LiveGuideData
 import com.strmr.tv.live.LiveStore
@@ -89,9 +90,9 @@ fun LiveGuideGrid(store: LiveStore, now: Long, onProgram: (LiveSheetTarget) -> U
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(shortDay(leading), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                IconButton(onClick = { scrollTo(leading - HOUR) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Earlier") }
-                TextButton(onClick = { scrollTo(LiveGuideData.halfHour(System.currentTimeMillis()) - 15 * 60_000L) }) { Text("Now") }
-                IconButton(onClick = { scrollTo(leading + HOUR) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Later") }
+                IconButton(onClick = { scrollTo(leading - HOUR) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, tr("Earlier")) }
+                TextButton(onClick = { scrollTo(LiveGuideData.halfHour(System.currentTimeMillis()) - 15 * 60_000L) }) { Text(tr("Now")) }
+                IconButton(onClick = { scrollTo(leading + HOUR) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, tr("Later")) }
             }
             Ruler(start, end, dpPerMs, channelWidth, totalWidth, scroll)
             HorizontalDivider()
@@ -156,7 +157,7 @@ private fun GuideChannelCell(
             }
         }
         if (channel.id in store.favorites) {
-            Icon(Icons.Filled.Star, contentDescription = "Favorite", tint = FavoriteYellow,
+            Icon(Icons.Filled.Star, contentDescription = tr("Favorite"), tint = FavoriteYellow,
                  modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(10.dp))
         }
         store.recordings.on(channel, now = now)?.let {

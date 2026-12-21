@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.strmr.mobile.connection.ConnectionManager
 import com.strmr.mobile.connection.ConnectionManager.Status
 import com.strmr.tv.app.AppSession
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.delay
 
 /**
@@ -50,11 +51,11 @@ fun ConnectionBanner(inDownloads: Boolean = false, modifier: Modifier = Modifier
     val recovered by ConnectionManager.recoveredAt.collectAsState()
     val phase by AppSession.phase.collectAsState()
     val content: Triple<ImageVector, String, String>? = when (status) {
-        Status.Offline -> Triple(Icons.Outlined.WifiOff, "You're Offline",
-                                 if (inDownloads) "Downloads play without a connection." else "Downloads are still available.")
-        is Status.Reconnecting -> Triple(Icons.Outlined.CloudOff, "Can't Reach Server", "")
+        Status.Offline -> Triple(Icons.Outlined.WifiOff, tr("You're Offline"),
+                                 if (inDownloads) tr("Downloads play without a connection.") else tr("Downloads are still available."))
+        is Status.Reconnecting -> Triple(Icons.Outlined.CloudOff, tr("Can't Reach Server"), "")
         Status.Online -> if (recovered != null || (inDownloads && phase == AppSession.Phase.Ready)) {
-            Triple(Icons.Outlined.CloudDone, "Back Online", if (inDownloads) "Close Downloads to return to the app." else "Connected to your server.")
+            Triple(Icons.Outlined.CloudDone, tr("Back Online"), if (inDownloads) tr("Close Downloads to return to the app.") else tr("Connected to your server."))
         } else null
     }
     AnimatedVisibility(content != null, enter = expandVertically(), exit = shrinkVertically()) {
@@ -70,10 +71,10 @@ fun ConnectionBanner(inDownloads: Boolean = false, modifier: Modifier = Modifier
                 }
                 when (val s = status) {
                     Status.Offline -> if (!inDownloads) {
-                        FilledTonalButton(onClick = { ConnectionManager.showsOfflineDownloads.value = true }) { Text("Downloads") }
+                        FilledTonalButton(onClick = { ConnectionManager.showsOfflineDownloads.value = true }) { Text(tr("Downloads")) }
                     }
                     is Status.Reconnecting -> if (s.nextRetryAt != null) {
-                        FilledTonalButton(onClick = { ConnectionManager.retryNow() }) { Text("Retry") }
+                        FilledTonalButton(onClick = { ConnectionManager.retryNow() }) { Text(tr("Retry")) }
                     } else CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                     Status.Online -> Unit
                 }
@@ -91,7 +92,7 @@ fun RetryCountdown(status: Status) {
         is Status.Reconnecting -> {
             val next = status.nextRetryAt
             if (next == null) {
-                Text("Reconnecting…", style = style, color = color)
+                Text(tr("Reconnecting…"), style = style, color = color)
             } else {
                 var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                 LaunchedEffect(next) {
@@ -101,10 +102,10 @@ fun RetryCountdown(status: Status) {
                     }
                 }
                 val seconds = ((next - now + 999) / 1000).coerceAtLeast(1)
-                Text("Retrying in $seconds s", style = style, color = color)
+                Text(tr("Retrying in %d s", seconds), style = style, color = color)
             }
         }
-        Status.Offline -> Text("Waiting for a network connection", style = style, color = color)
+        Status.Offline -> Text(tr("Waiting for a network connection"), style = style, color = color)
         Status.Online -> Unit
     }
 }

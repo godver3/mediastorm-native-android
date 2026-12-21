@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.search
 
+import com.strmr.tv.app.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -98,14 +99,14 @@ fun AiResultsGrid(ai: AiSearchState, modifier: Modifier = Modifier) {
         header = {
             val prompt = ai.prompt
             if (prompt != null && cards.isNotEmpty()) {
-                fullWidth("ai-prompt") { Text("AI picks for “$prompt”", fontSize = 20.sp) }
+                fullWidth("ai-prompt") { Text(tr("AI picks for “%s”", prompt), fontSize = 20.sp) }
             }
             val error = ai.error
             if (error != null && !ai.loading) {
                 fullWidth("ai-error") {
                     Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(error, color = Color.White.copy(alpha = 0.7f))
-                        OutlinedButton(onClick = ai::retry) { Text("Retry") }
+                        OutlinedButton(onClick = ai::retry) { Text(tr("Retry")) }
                     }
                 }
             }
@@ -115,7 +116,7 @@ fun AiResultsGrid(ai: AiSearchState, modifier: Modifier = Modifier) {
                 ai.loading -> fullWidth("ai-loading") {
                     Column(Modifier.fillMaxWidth().padding(top = 60.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         CircularProgressIndicator(Modifier.size(28.dp), color = Color.White, strokeWidth = 2.dp)
-                        Text("Asking AI…", color = Color.White.copy(alpha = 0.7f))
+                        Text(tr("Asking AI…"), color = Color.White.copy(alpha = 0.7f))
                     }
                 }
                 cards.isEmpty() && ai.error == null -> fullWidth("ai-empty") {
@@ -123,7 +124,7 @@ fun AiResultsGrid(ai: AiSearchState, modifier: Modifier = Modifier) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Icon(if (ai.prompt == null) AppIcons.Sparkles else Icons.Default.Search, contentDescription = null, tint = Color.White.copy(alpha = 0.3f), modifier = Modifier.size(36.dp))
                             Text(
-                                if (ai.prompt == null) "Describe a mood, theme or era, then press Ask AI" else "No AI picks for that. Try describing it differently.",
+                                if (ai.prompt == null) tr("Describe a mood, theme or era, then press Ask AI") else tr("No AI picks for that. Try describing it differently."),
                                 color = Color.White.copy(alpha = 0.6f),
                             )
                         }

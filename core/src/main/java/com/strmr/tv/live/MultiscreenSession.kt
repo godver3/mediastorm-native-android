@@ -1,5 +1,6 @@
 package com.strmr.tv.live
 
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -230,8 +231,8 @@ class MultiscreenSession(
 
     companion object {
         const val MAX_SCREENS = 4
-        const val TUNE_FAILED = "Unable to tune. Retry or choose another channel."
-        const val STREAM_FAILED = "Stream unavailable. Retry or choose another channel."
-        const val RELEASE_FAILED = "Unable to release stream. Try again."
+        val TUNE_FAILED: String get() = tr("Unable to tune. Retry or choose another channel.")
+        val STREAM_FAILED: String get() = tr("Stream unavailable. Retry or choose another channel.")
+        val RELEASE_FAILED: String get() = tr("Unable to release stream. Try again.")
     }
 }

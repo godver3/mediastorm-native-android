@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.strmr.tv.app.AppSession
 import com.strmr.tv.app.DebugPrefill
+import com.strmr.tv.app.tr
 import com.strmr.tv.auth.DiscoveredServer
 import com.strmr.tv.auth.ServerAddress
 import com.strmr.tv.auth.ServerBrowser
@@ -86,17 +87,17 @@ fun ServerScreen() {
     fun pair() { if (RemoteAccess.normalize(code) != null) run("code") { session.pair(code) } }
 
     OnboardingScaffold(
-        title = "Connect to Your Server",
-        subtitle = "Enter the address of your MediaStorm server. Local addresses use port ${ServerAddress.DEFAULT_PORT} unless you add one.",
+        title = tr("Connect to Your Server"),
+        subtitle = tr("Enter the address of your MediaStorm server. Local addresses use port %s unless you add one.", ServerAddress.DEFAULT_PORT),
     ) {
         if (servers.isNotEmpty()) {
-            SectionLabel("On Your Network")
+            SectionLabel(tr("On Your Network"))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))) {
                 servers.forEachIndexed { i, server ->
                     if (i > 0) HorizontalDivider()
                     ListItem(
                         headlineContent = { Text(server.name) },
-                        supportingContent = server.version?.let { { Text("MediaStorm $it") } },
+                        supportingContent = server.version?.let { { Text(tr("MediaStorm %s", it)) } },
                         leadingContent = { Icon(Icons.Outlined.Dns, contentDescription = null) },
                         trailingContent = if (busy == server.id) {
                             { CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) }
@@ -110,21 +111,21 @@ fun ServerScreen() {
         OutlinedTextField(
             value = address,
             onValueChange = { address = it; error = null },
-            label = { Text("Server Address") },
-            placeholder = { Text("192.168.1.10 or media.example.com") },
+            label = { Text(tr("Server Address")) },
+            placeholder = { Text(tr("192.168.1.10 or media.example.com")) },
             singleLine = true,
-            supportingText = resolved?.let { { Text("Connects to ${it.toString().trimEnd('/')}") } },
+            supportingText = resolved?.let { { Text(tr("Connects to %s", it.toString().trimEnd('/'))) } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
             keyboardActions = KeyboardActions(onGo = { connect() }),
             modifier = Modifier.fillMaxWidth(),
         )
-        BusyButton("Connect", busy = busy == "address", enabled = resolved != null && busy == null, onClick = ::connect)
+        BusyButton(tr("Connect"), busy = busy == "address", enabled = resolved != null && busy == null, onClick = ::connect)
         error?.let { ErrorText(it) }
-        SectionLabel("Away From Home", Modifier.padding(top = 8.dp))
+        SectionLabel(tr("Away From Home"), Modifier.padding(top = 8.dp))
         OutlinedTextField(
             value = code,
             onValueChange = { code = it; error = null },
-            label = { Text("Connection Code") },
+            label = { Text(tr("Connection Code")) },
             placeholder = { Text("mshost-ABC123-DEF456-GHJ789") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
@@ -134,11 +135,11 @@ fun ServerScreen() {
             modifier = Modifier.fillMaxWidth(),
         )
         BusyButton(
-            "Connect with Code", busy = busy == "code", tonal = true,
+            tr("Connect with Code"), busy = busy == "code", tonal = true,
             enabled = RemoteAccess.normalize(code) != null && busy == null, onClick = ::pair,
         )
         if (canCancel) {
-            TextButton(onClick = { session.cancelServerChange() }, enabled = busy == null) { Text("Cancel") }
+            TextButton(onClick = { session.cancelServerChange() }, enabled = busy == null) { Text(tr("Cancel")) }
         }
     }
 }

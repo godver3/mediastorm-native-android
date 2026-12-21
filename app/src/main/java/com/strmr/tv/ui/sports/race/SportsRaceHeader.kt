@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports.race
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,9 +62,9 @@ fun SportsRaceHeader(
         Text(weekend.title.trim(), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(
             when {
-                state.tab == SportsRaceTab.CHAMPIONSHIP && !spoilers -> "Championship standings"
+                state.tab == SportsRaceTab.CHAMPIONSHIP && !spoilers -> tr("Championship standings")
                 session != null -> SportsRaceFormat.contextLine(session, weekend)
-                else -> "Race weekend"
+                else -> tr("Race weekend")
             },
             fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
         )
@@ -73,19 +74,19 @@ fun SportsRaceHeader(
         ) {
             if (watch != null) {
                 Button(onClick = { onWatch(watch) }, modifier = Modifier.focusRequester(firstFocus)) {
-                    Text(if (watch.live) "Watch Live" else "Find Streams")
+                    Text(if (watch.live) tr("Watch Live") else tr("Find Streams"))
                 }
             }
             if (choosesSession) {
                 OutlinedButton(onClick = onSessions, modifier = if (watch == null) Modifier.focusRequester(firstFocus) else Modifier) {
-                    Text("Session: ${session?.sessionType ?: "Choose"}")
+                    Text(tr("Session: %s", session?.sessionType ?: tr("Choose")))
                     Icon(Icons.Filled.ArrowDropDown, contentDescription = null, modifier = Modifier.size(20.dp))
                 }
             }
             OutlinedButton(
                 onClick = { SportsSpoilers.toggle() },
                 modifier = if (watch == null && !choosesSession) Modifier.focusRequester(firstFocus) else Modifier,
-            ) { Text(if (spoilers) "Show Scores" else "Hide Scores") }
+            ) { Text(if (spoilers) tr("Show Scores") else tr("Hide Scores")) }
         }
         if (!spoilers) {
             Row(Modifier.padding(top = 4.dp).focusRestorer(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.recordings
 
 import com.strmr.mobile.ui.theme.Accented
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.recordings.RecordingRulesModel
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,33 +39,33 @@ fun RuleEditorSheet(rule: SeriesRule, model: RecordingRulesModel, onDelete: () -
             Text(rule.pattern, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                  modifier = Modifier.padding(horizontal = 16.dp))
             Text(
-                listOf(if (rule.isRegex) "Regex" else "Title",
-                       if (rule.allChannels) "All channels" else rule.channelName ?: "Selected channel").joinToString(" · "),
+                listOf(if (rule.isRegex) tr("Regex") else tr("Title"),
+                       if (rule.allChannels) tr("All channels") else rule.channelName ?: tr("Selected channel")).joinToString(" · "),
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
             ListItem(
-                headlineContent = { Text("Enabled") },
+                headlineContent = { Text(tr("Enabled")) },
                 trailingContent = { Accented { Switch(rule.enabled, { model.setEnabled(rule, it) }, enabled = !model.busy) } },
                 colors = clear,
             )
             ListItem(
-                headlineContent = { Text("New Episodes Only") },
-                supportingContent = { Text(if (rule.newOnly) "Skips airings the guide marks as reruns." else "Records every airing.") },
+                headlineContent = { Text(tr("New Episodes Only")) },
+                supportingContent = { Text(if (rule.newOnly) tr("Skips airings the guide marks as reruns.") else tr("Records every airing.")) },
                 trailingContent = { Accented { Switch(rule.newOnly, { model.setNewOnly(rule, it) }, enabled = !model.busy) } },
                 colors = clear,
             )
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text("Buffers", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Text(tr("Buffers"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                  modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-            MinutesStepper("Before", rule.paddingBeforeSeconds) { model.setPadding(rule, before = it) }
-            MinutesStepper("After", rule.paddingAfterSeconds) { model.setPadding(rule, after = it) }
+            MinutesStepper(tr("Before"), rule.paddingBeforeSeconds) { model.setPadding(rule, before = it) }
+            MinutesStepper(tr("After"), rule.paddingAfterSeconds) { model.setPadding(rule, after = it) }
             OutlinedButton(
                 onClick = onDelete,
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             ) {
                 Icon(Icons.Filled.Delete, contentDescription = null)
-                Text(if (rule.isRegex) "Delete Rule" else "Cancel Series Recording", modifier = Modifier.padding(start = 8.dp))
+                Text(if (rule.isRegex) tr("Delete Rule") else tr("Cancel Series Recording"), modifier = Modifier.padding(start = 8.dp))
             }
         }
     }

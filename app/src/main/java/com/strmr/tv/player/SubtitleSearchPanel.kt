@@ -1,5 +1,6 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -84,7 +85,7 @@ fun SubtitleSearchPanel(controller: PlayerController, onDone: () -> Unit, modifi
             throw e
         } catch (e: Exception) {
             online.log(OnlineSubtitles.SEARCH_TAG, "search_error", "language=$lang error=${e.message}")
-            error = "Failed to search for subtitles"
+            error = tr("Failed to search for subtitles")
         }
         loading = false
     }
@@ -94,7 +95,7 @@ fun SubtitleSearchPanel(controller: PlayerController, onDone: () -> Unit, modifi
             .shadow(24.dp, PanelShape).background(Color(0xF2242426), PanelShape).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("Search Subtitles", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(tr("Search Subtitles"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         online.releaseName?.let {
             Text(it, color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodyMedium,
                  maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -113,7 +114,7 @@ fun SubtitleSearchPanel(controller: PlayerController, onDone: () -> Unit, modifi
             when {
                 loading -> CircularProgressIndicator(Modifier.align(Alignment.Center).size(48.dp), color = Color.White, strokeWidth = 3.dp)
                 error != null -> Message(error!!, Modifier.align(Alignment.Center))
-                results.isEmpty() -> Message("No subtitles found", Modifier.align(Alignment.Center))
+                results.isEmpty() -> Message(tr("No subtitles found"), Modifier.align(Alignment.Center))
                 else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     items(results, key = { "${it.provider}:${it.id}" }) { result ->
                         ResultRow(result) {
@@ -132,8 +133,8 @@ private fun ResultRow(result: SubtitleSearchResult, onClick: () -> Unit) {
     ListItem(
         selected = false,
         onClick = onClick,
-        headlineContent = { Text(result.release.ifEmpty { "Unnamed release" }, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        supportingContent = { Text("%,d downloads".format(result.downloads)) },
+        headlineContent = { Text(result.release.ifEmpty { tr("Unnamed release") }, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        supportingContent = { Text(tr("%,d downloads", result.downloads)) },
         trailingContent = {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (result.hearingImpaired) Badge("HI")

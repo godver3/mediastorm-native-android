@@ -23,7 +23,7 @@ internal object ServerSetup {
     /** Validates the typed address and moves on to sign-in. */
     suspend fun connect(input: String) {
         val url = ServerAddress.normalize(input)
-            ?: throw ApiError.NotReady("Enter a server address, like 192.168.1.10 or media.example.com.")
+            ?: throw ApiError.NotReady(tr("Enter a server address, like 192.168.1.10 or media.example.com."))
         api.checkHealth(url)
         // An unreadable pairing kept from an earlier launch goes too, so it never outranks this server.
         if (RemoteSession.isRemote.value || RemoteAccess.pairingUnreadable) RemoteSession.leave()

@@ -1,5 +1,7 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import java.util.Locale
 
 /**
@@ -8,20 +10,22 @@ import java.util.Locale
  * 3-letter `settingCode`.
  */
 object SubtitleLanguages {
-    data class Option(val code: String, val settingCode: String, val name: String)
+    data class Option(val code: String, val settingCode: String, val english: String) {
+        val name: String get() = tr(english)
+    }
 
     val options = listOf(
-        Option("en", "eng", "English"), Option("fr", "fra", "French"), Option("es", "spa", "Spanish"),
-        Option("de", "deu", "German"), Option("it", "ita", "Italian"), Option("pt", "por", "Portuguese"),
-        Option("nl", "nld", "Dutch"), Option("pl", "pol", "Polish"), Option("ru", "rus", "Russian"),
-        Option("ja", "jpn", "Japanese"), Option("ko", "kor", "Korean"), Option("zh", "zho", "Chinese"),
-        Option("ar", "ara", "Arabic"), Option("he", "heb", "Hebrew"), Option("sv", "swe", "Swedish"),
-        Option("no", "nor", "Norwegian"), Option("da", "dan", "Danish"), Option("fi", "fin", "Finnish"),
-        Option("hr", "hrv", "Croatian"), Option("sr", "srp", "Serbian"), Option("bs", "bos", "Bosnian"),
+        Option("en", "eng", trMark("English")), Option("fr", "fra", trMark("French")), Option("es", "spa", trMark("Spanish")),
+        Option("de", "deu", trMark("German")), Option("it", "ita", trMark("Italian")), Option("pt", "por", trMark("Portuguese")),
+        Option("nl", "nld", trMark("Dutch")), Option("pl", "pol", trMark("Polish")), Option("ru", "rus", trMark("Russian")),
+        Option("ja", "jpn", trMark("Japanese")), Option("ko", "kor", trMark("Korean")), Option("zh", "zho", trMark("Chinese")),
+        Option("ar", "ara", trMark("Arabic")), Option("he", "heb", trMark("Hebrew")), Option("sv", "swe", trMark("Swedish")),
+        Option("no", "nor", trMark("Norwegian")), Option("da", "dan", trMark("Danish")), Option("fi", "fin", trMark("Finnish")),
+        Option("hr", "hrv", trMark("Croatian")), Option("sr", "srp", trMark("Serbian")), Option("bs", "bos", trMark("Bosnian")),
     )
 
     private val aliases: Map<String, String> = buildMap {
-        options.forEach { put(it.code, it.settingCode); put(it.settingCode, it.settingCode); put(it.name.lowercase(), it.settingCode) }
+        options.forEach { put(it.code, it.settingCode); put(it.settingCode, it.settingCode); put(it.english.lowercase(), it.settingCode) }
         put("fre", "fra"); put("ger", "deu"); put("dut", "nld"); put("chi", "zho")
         put("nob", "nor"); put("nno", "nor")
     }

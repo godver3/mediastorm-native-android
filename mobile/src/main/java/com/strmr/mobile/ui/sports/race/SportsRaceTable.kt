@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports.race
 
+import com.strmr.tv.app.tr
 import com.strmr.mobile.ui.sports.*
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
@@ -54,11 +55,11 @@ fun SportsRaceTable(
     val qualifying = SportsRaceFormat.isQualifying(session)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            SportsColumnHeading("Pos", Modifier.width(PositionWidth))
-            SportsColumnHeading(if (session.riders) "Rider / Team" else "Driver / Team", Modifier.weight(1f))
-            SportsColumnHeading("Laps", Modifier.width(LapsWidth))
+            SportsColumnHeading(tr("Pos"), Modifier.width(PositionWidth))
+            SportsColumnHeading(if (session.riders) tr("Rider / Team") else tr("Driver / Team"), Modifier.weight(1f))
+            SportsColumnHeading(tr("Laps"), Modifier.width(LapsWidth))
             Text(
-                if (qualifying) "BEST LAP" else "TIME / GAP", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = SportsMuted,
+                if (qualifying) tr("BEST LAP") else tr("TIME / GAP"), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = SportsMuted,
                 textAlign = TextAlign.End, modifier = Modifier.width(TimingWidth),
             )
         }
@@ -100,7 +101,7 @@ private fun DriverRow(
             Column(Modifier.width(TimingWidth), horizontalAlignment = Alignment.End) {
                 Text(timing ?: "–", fontSize = 13.sp, maxLines = 1)
                 if (timing != null) {
-                    Text((if (qualifying) "Best lap" else SportsRaceFormat.timingKind(driver)).orEmpty(), fontSize = 11.sp, color = SportsMuted)
+                    Text((if (qualifying) tr("Best lap") else SportsRaceFormat.timingKind(driver)).orEmpty(), fontSize = 11.sp, color = SportsMuted)
                 }
             }
         }
@@ -116,8 +117,8 @@ private fun QualifyingTimes(driver: SportsRaceDriver, f1: SportsF1Driver?) {
     val times = (1..3).map { driver.stat("qual${it}TimeMS") ?: f1?.qualifyingTimes?.getOrNull(it - 1)?.ifEmpty { null } }
     if (times.all { it == null }) return
     Row(Modifier.padding(start = PositionWidth), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        times.forEachIndexed { i, time -> SportsReading("Q${i + 1}", time ?: "—") }
-        if (f1?.knockedOut == true) Text("Knocked out", fontSize = 12.sp, color = SportsAmber)
+        times.forEachIndexed { i, time -> SportsReading(tr("Q%d", i + 1), time ?: "—") }
+        if (f1?.knockedOut == true) Text(tr("Knocked out"), fontSize = 12.sp, color = SportsAmber)
     }
 }
 
@@ -127,15 +128,15 @@ private fun QualifyingTimes(driver: SportsRaceDriver, f1: SportsF1Driver?) {
 private fun Telemetry(f1: SportsF1Driver) {
     Column(Modifier.padding(start = PositionWidth), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            SportsReading("INT", f1.interval.ifEmpty { "—" })
-            SportsReading("LAST", f1.lastLap.ifEmpty { "—" })
-            f1.stints.lastOrNull()?.let { tyre -> SportsReading("TYRE", tyre.compound + (tyre.age?.let { " · ${it}L" } ?: "")) }
-            f1.pitStops?.let { SportsReading("STOPS", "$it") }
+            SportsReading(tr("INT"), f1.interval.ifEmpty { "—" })
+            SportsReading(tr("LAST"), f1.lastLap.ifEmpty { "—" })
+            f1.stints.lastOrNull()?.let { tyre -> SportsReading(tr("TYRE"), tyre.age?.let { tr("%s · %dL", tyre.compound, it) } ?: tyre.compound) }
+            f1.pitStops?.let { SportsReading(tr("STOPS"), "$it") }
             f1.state?.let { Text(it, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = SportsAmber) }
         }
         if (f1.sectors.any { it.isNotEmpty() }) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                f1.sectors.forEachIndexed { i, sector -> SportsReading("S${i + 1}", sector.ifEmpty { "—" }) }
+                f1.sectors.forEachIndexed { i, sector -> SportsReading(tr("S%d", i + 1), sector.ifEmpty { "—" }) }
             }
         }
     }
@@ -146,7 +147,7 @@ private fun Telemetry(f1: SportsF1Driver) {
 @Composable
 private fun Statistics(driver: SportsRaceDriver) {
     FlowRow(Modifier.padding(start = PositionWidth, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(driver.result ?: "Published session details", fontSize = 12.sp, color = SportsMuted)
+        Text(driver.result ?: tr("Published session details"), fontSize = 12.sp, color = SportsMuted)
         driver.statistics.forEach { SportsReading(it.label, it.value) }
     }
 }

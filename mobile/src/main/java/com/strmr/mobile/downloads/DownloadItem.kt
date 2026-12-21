@@ -4,6 +4,7 @@ import com.strmr.tv.api.DetailsTarget
 import com.strmr.tv.api.Episode
 import com.strmr.tv.api.TrackSelection
 import com.strmr.tv.api.episodeCode
+import com.strmr.tv.app.tr
 import java.net.URLDecoder
 import java.util.UUID
 import kotlinx.serialization.Serializable
@@ -80,7 +81,7 @@ data class DownloadItem(
 
     /** A row's main line: an episode's name (or code), a movie's title. */
     val rowTitle: String
-        get() = if (isMovie) name else episodeName?.ifEmpty { null } ?: episodeCode?.let { "Episode $it" } ?: name
+        get() = if (isMovie) name else episodeName?.ifEmpty { null } ?: episodeCode?.let { tr("Episode %s", it) } ?: name
 
     /** Groups a show's episodes in the list. */
     val showKey: String get() = titleId

@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports.cycling
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,10 +53,10 @@ fun SportsCyclingResults(state: SportsCyclingPageState, race: SportsCyclingRace,
         if (showsGc) SportsColumn(1f) {
             SportsPanel(title = null) {
                 SportsClassificationLeaders(
-                    label = "${if (gc.stale) "SAVED " else ""}OVERALL GC · ${stage.generalClassificationLabel ?: "After ${stage.name}"}",
+                    label = (stage.generalClassificationLabel ?: tr("After %s", stage.name)).let { if (gc.stale) tr("SAVED OVERALL GC · %s", it) else tr("OVERALL GC · %s", it) },
                     entries = gc.rows, gapFirst = true,
                 )
-                OutlinedButton(onClick = onOverall, modifier = Modifier.padding(start = 10.dp, top = 6.dp)) { Text("View Overall Standings") }
+                OutlinedButton(onClick = onOverall, modifier = Modifier.padding(start = 10.dp, top = 6.dp)) { Text(tr("View Overall Standings")) }
             }
         }
     }
@@ -70,13 +71,13 @@ private fun Classification(state: SportsCyclingPageState, race: SportsCyclingRac
     val rows = state.rows
     SportsSectionHeading(
         SportsCyclingFormat.resultsTitle(race, overall, teams),
-        if (overall && !race.oneDay) "${stage.generalClassificationLabel ?: "After ${stage.name.lowercase()}"} · Overall race standings" else null,
+        if (overall && !race.oneDay) tr("%s · Overall race standings", stage.generalClassificationLabel ?: tr("After %s", stage.name.lowercase())) else null,
     )
     if (state.loading && rows.isEmpty()) {
-        SportsNotice("Updating results", "Loading the selected stage's published classifications.", loading = true)
+        SportsNotice(tr("Updating results"), tr("Loading the selected stage's published classifications."), loading = true)
     }
     if (state.delayed) {
-        SportsNotice("Updates delayed", "Displayed results may be incomplete or from an earlier update.", onRetry = state::retry)
+        SportsNotice(tr("Updates delayed"), tr("Displayed results may be incomplete or from an earlier update."), onRetry = state::retry)
     }
     if (rows.isEmpty() && !state.loading && !state.failed) {
         val (title, message) = SportsCyclingFormat.emptyNotice(race, stage, classification)
@@ -89,7 +90,7 @@ private fun Classification(state: SportsCyclingPageState, race: SportsCyclingRac
         SportsChipRow(chosen) {
             val all = state.activeFilter == null
             FilterChip(selected = all, onClick = { state.filter(null) }, modifier = if (all) Modifier.focusRequester(chosen) else Modifier) {
-                Text(if (teams) "All Teams" else "All Riders")
+                Text(if (teams) tr("All Teams") else tr("All Riders"))
             }
             statuses.forEach { status ->
                 val on = state.activeFilter == status
@@ -98,18 +99,18 @@ private fun Classification(state: SportsCyclingPageState, race: SportsCyclingRac
         }
     }
     if (state.pages > 1) Pager(state)
-    SportsPanel(title = null, note = "${state.filtered.size} ${if (teams) "teams" else "riders"}") {
+    SportsPanel(title = null, note = if (teams) tr("%d teams", state.filtered.size) else tr("%d riders", state.filtered.size)) {
         Row(Modifier.padding(horizontal = 10.dp)) {
-            SportsColumnHeading("Pos", Modifier.width(44.dp))
-            SportsColumnHeading(if (teams) "Team" else "Rider / Team", Modifier.weight(1f))
-            SportsColumnHeading("Time / Gap")
+            SportsColumnHeading(tr("Pos"), Modifier.width(44.dp))
+            SportsColumnHeading(if (teams) tr("Team") else tr("Rider / Team"), Modifier.weight(1f))
+            SportsColumnHeading(tr("Time / Gap"))
         }
         state.visible.forEach { ResultRow(it) }
     }
     if (!stage.cancelled && state.activeFilter == null) {
         SportsPanel(title = null) {
             SportsClassificationLeaders(
-                label = "${if (classification?.stale == true) "Saved · " else ""}${if (overall && !race.oneDay) "GC Leaders" else "Leading Finishers"}",
+                label = (if (overall && !race.oneDay) tr("GC Leaders") else tr("Leading Finishers")).let { if (classification?.stale == true) tr("Saved · %s", it) else it },
                 entries = rows.filter { it.result.isNullOrEmpty() }, gapFirst = false,
             )
         }
@@ -131,7 +132,7 @@ private fun Pager(state: SportsCyclingPageState) {
             },
             enabled = page > 0,
             modifier = Modifier.focusRequester(previous).focusProperties { canFocus = page > 0 },
-        ) { Text("Previous Riders") }
+        ) { Text(tr("Previous Riders")) }
         OutlinedButton(
             onClick = {
                 state.page = page + 1
@@ -139,7 +140,7 @@ private fun Pager(state: SportsCyclingPageState) {
             },
             enabled = page < state.pages - 1,
             modifier = Modifier.focusRequester(next).focusProperties { canFocus = page < state.pages - 1 },
-        ) { Text("Next Riders") }
+        ) { Text(tr("Next Riders")) }
         Text("${page + 1} / ${state.pages}", fontSize = 13.sp, color = SportsMuted)
     }
 }

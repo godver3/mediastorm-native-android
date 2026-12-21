@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.strmr.tv.api.Profile
 import com.strmr.tv.app.PinVerification
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.launch
 
 private const val MIN_LENGTH = 4
@@ -72,7 +73,7 @@ fun PinSheet(profile: Profile, verify: suspend (String) -> PinVerification, onCa
                 PinVerification.Unlocked -> Unit
                 PinVerification.Wrong -> {
                     digits = ""
-                    message = "Incorrect PIN. Try again."
+                    message = tr("Incorrect PIN. Try again.")
                 }
                 is PinVerification.Failed -> message = result.message
             }
@@ -98,7 +99,7 @@ fun PinSheet(profile: Profile, verify: suspend (String) -> PinVerification, onCa
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             ProfileAvatar(profile, 64.dp)
-            Text("Enter the PIN for ${profile.name}", style = MaterialTheme.typography.titleMedium)
+            Text(tr("Enter the PIN for %s", profile.name), style = MaterialTheme.typography.titleMedium)
             Row(
                 Modifier.offset { IntOffset(shake.value.dp.roundToPx(), 0) },
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -123,7 +124,7 @@ fun PinSheet(profile: Profile, verify: suspend (String) -> PinVerification, onCa
                 onSubmit = if (fixedLength == null) ({ submit() }) else null,
                 canSubmit = digits.length >= MIN_LENGTH,
             )
-            TextButton(onClick = onCancel) { Text("Cancel") }
+            TextButton(onClick = onCancel) { Text(tr("Cancel")) }
         }
     }
 }
@@ -139,12 +140,12 @@ private fun NumberPad(enabled: Boolean, onDigit: (Int) -> Unit, onDelete: () -> 
         }
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             if (onSubmit != null) {
-                PadKey(enabled && canSubmit, onSubmit) { Text("OK", style = MaterialTheme.typography.titleMedium) }
+                PadKey(enabled && canSubmit, onSubmit) { Text(tr("OK"), style = MaterialTheme.typography.titleMedium) }
             } else {
                 Box(Modifier.size(72.dp))
             }
             PadKey(enabled, { onDigit(0) }) { Text("0", style = MaterialTheme.typography.headlineSmall) }
-            PadKey(enabled, onDelete) { Icon(Icons.AutoMirrored.Outlined.Backspace, "Delete") }
+            PadKey(enabled, onDelete) { Icon(Icons.AutoMirrored.Outlined.Backspace, tr("Delete")) }
         }
     }
 }

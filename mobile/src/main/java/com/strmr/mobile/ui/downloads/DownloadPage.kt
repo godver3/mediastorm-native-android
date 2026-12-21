@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
+import com.strmr.tv.app.tr
 
 /**
  * The Downloads pages' frame: the shell's page look (a large collapsing bar at a root, a small
@@ -28,7 +29,7 @@ fun DownloadPage(
     title: String,
     onBack: (() -> Unit)?,
     large: Boolean = onBack == null,
-    backIcon: @Composable () -> Unit = { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") },
+    backIcon: @Composable () -> Unit = { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Back")) },
     topInset: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,

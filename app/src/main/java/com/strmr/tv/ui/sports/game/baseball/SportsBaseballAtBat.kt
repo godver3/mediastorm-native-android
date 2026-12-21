@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsPlayerStats
 import com.strmr.tv.sports.SportsTeam
 import com.strmr.tv.ui.sports.SportsMuted
@@ -41,12 +42,12 @@ import com.strmr.tv.ui.sports.game.SportsTeamColors
 @Composable
 fun SportsBaseballAtBat(page: SportsGamePage, state: SportsBaseballState) {
     val stale = page.isStale()
-    val title = if (!state.active) "Game Situation" else if (stale) "Last Reported At-Bat" else "At Bat"
+    val title = if (!state.active) tr("Game Situation") else if (stale) tr("Last Reported At-Bat") else tr("At Bat")
     SportsPanel(title) {
         if (state.active) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Card(page, SportsBaseballPlayer.of(page, state, pitcher = false))
-                val spoken = listOfNotNull(state.situation?.bases ?: "Base occupancy unavailable", state.count, state.outs).joinToString(" · ")
+                val spoken = listOfNotNull(state.situation?.bases ?: tr("Base occupancy unavailable"), state.count, state.outs).joinToString(" · ")
                 Box(Modifier.weight(0.9f)) {
                     SportsReadout(Modifier.semantics { contentDescription = spoken }) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -107,19 +108,20 @@ data class SportsBaseballPlayer(
 private fun PlayerCard(page: SportsGamePage, player: SportsBaseballPlayer, opens: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(
-            (if (player.pitcher) "PITCHER" else "BATTER") + if (player.line == null) "" else " · THIS GAME",
+            if (player.pitcher) (if (player.line == null) tr("PITCHER") else tr("PITCHER · THIS GAME"))
+            else (if (player.line == null) tr("BATTER") else tr("BATTER · THIS GAME")),
             fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SportsMuted, letterSpacing = 0.5.sp,
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            SportsPlayerPortrait(player.name ?: "Player", player.line?.headshotUrl, player.team, 36.dp)
+            SportsPlayerPortrait(player.name ?: tr("Player"), player.line?.headshotUrl, player.team, 36.dp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(player.name ?: "Not supplied", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(player.name ?: tr("Not supplied"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 player.team?.let {
                     Box(Modifier.size(16.dp, 2.dp).clip(CircleShape).background(SportsTeamColors.color(it, page.game)))
                 }
             }
         }
         if (player.summary.isNotEmpty()) Text(player.summary.joinToString(" · "), fontSize = 11.sp, color = SportsMuted)
-        if (opens) Text("View game stats ›", fontSize = 11.sp, color = SportsMuted)
+        if (opens) Text(tr("View game stats ›"), fontSize = 11.sp, color = SportsMuted)
     }
 }

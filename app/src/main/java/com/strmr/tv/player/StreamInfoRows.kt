@@ -1,5 +1,6 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +35,7 @@ fun StreamInfoRows(controller: PlayerController, modifier: Modifier = Modifier) 
                 Text(label, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.55f),
                      modifier = Modifier.width(140.dp))
                 Text(value, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f),
-                     maxLines = if (label == "File") 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                     maxLines = if (label == tr("File")) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             }
         }
     }

@@ -32,6 +32,8 @@ import com.strmr.mobile.downloads.DownloadItem
 import com.strmr.mobile.downloads.DownloadSorting
 import com.strmr.mobile.downloads.DownloadStorage
 import com.strmr.mobile.downloads.Downloads
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 
 /**
  * One show's finished downloads (the iPhone app's `MobileDownloadsShowView`): a section per
@@ -47,13 +49,13 @@ fun DownloadsShowPage(titleId: String, onBack: () -> Unit) {
     if (episodes.isEmpty()) return
     DownloadPage(
         title = episodes[0].name, onBack = onBack,
-        actions = { IconButton(onClick = { prompts.confirmDelete(episodes.map { it.id }) }) { Icon(Icons.Outlined.Delete, "Delete Show") } },
+        actions = { IconButton(onClick = { prompts.confirmDelete(episodes.map { it.id }) }) { Icon(Icons.Outlined.Delete, tr("Delete Show")) } },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
             DownloadSorting.seasons(episodes).forEach { (season, eps) ->
                 item(key = "s$season") {
-                    SectionHeader((if (season == 0) "Specials" else "Season $season") + " · " +
-                                      DownloadFormat.bytes(eps.sumOf { it.expectedBytes }))
+                    SectionHeader(tr("%s · %s", if (season == 0) tr("Specials") else tr("Season %d", season),
+                                      DownloadFormat.bytes(eps.sumOf { it.expectedBytes })))
                 }
                 items(eps, key = { it.id }) { DownloadRow(it, prompts, showsSeries = false) }
             }
@@ -71,7 +73,7 @@ fun DownloadShowRow(episodes: List<DownloadItem>, prompts: DownloadPrompts, sele
         leadingContent = { if (selected != null) Accented { Checkbox(selected, onCheckedChange = { onClick() }) } else DownloadPoster(first) },
         headlineContent = { Text(first.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
-            Text((if (episodes.size == 1) "1 episode" else "${episodes.size} episodes") + " · " +
+            Text(trCount(episodes.size, "%d episode", "%d episodes") + " · " +
                      DownloadFormat.bytes(episodes.sumOf { it.expectedBytes }))
         },
         trailingContent = { if (selected == null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
@@ -86,17 +88,17 @@ fun DownloadsStorage() {
     val total = DownloadStorage.totalBytes.coerceAtLeast(1)
     ListItem(
         leadingContent = { Icon(Icons.Outlined.PhoneAndroid, null) },
-        headlineContent = { Text("Storage") },
-        trailingContent = { Text("${DownloadFormat.bytes(used)} used") },
+        headlineContent = { Text(tr("Storage")) },
+        trailingContent = { Text(tr("%s used", DownloadFormat.bytes(used))) },
         supportingContent = {
             Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LinearProgressIndicator(progress = { ((total - free).toFloat() / total).coerceIn(0f, 1f) }, Modifier.fillMaxWidth())
-                Text("${DownloadFormat.bytes(free)} available on this ${deviceKind()}", style = MaterialTheme.typography.bodySmall)
+                Text(if (isTablet()) tr("%s available on this tablet", DownloadFormat.bytes(free)) else tr("%s available on this phone", DownloadFormat.bytes(free)), style = MaterialTheme.typography.bodySmall)
             }
         },
     )
 }
 
-private fun deviceKind(): String =
-    if (com.strmr.tv.app.App.context.resources.configuration.smallestScreenWidthDp >= 600) "tablet" else "phone"
+private fun isTablet(): Boolean =
+    com.strmr.tv.app.App.context.resources.configuration.smallestScreenWidthDp >= 600
 

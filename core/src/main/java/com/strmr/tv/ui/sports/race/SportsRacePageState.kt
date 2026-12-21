@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports.race
 
+import com.strmr.tv.app.trMark
+import com.strmr.tv.app.tr
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,7 +21,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
 /** The race page's tabs; Championship is MotoGP's riders' standings. */
-enum class SportsRaceTab(val label: String) { OVERVIEW("Overview"), TIMING("Timing"), CHAMPIONSHIP("Championship") }
+enum class SportsRaceTab(private val english: String) {
+    OVERVIEW(trMark("Overview")), TIMING(trMark("Timing")), CHAMPIONSHIP(trMark("Championship"));
+
+    val label: String get() = tr(english)
+}
 
 /**
  * The race page's data (Expo `RaceScreen` and `SportsRaceDetailTV` state): the weekend from the
@@ -108,14 +114,14 @@ class SportsRacePageState(private val weekendId: String, initialSession: String?
                 if (selectedId == null) selectedId = found.second
                 missing = null
             } else if (weekend == null) {
-                missing = "This race weekend is no longer in the current feed."
+                missing = tr("This race weekend is no longer in the current feed.")
             }
             boardFailed = found == null
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             boardFailed = true
-            if (weekend == null) missing = "Race weekends could not be reached."
+            if (weekend == null) missing = tr("Race weekends could not be reached.")
         }
     }
 

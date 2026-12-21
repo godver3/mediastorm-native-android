@@ -29,6 +29,7 @@ import androidx.tv.material3.Text
 import com.strmr.tv.app.AppSession
 import com.strmr.tv.app.DeviceOrder
 import com.strmr.tv.app.MenuTabs
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.HomeLayoutStore
 import com.strmr.tv.ui.HomeViewTabs
 import com.strmr.tv.ui.ShellTabs
@@ -40,10 +41,10 @@ fun RowOrderSettings() {
     val s = HomeLayoutStore
     val rows = s.ordered(s.shelves) { it.id }
     ReorderPage(
-        title = "Row Order",
-        footer = if (rows.isEmpty()) "Open Home to list its rows." else
-            "Select a row to pick it up, then select the row whose place it takes. Back puts it down unmoved. Saved on this device; Reset follows the profile's order.",
-        items = rows.map { OrderItem(it.id, it.title, if (s.isHidden(it.id)) "Hidden" else null) },
+        title = tr("Row Order"),
+        footer = if (rows.isEmpty()) tr("Open Home to list its rows.") else
+            tr("Select a row to pick it up, then select the row whose place it takes. Back puts it down unmoved. Saved on this device; Reset follows the profile's order."),
+        items = rows.map { OrderItem(it.id, it.title, if (s.isHidden(it.id)) tr("Hidden") else null) },
         canReset = s.shelfOrder.isNotEmpty(),
         onReset = { s.chooseShelfOrder(emptyList()) },
         onMove = { ids -> s.chooseShelfOrder(DeviceOrder.save(s.shelfOrder, ids)) },
@@ -55,8 +56,8 @@ fun RowOrderSettings() {
 fun TabOrderSettings() {
     val tabs = ShellTabs.orderable(AppSession.profile.value, HomeViewTabs.shown())
     ReorderPage(
-        title = "Tab Order",
-        footer = "Select an entry to pick it up, then select the entry whose place it takes. Back puts it down unmoved. Home stays first and Settings last; hidden entries keep their place for when they're shown.",
+        title = tr("Tab Order"),
+        footer = tr("Select an entry to pick it up, then select the entry whose place it takes. Back puts it down unmoved. Home stays first and Settings last; hidden entries keep their place for when they're shown."),
         items = tabs.map { OrderItem(it.orderKey, it.title) },
         canReset = MenuTabs.tabOrder.isNotEmpty(),
         onReset = { MenuTabs.chooseTabOrder(emptyList()) },
@@ -110,8 +111,8 @@ private fun ReorderPage(
                     },
                     headlineContent = { Text(item.title) },
                     supportingContent = when {
-                        picked -> { { Text("Moving — select its new place") } }
-                        moving != null -> { { Text(listOfNotNull("Move here", item.note).joinToString(" · ")) } }
+                        picked -> { { Text(tr("Moving — select its new place")) } }
+                        moving != null -> { { Text(listOfNotNull(tr("Move here"), item.note).joinToString(" · ")) } }
                         item.note != null -> { { Text(item.note) } }
                         else -> null
                     },
@@ -123,7 +124,7 @@ private fun ReorderPage(
                 ListItem(
                     selected = false,
                     onClick = { moving = null; onReset() },
-                    headlineContent = { Text("Reset to Default") },
+                    headlineContent = { Text(tr("Reset to Default")) },
                     modifier = Modifier.padding(top = 14.dp),
                 )
             }

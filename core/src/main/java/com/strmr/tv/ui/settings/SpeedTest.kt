@@ -10,6 +10,7 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.adaptivePlaybackEnabled
 import com.strmr.tv.app.AppLog
 import java.time.Instant
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -50,7 +51,7 @@ object SpeedTestState {
                 throw e
             } catch (e: Exception) {
                 AppLog.w("Adaptive", "manual speed test failed: ${e.message}")
-                Status.Failed(e.message ?: "Speed test failed")
+                Status.Failed(e.message ?: tr("Speed test failed"))
             }
         }
     }

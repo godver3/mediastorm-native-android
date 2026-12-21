@@ -36,6 +36,8 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
 import com.strmr.tv.api.Artwork
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trKey
 import com.strmr.tv.library.HiddenItem
 import com.strmr.tv.library.HiddenItemsSettings
 import com.strmr.tv.library.HiddenItemsSettings.Load
@@ -89,19 +91,19 @@ fun HiddenItemsPage() {
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 36.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            item { Text("Hidden Items", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
+            item { Text(tr("Hidden Items"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
             if (!loaded) {
-                item(key = LOADING_KEY) { StatusRow(LOADING_KEY, "Loading…", focusKey, { focusKey = null }) }
+                item(key = LOADING_KEY) { StatusRow(LOADING_KEY, tr("Loading…"), focusKey, { focusKey = null }) }
                 return@LazyColumn
             }
             section(
-                Section.ContinueWatching, "Continue Watching", model.continueLoad, model.continueItems, model.busy,
-                empty = "Nothing hidden from Continue Watching", action = "Show in Continue Watching",
+                Section.ContinueWatching, tr("Continue Watching"), model.continueLoad, model.continueItems, model.busy,
+                empty = tr("Nothing hidden from Continue Watching"), action = tr("Show in Continue Watching"),
                 focusKey = focusKey, onFocused = { focusKey = null }, onUndo = ::undo, onRetry = ::retry,
             )
             section(
-                Section.Profile, "Hidden from Profile", model.profileLoad, model.profileItems, model.busy,
-                empty = "Nothing hidden from this profile", action = "Unhide",
+                Section.Profile, tr("Hidden from Profile"), model.profileLoad, model.profileItems, model.busy,
+                empty = tr("Nothing hidden from this profile"), action = tr("Unhide"),
                 focusKey = focusKey, onFocused = { focusKey = null }, onUndo = ::undo, onRetry = ::retry,
             )
         }
@@ -135,14 +137,14 @@ private fun LazyListScope.section(
     }
     val status = HiddenItemsSettings.statusKey(section)
     when {
-        load == Load.Loading -> item(key = status) { StatusRow(status, "Loading…", focusKey, onFocused) }
+        load == Load.Loading -> item(key = status) { StatusRow(status, tr("Loading…"), focusKey, onFocused) }
         load is Load.Failed && items.isEmpty() -> item(key = status) {
-            StatusRow(status, "Couldn't load · Select to try again", focusKey, onFocused) { onRetry(section) }
+            StatusRow(status, tr("Couldn't load · Select to try again"), focusKey, onFocused) { onRetry(section) }
         }
         items.isEmpty() -> item(key = status) { StatusRow(status, empty, focusKey, onFocused) }
         else -> itemsIndexed(items, key = { _, it -> HiddenItemsSettings.key(section, it) }) { index, item ->
             val key = HiddenItemsSettings.key(section, item)
-            HiddenRow(item, if (key in busy) "Working…" else action, key == focusKey, onFocused) { onUndo(section, items, index) }
+            HiddenRow(item, if (key in busy) tr("Working…") else action, key == focusKey, onFocused) { onUndo(section, items, index) }
         }
     }
 }
@@ -164,7 +166,7 @@ private fun HiddenRow(item: HiddenItem, action: String, claim: Boolean, onFocuse
     ListItem(
         selected = false, onClick = onClick,
         headlineContent = { Text(item.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        supportingContent = { Text(listOfNotNull(item.year?.toString(), if (item.isMovie) "Movie" else "Show").joinToString(" · ")) },
+        supportingContent = { Text(listOfNotNull(item.year?.toString(), if (item.isMovie) tr("Movie") else trKey("media.show", "Show")).joinToString(" · ")) },
         leadingContent = {
             AsyncImage(
                 model = Artwork.url(item.posterUrl, "w185"), contentDescription = null, contentScale = ContentScale.Crop,

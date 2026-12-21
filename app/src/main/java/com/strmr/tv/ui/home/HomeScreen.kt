@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.home
 
+import com.strmr.tv.app.tr
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.animateDpAsState
@@ -205,7 +206,7 @@ private fun HomePage(store: HomeStore, memory: HomeFocusMemory, tabsFocused: () 
     menuFor?.let { (shelf, card) ->
         TitleMenu(card, scope, continueWatching = shelf.list == BrowseList.ContinueWatching, onError = { menuError = it }) { menuFor = null }
     }
-    menuError?.let { MessageDialog("Couldn't Update", it) { menuError = null } }
+    menuError?.let { MessageDialog(tr("Couldn't Update"), it) { menuError = null } }
 }
 
 /**
@@ -247,8 +248,8 @@ private fun HomeStatus(store: HomeStore, modifier: Modifier): Boolean {
         store.isLoading && store.slots.isEmpty() ->
             Box(modifier.padding(horizontal = ContentMargin)) { CircularProgressIndicator(color = Color.White) }
         store.slots.isEmpty() -> Text(
-            if (store.view == HomeViews.ALL) "Nothing on Home yet. Turn on rows in the web UI."
-            else "Nothing on this page yet. Add rows to it in the web UI.",
+            if (store.view == HomeViews.ALL) tr("Nothing on Home yet. Turn on rows in the web UI.")
+            else tr("Nothing on this page yet. Add rows to it in the web UI."),
             color = Color.White.copy(alpha = 0.6f), modifier = modifier.padding(horizontal = ContentMargin),
         )
         else -> return false

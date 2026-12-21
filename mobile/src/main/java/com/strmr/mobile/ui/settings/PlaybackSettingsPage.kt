@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import com.strmr.mobile.player.PlayerPrefs
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.playbackSettings
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import com.strmr.tv.live.LiveHlsPreference
 import com.strmr.tv.player.TrackOverrides
 import com.strmr.tv.ui.settings.LanguageChoices
@@ -33,64 +35,63 @@ fun PlaybackSettingsPage() {
         }
     }
 
-    SettingsPage("Playback") {
+    SettingsPage(tr("Playback")) {
         SettingsSection(
-            "Subtitles",
-            "Foreign Audio shows forced subtitles for audio in your language and full ones for any other. Translation translates English subtitles when none are in your language.",
+            tr("Subtitles"),
+            tr("Foreign Audio shows forced subtitles for audio in your language and full ones for any other. Translation translates English subtitles when none are in your language."),
         ) {
             val modes = TrackOverrides.modes
             OverrideRow(
-                "Subtitles", modes.map { o.modeName(it) }, o.subtitleMode?.let { modes.indexOf(it) }?.takeIf { it >= 0 },
+                tr("Subtitles"), modes.map { o.modeName(it) }, o.subtitleMode?.let { modes.indexOf(it) }?.takeIf { it >= 0 },
                 o.serverSubtitleMode?.let { o.modeName(it) },
             ) { i -> o.chooseSubtitleMode(i?.let { modes[it] }) }
-            LanguageRow("Subtitle Language", o.subtitleLanguage, o.serverSubtitleLanguage, regional = false, o::chooseSubtitleLanguage)
+            LanguageRow(tr("Subtitle Language"), o.subtitleLanguage, o.serverSubtitleLanguage, regional = false, o::chooseSubtitleLanguage)
             if (o.serverTranslation == false) {
                 // The server's switch is the admin's: a device can turn translation off, never on.
-                ValueRow("Subtitle Translation", "Off (disabled on server)")
+                ValueRow(tr("Subtitle Translation"), tr("Off (disabled on server)"))
             } else {
                 OverrideRow(
-                    "Subtitle Translation", listOf("Off", "On"), o.translation?.let { if (it) 1 else 0 },
+                    tr("Subtitle Translation"), listOf(tr("Off"), tr("On")), o.translation?.let { if (it) 1 else 0 },
                     o.serverTranslation?.let(::onOff),
                 ) { i -> o.chooseTranslation(i?.let { it == 1 }) }
             }
-            PageRow("Subtitle Style", SettingsKeys.SUBTITLES)
+            PageRow(tr("Subtitle Style"), SettingsKeys.SUBTITLES)
         }
-        SettingsSection("Audio", "Audio Format picks which track starts when a source has several in your language.") {
-            LanguageRow("Audio Language", o.audioLanguage, o.serverAudioLanguage, regional = true, o::chooseAudioLanguage)
-            PickerRow("Audio Format", listOf("Compatible (E-AC-3)", "Lossless (TrueHD)"), if (o.losslessAudio) 1 else 0) {
+        SettingsSection(tr("Audio"), tr("Audio Format picks which track starts when a source has several in your language.")) {
+            LanguageRow(tr("Audio Language"), o.audioLanguage, o.serverAudioLanguage, regional = true, o::chooseAudioLanguage)
+            PickerRow(tr("Audio Format"), listOf(tr("Compatible (E-AC-3)"), tr("Lossless (TrueHD)")), if (o.losslessAudio) 1 else 0) {
                 o.chooseLosslessAudio(it == 1)
             }
         }
-        SettingsSection("Player", "Follow Device Rotation starts the player or trailer the way the phone is held and turns with it. Tablets always turn freely.") {
+        SettingsSection(tr("Player"), tr("Follow Device Rotation starts the player or trailer the way the phone is held and turns with it. Tablets always turn freely.")) {
             val orientations = PlayerPrefs.Orientation.entries
-            PickerRow("Player Orientation", orientations.map { it.title }, orientations.indexOf(PlayerPrefs.orientation)) {
+            PickerRow(tr("Player Orientation"), orientations.map { it.title }, orientations.indexOf(PlayerPrefs.orientation)) {
                 PlayerPrefs.orientation = orientations[it]
             }
-            PickerRow("Trailer Orientation", orientations.map { it.title }, orientations.indexOf(PlayerPrefs.trailerOrientation)) {
+            PickerRow(tr("Trailer Orientation"), orientations.map { it.title }, orientations.indexOf(PlayerPrefs.trailerOrientation)) {
                 PlayerPrefs.trailerOrientation = orientations[it]
             }
-            EnumOverrideRow("Background Playback", listOf(false, true), PlayerPrefs.backgroundSetting) { onOff(it) }
+            EnumOverrideRow(tr("Background Playback"), listOf(false, true), PlayerPrefs.backgroundSetting) { onOff(it) }
             OverrideRow(
-                "Credits Detection", listOf("Off", "On"), CreditsDetectionSettings.override?.let { if (it) 1 else 0 },
-                CreditsDetectionSettings.serverValue?.let(::onOff), "Find an episode's end credits on screen when they aren't known, for Next Episode",
+                tr("Credits Detection"), listOf(tr("Off"), tr("On")), CreditsDetectionSettings.override?.let { if (it) 1 else 0 },
+                CreditsDetectionSettings.serverValue?.let(::onOff), tr("Find an episode's end credits on screen when they aren't known, for Next Episode"),
             ) { i -> CreditsDetectionSettings.set(i?.let { it == 1 }) }
         }
-        SettingsSection("Sources") {
+        SettingsSection(tr("Sources")) {
             OverrideRow(
-                "Auto-play Trailers", listOf("Off", "On"), TrailerSettings.override?.let { if (it) 1 else 0 },
-                TrailerSettings.serverValue?.let(::onOff), "Behind the details page's header",
+                tr("Auto-play Trailers"), listOf(tr("Off"), tr("On")), TrailerSettings.override?.let { if (it) 1 else 0 },
+                TrailerSettings.serverValue?.let(::onOff), tr("Behind the details page's header"),
             ) { i -> TrailerSettings.set(i?.let { it == 1 }) }
         }
         SettingsSection(
-            "Live TV Playback Recovery",
-            "After a successful HLS recovery, this device remembers HLS for that source. Reset them to try their own stream format again.",
+            tr("Live TV Playback Recovery"),
+            tr("After a successful HLS recovery, this device remembers HLS for that source. Reset them to try their own stream format again."),
         ) {
             var result by remember { mutableStateOf<String?>(null) }
-            ValueRow("Try Direct Again", result.orEmpty()) {
+            ValueRow(tr("Try Direct Again"), result.orEmpty()) {
                 result = when (val count = LiveHlsPreference.resetAll()) {
-                    0 -> "Nothing to reset"
-                    1 -> "Reset 1 source"
-                    else -> "Reset $count sources"
+                    0 -> tr("Nothing to reset")
+                    else -> trCount(count, "Reset %d source", "Reset %d sources")
                 }
             }
         }

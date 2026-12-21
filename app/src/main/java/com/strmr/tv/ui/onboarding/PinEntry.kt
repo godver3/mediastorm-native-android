@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.onboarding
 
+import com.strmr.tv.app.tr
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.background
@@ -91,7 +92,7 @@ fun PinEntry(profile: Profile, notice: String? = null, verify: suspend (String) 
                 PinVerification.Unlocked -> Unit // the presenter dismisses
                 PinVerification.Wrong -> {
                     digits = ""
-                    message = "Incorrect PIN. Try again."
+                    message = tr("Incorrect PIN. Try again.")
                     isError = true
                     runCatching { firstKey.requestFocus() }
                 }
@@ -138,7 +139,7 @@ fun PinEntry(profile: Profile, notice: String? = null, verify: suspend (String) 
             Column(Modifier.width(320.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 ProfileAvatar(profile, 90.dp)
                 Spacer(Modifier.height(18.dp))
-                Text("Enter PIN for ${profile.name}", style = MaterialTheme.typography.titleLarge,
+                Text(tr("Enter PIN for %s", profile.name), style = MaterialTheme.typography.titleLarge,
                      fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(18.dp))
                 Box(contentAlignment = Alignment.Center) {
@@ -166,7 +167,7 @@ fun PinEntry(profile: Profile, notice: String? = null, verify: suspend (String) 
                     modifier = Modifier.height(40.dp),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    OutlinedButton(onClick = onCancel) { Text("Cancel") }
+                    OutlinedButton(onClick = onCancel) { Text(tr("Cancel")) }
                     if (fixedLength == null) {
                         OutlinedButton(onClick = ::submit, enabled = digits.length >= MIN_LENGTH && !verifying) { Text("OK") }
                     }
@@ -195,7 +196,7 @@ private fun NumberPad(firstKey: FocusRequester, enabled: Boolean, onPress: (Int)
         Row(horizontalArrangement = Arrangement.spacedBy(17.dp)) {
             Spacer(Modifier.size(KEY_SIZE))
             PadKey(enabled, { onPress(0) }) { Text("0", fontSize = 26.sp, fontWeight = FontWeight.Medium) }
-            PadKey(enabled, { onPress(-1) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Delete") }
+            PadKey(enabled, { onPress(-1) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Delete")) }
         }
     }
 }
@@ -228,7 +229,7 @@ private fun PadKey(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = M
 fun ProfileLockPrompt(challenge: AppSession.PinChallenge) {
     PinEntry(
         profile = challenge.profile,
-        notice = "This profile is locked. Enter its PIN to continue.",
+        notice = tr("This profile is locked. Enter its PIN to continue."),
         verify = { AppSession.verifyChallenge(it) },
         onCancel = { AppSession.cancelChallenge() },
     )

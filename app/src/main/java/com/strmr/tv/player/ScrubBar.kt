@@ -1,5 +1,6 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -99,7 +100,7 @@ fun ScrubBar(
                     // Live: the target's distance from the edge, not its place in the window.
                     val label = if (live) {
                         val behind = (behindLive + position - scrubTarget).coerceAtLeast(0)
-                        if (Timeshift.isAtLive(behind)) "LIVE" else "-" + formatTimestamp(behind / 1000.0)
+                        if (Timeshift.isAtLive(behind)) tr("LIVE") else "-" + formatTimestamp(behind / 1000.0)
                     } else formatTimestamp(scrubTarget / 1000.0)
                     ScrubPreview(
                         thumb?.url, label, thumbList.isNotEmpty(),
@@ -138,7 +139,7 @@ fun ScrubBar(
                 if (duration > 0) {
                     val left = ((duration - shown) / speed).toLong().coerceAtLeast(0)
                     Text("-" + formatTimestamp(left / 1000.0), weight = FontWeight.SemiBold)
-                    Text("  ·  Ends ${endsAt(left)}", alpha = 0.6f)
+                    Text("  ·  " + tr("Ends %s", endsAt(left)), alpha = 0.6f)
                 }
             }
         }
@@ -164,12 +165,12 @@ private fun LiveTimes(behindMs: Long, program: com.strmr.tv.live.EpgProgram? = n
         }
         if (atLive) {
             androidx.tv.material3.Text(
-                "LIVE", color = Color.White, fontWeight = FontWeight.Black,
+                tr("LIVE"), color = Color.White, fontWeight = FontWeight.Black,
                 style = androidx.tv.material3.MaterialTheme.typography.labelLarge,
                 modifier = Modifier.background(Color(0xFFE5332A), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 2.dp),
             )
         } else {
-            Text("-" + formatTimestamp(behindMs / 1000.0) + " behind live", weight = FontWeight.SemiBold)
+            Text(tr("%s behind live", "-" + formatTimestamp(behindMs / 1000.0)), weight = FontWeight.SemiBold)
         }
     }
 }

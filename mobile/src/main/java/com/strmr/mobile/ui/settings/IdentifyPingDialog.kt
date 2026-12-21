@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.IDENTIFY_PING_POLL_MS
 import com.strmr.tv.api.checkIdentifyPing
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.delay
 
 /** Polls for the admin page's Identify ping while Settings is open and shows a popup. */
@@ -27,9 +28,9 @@ fun IdentifyPingPopup() {
     if (received) {
         AlertDialog(
             onDismissRequest = { received = false },
-            confirmButton = { TextButton(onClick = { received = false }) { Text("OK") } },
-            title = { Text("Ping Received") },
-            text = { Text("This is the device you identified from the admin page.") },
+            confirmButton = { TextButton(onClick = { received = false }) { Text(tr("OK")) } },
+            title = { Text(tr("Ping Received")) },
+            text = { Text(tr("This is the device you identified from the admin page.")) },
         )
     }
 }

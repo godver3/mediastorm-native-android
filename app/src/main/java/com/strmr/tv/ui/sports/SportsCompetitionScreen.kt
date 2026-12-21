@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,8 +58,8 @@ fun SportsCompetitionScreen(sport: String, league: String) {
             else -> {
                 item {
                     SportsBrowseHeading(
-                        "COMPETITION DETAILS", hub.leagueName(league),
-                        "Season standings and ${hub.day.label.lowercase()}'s games. Select a game to open it.",
+                        tr("COMPETITION DETAILS"), hub.leagueName(league),
+                        tr("Season standings and %s's games. Select a game to open it.", hub.day.label.lowercase()),
                     )
                 }
                 item { Box(entry) { SportsLeagueOverview(league) } }

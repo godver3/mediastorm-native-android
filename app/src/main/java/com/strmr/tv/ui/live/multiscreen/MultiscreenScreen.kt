@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.live.multiscreen
 
+import com.strmr.tv.app.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
@@ -141,10 +142,15 @@ fun MultiscreenScreen(model: MultiscreenModel) {
             val audible = state.focusedIndex == state.audioIndex
             Text(
                 when {
-                    model.exiting -> "Releasing streams…"
-                    model.actions -> "Arrow keys: Choose screen · OK ${if (audible) "Enlarge" else "Listen"} · ↑ / Back: Return to video"
-                    else -> "Arrow keys: Choose screen · OK ${if (audible) "Enlarge" else "Listen"} · Hold OK: Controls · " +
-                        "Back ${if (model.expanded != null) "Equal tiles" else "Guide"}"
+                    model.exiting -> tr("Releasing streams…")
+                    model.actions -> if (audible) tr("Arrow keys: Choose screen · OK Enlarge · ↑ / Back: Return to video")
+                        else tr("Arrow keys: Choose screen · OK Listen · ↑ / Back: Return to video")
+                    else -> when {
+                        audible && model.expanded != null -> tr("Arrow keys: Choose screen · OK Enlarge · Hold OK: Controls · Back Equal tiles")
+                        audible -> tr("Arrow keys: Choose screen · OK Enlarge · Hold OK: Controls · Back Guide")
+                        model.expanded != null -> tr("Arrow keys: Choose screen · OK Listen · Hold OK: Controls · Back Equal tiles")
+                        else -> tr("Arrow keys: Choose screen · OK Listen · Hold OK: Controls · Back Guide")
+                    }
                 },
                 fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f),
                 modifier = Modifier.align(if (model.actions) Alignment.TopStart else Alignment.BottomStart)
@@ -159,24 +165,24 @@ fun MultiscreenScreen(model: MultiscreenModel) {
 private fun MultiscreenDialogs(model: MultiscreenModel, state: MultiscreenSession.State) {
     if (model.warning) {
         ChoiceDialog(
-            title = "More screens, higher load",
-            message = "Additional screens may cause buffering, overheating, or crashes on some devices.",
-            choices = listOf(DialogChoice("Cancel") {}, DialogChoice("Continue") { model.acceptWarning() }),
+            title = tr("More screens, higher load"),
+            message = tr("Additional screens may cause buffering, overheating, or crashes on some devices."),
+            choices = listOf(DialogChoice(tr("Cancel")) {}, DialogChoice(tr("Continue")) { model.acceptWarning() }),
             onDismiss = { model.dismissWarning() },
         )
     }
     model.replacement?.let { channel ->
         val occupied = state.slots.indices.filter { state.slots[it].isOccupied }
         ChoiceDialog(
-            title = "Stream limit reached",
-            message = "Replace a screen, or cancel and choose a source with available capacity.\n\n${channel.name}",
+            title = tr("Stream limit reached"),
+            message = tr("Replace a screen, or cancel and choose a source with available capacity.") + "\n\n${channel.name}",
             choices = occupied.map { i ->
-                DialogChoice("Screen ${i + 1} · ${state.slots[i].channel?.name ?: "Empty"}") { model.replace(i, channel) }
-            } + DialogChoice("Cancel") {},
+                DialogChoice(tr("Screen %d · %s", i + 1, state.slots[i].channel?.name ?: tr("Empty"))) { model.replace(i, channel) }
+            } + DialogChoice(tr("Cancel")) {},
             onDismiss = { model.replacement = null },
         )
     }
-    model.notice?.let { MessageDialog("Screen limit reached", it) { model.notice = null } }
+    model.notice?.let { MessageDialog(tr("Screen limit reached"), it) { model.notice = null } }
     if (model.picker) {
         val marked = state.slots.getOrNull(state.focusedIndex)?.channel
         val pick = LivePick(model.pickerTitle(state.focusedIndex), marked, model.pickerError, model::choose)

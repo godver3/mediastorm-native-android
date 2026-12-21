@@ -41,6 +41,7 @@ import com.strmr.mobile.ui.shell.Route
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.DetailsTarget
 import com.strmr.tv.app.AppSession
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.AppToast
 import com.strmr.tv.watchtogether.WatchTogetherStart
 import kotlinx.coroutines.launch
@@ -55,7 +56,7 @@ object DetailsWatchTogetherActions : DetailsExtraActions {
     override fun moreActions(context: DetailsActionContext): List<SheetAction> {
         val target = context.model.target
         if (!target.hasCatalogIds) return emptyList()
-        return listOf(SheetAction("Watch Together…", Icons.Outlined.Groups) { WatchTogetherUi.creating = target })
+        return listOf(SheetAction(tr("Watch Together…"), Icons.Outlined.Groups) { WatchTogetherUi.creating = target })
     }
 }
 
@@ -87,15 +88,15 @@ private fun CreateRoomSheet(target: DetailsTarget, onCreated: (String) -> Unit, 
                 onDismiss()
                 onCreated(room.id)
                 warning?.let(AppToast::show)
-            }.onFailure { error = it.message ?: "Couldn't create the room." }
+            }.onFailure { error = it.message ?: tr("Couldn't create the room.") }
         }
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Watch Together", style = MaterialTheme.typography.titleLarge)
+            Text(tr("Watch Together"), style = MaterialTheme.typography.titleLarge)
             Text(target.name, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (others.isNotEmpty()) {
-                Text("Invite profiles", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                Text(tr("Invite profiles"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                 others.forEach { p ->
                     val on = p.id in picked
                     ListItem(
@@ -107,16 +108,16 @@ private fun CreateRoomSheet(target: DetailsTarget, onCreated: (String) -> Unit, 
                 }
             }
             OutlinedTextField(
-                username, { username = it }, label = { Text("Another account (optional)") }, singleLine = true,
+                username, { username = it }, label = { Text(tr("Another account (optional)")) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, autoCorrectEnabled = false),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Text("Guests without an account can join from the lobby's guest link.",
+            Text(tr("Guests without an account can join from the lobby's guest link."),
                  style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp, androidx.compose.ui.Alignment.End)) {
-                TextButton(onClick = onDismiss) { Text("Cancel") }
-                Button(onClick = ::create, enabled = !busy) { Text(if (busy) "Creating…" else "Create Room") }
+                TextButton(onClick = onDismiss) { Text(tr("Cancel")) }
+                Button(onClick = ::create, enabled = !busy) { Text(if (busy) tr("Creating…") else tr("Create Room")) }
             }
         }
     }

@@ -15,6 +15,7 @@ import androidx.activity.ComponentActivity
 import androidx.core.content.ContextCompat
 import com.strmr.mobile.player.ui.pipAspect
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlayerController
 
 /**
@@ -67,12 +68,12 @@ class PictureInPicture(private val activity: ComponentActivity, private val cont
         val (w, h) = pipAspect(controller.videoAspect.value)
         val playing = controller.player.playWhenReady
         val actions = buildList {
-            if (controller.seekable) add(action(CONTROL_BACK, android.R.drawable.ic_media_rew, "Back 10 seconds"))
+            if (controller.seekable) add(action(CONTROL_BACK, android.R.drawable.ic_media_rew, tr("Back 10 seconds")))
             add(
-                if (playing) action(CONTROL_PAUSE, android.R.drawable.ic_media_pause, "Pause")
-                else action(CONTROL_PLAY, android.R.drawable.ic_media_play, "Play"),
+                if (playing) action(CONTROL_PAUSE, android.R.drawable.ic_media_pause, tr("Pause"))
+                else action(CONTROL_PLAY, android.R.drawable.ic_media_play, tr("Play")),
             )
-            if (controller.seekable) add(action(CONTROL_FORWARD, android.R.drawable.ic_media_ff, "Forward 10 seconds"))
+            if (controller.seekable) add(action(CONTROL_FORWARD, android.R.drawable.ic_media_ff, tr("Forward 10 seconds")))
         }
         return PictureInPictureParams.Builder()
             .setAspectRatio(Rational(w, h))

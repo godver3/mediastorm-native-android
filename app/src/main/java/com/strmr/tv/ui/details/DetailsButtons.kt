@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
@@ -28,20 +29,20 @@ import com.strmr.tv.ui.SidePanelDialog
 fun DetailsButtonsDialog(hidden: Set<DetailsAction> = emptySet(), onDismiss: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
-    SidePanelDialog("Customize Buttons", "Where each button goes", onDismiss) {
+    SidePanelDialog(tr("Customize Buttons"), tr("Where each button goes"), onDismiss) {
         itemsIndexed(DetailsAction.entries.filter { it !in hidden }) { index, action ->
             val shown = DetailsButtons.inRow(action)
             ListItem(
                 selected = false,
                 onClick = { DetailsButtons.setInRow(action, !shown) },
                 headlineContent = { Text(action.title) },
-                trailingContent = { Text(if (shown) "In row" else "In More") },
+                trailingContent = { Text(if (shown) tr("In row") else tr("In More")) },
                 modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
             )
         }
         item {
             Text(
-                "Select a button to move it between the row on the details page and the More menu. Play and More always stay in the row. Saved on this device for this profile.",
+                tr("Select a button to move it between the row on the details page and the More menu. Play and More always stay in the row. Saved on this device for this profile."),
                 fontSize = 13.sp, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(top = 12.dp),
             )
         }

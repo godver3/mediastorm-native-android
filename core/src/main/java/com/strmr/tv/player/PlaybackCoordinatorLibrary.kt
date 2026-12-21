@@ -3,6 +3,7 @@ package com.strmr.tv.player
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.LibraryPlaybackInfo
 import com.strmr.tv.api.libraryPlayback
+import com.strmr.tv.app.tr
 import com.strmr.tv.library.LibraryVersion
 
 /**
@@ -12,7 +13,7 @@ import com.strmr.tv.library.LibraryVersion
  * the file's playback info when the caller already fetched it.
  */
 fun PlaybackCoordinator.playLibrary(request: PlaybackRequest, version: LibraryVersion, known: LibraryPlaybackInfo? = null) =
-    begin(request.copy(libraryVersion = version), "Preparing…", resolve = {
+    begin(request.copy(libraryVersion = version), tr("Preparing…"), resolve = {
         val playback = known ?: ApiClient.libraryPlayback(version.id)
         ResolvedStream(playback.streamPath, null, version.releaseName, pickTracksOnDevice = true)
     })

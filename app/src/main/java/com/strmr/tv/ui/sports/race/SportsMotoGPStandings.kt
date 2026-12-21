@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports.race
 
+import com.strmr.tv.app.trCount
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,32 +38,32 @@ fun SportsMotoGPStandings(standings: SportsMotoGPEnrichment?, failed: Boolean, o
     val riders = standings?.standings.orEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column {
-            Text(listOfNotNull(standings?.season?.toString(), "MotoGP championship").joinToString(" "), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Text(standings?.season?.let { tr("%d MotoGP championship", it) } ?: tr("MotoGP championship"), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                "${if (standings?.captured == true) "Captured season standings" else "Latest season standings"} · Separate from the selected race's results",
+                if (standings?.captured == true) tr("Captured season standings · Separate from the selected race's results") else tr("Latest season standings · Separate from the selected race's results"),
                 fontSize = 12.sp, color = SportsMuted,
             )
         }
-        if (standings == null && !failed) SportsNotice("Loading championship", "Fetching official rider standings.", loading = true)
+        if (standings == null && !failed) SportsNotice(tr("Loading championship"), tr("Fetching official rider standings."), loading = true)
         if (failed || standings?.stale == true || standings?.unavailable == true) {
             SportsNotice(
-                if (riders.isNotEmpty()) "Standings updates delayed" else "Standings unavailable",
-                standings?.reason ?: "The latest standings could not be reached. Any displayed values are from the last successful update.",
+                if (riders.isNotEmpty()) tr("Standings updates delayed") else tr("Standings unavailable"),
+                standings?.reason ?: tr("The latest standings could not be reached. Any displayed values are from the last successful update."),
                 onRetry = onRetry,
             )
         }
         if (riders.isNotEmpty()) {
             SportsPanel(title = null) {
                 Row(Modifier.padding(horizontal = 10.dp)) {
-                    SportsColumnHeading("Pos", Modifier.width(40.dp))
-                    SportsColumnHeading("Rider / Team", Modifier.weight(1f))
-                    Text("POINTS", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = SportsMuted)
+                    SportsColumnHeading(tr("Pos"), Modifier.width(40.dp))
+                    SportsColumnHeading(tr("Rider / Team"), Modifier.weight(1f))
+                    Text(tr("POINTS"), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = SportsMuted)
                 }
                 riders.forEach { RiderRow(it) }
             }
         }
         standings?.let {
-            val checked = it.updatedAt?.let(::parseInstant)?.let { at -> "Checked ${SportsRaceFormat.date(at)}" } ?: "Update time unavailable"
+            val checked = it.updatedAt?.let(::parseInstant)?.let { at -> tr("Checked %s", SportsRaceFormat.date(at)) } ?: tr("Update time unavailable")
             Text("${it.source.ifEmpty { "MotoGP" }} · $checked", fontSize = 12.sp, color = SportsMuted)
         }
     }
@@ -78,8 +80,8 @@ private fun RiderRow(rider: SportsMotoGPRider) {
                      maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val about = listOfNotNull(
                     rider.team?.ifEmpty { null },
-                    rider.wins?.let { if (it == 1) "1 win" else "$it wins" },
-                    rider.podiums?.let { if (it == 1) "1 podium" else "$it podiums" },
+                    rider.wins?.let { trCount(it, "%d win", "%d wins") },
+                    rider.podiums?.let { trCount(it, "%d podium", "%d podiums") },
                 )
                 if (about.isNotEmpty()) Text(about.joinToString(" · "), fontSize = 12.sp, color = SportsMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

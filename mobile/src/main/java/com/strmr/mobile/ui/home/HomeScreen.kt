@@ -38,6 +38,7 @@ import com.strmr.mobile.ui.components.TitleMenu
 import com.strmr.mobile.ui.shell.LocalNavigator
 import com.strmr.mobile.ui.shell.PageScaffold
 import com.strmr.tv.app.AppSession
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.BrowseList
 import com.strmr.tv.home.CardText
 import com.strmr.tv.home.CarouselPick
@@ -174,17 +175,17 @@ private fun HomeContent(entry: HomeEntry, padding: PaddingValues) {
 private fun HomeStatus(store: HomeStore, onRetry: () -> Unit) {
     val error = store.loadError
     when {
-        error != null -> StatusMessage(Icons.Outlined.CloudOff, "Couldn't Load Home", error) {
-            FilledTonalButton(onClick = onRetry) { Text("Try Again") }
+        error != null -> StatusMessage(Icons.Outlined.CloudOff, tr("Couldn't Load Home"), error) {
+            FilledTonalButton(onClick = onRetry) { Text(tr("Try Again")) }
         }
         store.isLoading -> Box(Modifier.fillMaxWidth().padding(top = 80.dp), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
         else -> StatusMessage(
             Icons.Outlined.Home,
-            if (store.view == HomeViews.ALL) "Nothing on Home" else "Nothing on This Page",
-            if (store.view == HomeViews.ALL) "Turn on rows for this profile in the server's settings."
-            else "Add rows to this page in the server's settings.",
+            if (store.view == HomeViews.ALL) tr("Nothing on Home") else tr("Nothing on This Page"),
+            if (store.view == HomeViews.ALL) tr("Turn on rows for this profile in the server's settings.")
+            else tr("Add rows to this page in the server's settings."),
         )
     }
 }

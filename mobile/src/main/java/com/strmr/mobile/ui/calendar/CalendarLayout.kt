@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.calendar
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.calendar.CalendarDay
 
 /**
@@ -30,11 +31,11 @@ object CalendarLayout {
 
     /** Expo's `formatSource`: the source tag on a release. */
     fun sourceLabel(source: String?): String? = when (source) {
-        "watchlist" -> "Watchlist"
-        "history" -> "History"
-        "top-trending" -> "Top"
+        "watchlist" -> tr("Watchlist")
+        "history" -> tr("History")
+        "top-trending" -> tr("Top")
         "mdblist" -> "MDBList"
-        "trending" -> "Trending"
+        "trending" -> tr("Trending")
         else -> null
     }
 }

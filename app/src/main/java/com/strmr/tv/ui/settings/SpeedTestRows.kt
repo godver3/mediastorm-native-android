@@ -10,6 +10,7 @@ import com.strmr.tv.adaptive.ThroughputRules
 import com.strmr.tv.adaptive.ThroughputStore
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.adaptivePlaybackEnabled
+import com.strmr.tv.app.tr
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -23,16 +24,16 @@ fun LazyListScope.speedTestRows() {
         val status = SpeedTestState.status
         ListItem(
             selected = false, onClick = { SpeedTestState.run() },
-            headlineContent = { Text("Test Connection Speed") },
+            headlineContent = { Text(tr("Test Connection Speed")) },
             supportingContent = {
                 Text(when (status) {
-                    SpeedTestState.Status.Idle -> "Download from the server to measure this device's speed"
-                    SpeedTestState.Status.Running -> "Testing…"
-                    is SpeedTestState.Status.Done -> "Measured ${time(status.at)} in ${"%.1f".format(status.elapsedMs / 1000.0)} s"
+                    SpeedTestState.Status.Idle -> tr("Download from the server to measure this device's speed")
+                    SpeedTestState.Status.Running -> tr("Testing…")
+                    is SpeedTestState.Status.Done -> tr("Measured %s in %s s", time(status.at), "%.1f".format(status.elapsedMs / 1000.0))
                     is SpeedTestState.Status.Failed -> status.message
                 })
             },
-            trailingContent = { if (status is SpeedTestState.Status.Done) Text("${"%.1f".format(status.mbps)} Mbps") },
+            trailingContent = { if (status is SpeedTestState.Status.Done) Text(tr("%s Mbps", "%.1f".format(status.mbps))) },
         )
     }
     item {
@@ -45,16 +46,16 @@ fun LazyListScope.speedTestRows() {
         val fresh = ThroughputRules.isFresh(estimate, System.currentTimeMillis())
         ListItem(
             selected = false, onClick = {},
-            headlineContent = { Text("Adaptive Playback Estimate") },
+            headlineContent = { Text(tr("Adaptive Playback Estimate")) },
             supportingContent = {
                 Text(when {
-                    enabled == false -> "Adaptive playback is off"
-                    estimate == null -> "Not measured yet on this connection"
-                    else -> (if (estimate.source == ThroughputSource.MANUAL) "Speed test" else "Automatic test") +
-                        " · ${time(Instant.ofEpochSecond(estimate.measuredAt))}" + if (fresh) "" else " · expired, not sent"
+                    enabled == false -> tr("Adaptive playback is off")
+                    estimate == null -> tr("Not measured yet on this connection")
+                    else -> (if (estimate.source == ThroughputSource.MANUAL) tr("Speed test") else tr("Automatic test")) +
+                        " · ${time(Instant.ofEpochSecond(estimate.measuredAt))}" + if (fresh) "" else " · " + tr("expired, not sent")
                 })
             },
-            trailingContent = { estimate?.let { Text("${ThroughputRules.headerValue(it.measuredMbps)} Mbps") } },
+            trailingContent = { estimate?.let { Text(tr("%s Mbps", ThroughputRules.headerValue(it.measuredMbps))) } },
         )
     }
 }

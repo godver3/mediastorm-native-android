@@ -1,5 +1,6 @@
 package com.strmr.tv.home
 
+import com.strmr.tv.app.tr
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -16,11 +17,11 @@ data class CardBadge(val text: String, val symbol: Symbol? = null, val count: In
     enum class Symbol { COMING_SOON, UNRELEASED, IN_THEATERS, WATCHED, IN_PROGRESS }
 
     companion object {
-        val ComingSoon = CardBadge("Coming Soon", Symbol.COMING_SOON)
-        val Unreleased = CardBadge("Unreleased", Symbol.UNRELEASED)
-        val InTheaters = CardBadge("In Theaters", Symbol.IN_THEATERS)
-        val Watched = CardBadge("Watched", Symbol.WATCHED)
-        val InProgress = CardBadge("In Progress", Symbol.IN_PROGRESS)
+        val ComingSoon: CardBadge get() = CardBadge(tr("Coming Soon"), Symbol.COMING_SOON)
+        val Unreleased: CardBadge get() = CardBadge(tr("Unreleased"), Symbol.UNRELEASED)
+        val InTheaters: CardBadge get() = CardBadge(tr("In Theaters"), Symbol.IN_THEATERS)
+        val Watched: CardBadge get() = CardBadge(tr("Watched"), Symbol.WATCHED)
+        val InProgress: CardBadge get() = CardBadge(tr("In Progress"), Symbol.IN_PROGRESS)
 
         /** The server's `watchState`: watched, or started (a movie's progress, a series' episodes). */
         fun forWatchState(state: String?): CardBadge? = when (state) {
@@ -80,9 +81,9 @@ object ReleaseBadge {
         val day = Instant.ofEpochMilli(airs).atZone(zone)
         val today = ZonedDateTime.now(zone).toLocalDate()
         return when (day.toLocalDate()) {
-            today -> if (airDateTimeUTC != null) "Airs Today ${day.format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))}" else "Airs Today"
-            today.plusDays(1) -> "Airs Tomorrow"
-            else -> "Airs " + day.format(DateTimeFormatter.ofPattern(if (day.year == today.year) "MMM d" else "MMM d, yyyy", Locale.getDefault()))
+            today -> if (airDateTimeUTC != null) tr("Airs Today %s", day.format(DateTimeFormatter.ofPattern(tr("h:mm a"), Locale.getDefault()))) else tr("Airs Today")
+            today.plusDays(1) -> tr("Airs Tomorrow")
+            else -> tr("Airs %s", day.format(DateTimeFormatter.ofPattern(if (day.year == today.year) tr("MMM d") else tr("MMM d, yyyy"), Locale.getDefault())))
         }
     }
 }

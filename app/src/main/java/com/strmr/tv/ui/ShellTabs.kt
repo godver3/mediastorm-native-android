@@ -1,5 +1,7 @@
 package com.strmr.tv.ui
 
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.Home
@@ -12,16 +14,19 @@ import com.strmr.tv.app.MenuTabs
 import com.strmr.tv.home.HomeViewStore
 import com.strmr.tv.home.HomeViews
 
-internal enum class MainTab(val title: String, val icon: ImageVector, val menu: MenuTab? = null) {
-    HOME("Home", Icons.Outlined.Home),
-    LIVE("Live", AppIcons.LiveTv, MenuTab.LIVE),
-    RECORDINGS("Recordings", AppIcons.Recordings, MenuTab.RECORDINGS),
-    SPORTS("Sports", AppIcons.Sports, MenuTab.SPORTS),
-    WATCHLIST("Watchlist", AppIcons.BookmarkBorder, MenuTab.WATCHLIST),
-    LISTS("Lists", Icons.AutoMirrored.Outlined.List, MenuTab.LISTS),
-    CALENDAR("Calendar", AppIcons.Event, MenuTab.CALENDAR),
-    SEARCH("Search", Icons.Outlined.Search),
-    SETTINGS("Settings", Icons.Outlined.Settings),
+internal enum class MainTab(private val english: String, val icon: ImageVector, val menu: MenuTab? = null) {
+    HOME(trMark("Home"), Icons.Outlined.Home),
+    LIVE(trMark("Live"), AppIcons.LiveTv, MenuTab.LIVE),
+    RECORDINGS(trMark("Recordings"), AppIcons.Recordings, MenuTab.RECORDINGS),
+    SPORTS(trMark("Sports"), AppIcons.Sports, MenuTab.SPORTS),
+    WATCHLIST(trMark("Watchlist"), AppIcons.BookmarkBorder, MenuTab.WATCHLIST),
+    LISTS(trMark("Lists"), Icons.AutoMirrored.Outlined.List, MenuTab.LISTS),
+    CALENDAR(trMark("Calendar"), AppIcons.Event, MenuTab.CALENDAR),
+    SEARCH(trMark("Search"), Icons.Outlined.Search),
+    SETTINGS(trMark("Settings"), Icons.Outlined.Settings),
+    ;
+
+    val title: String get() = tr(english)
 }
 
 /** An entry of the menu (top bar or side menu): a page, or a Home view shown as its own entry (the Home page in that view). */

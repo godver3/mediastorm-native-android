@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.wifi.WifiManager
 import com.strmr.tv.app.App
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import java.net.DatagramPacket
 import java.net.InetAddress
 import java.net.MulticastSocket
@@ -48,9 +49,9 @@ object DlnaDiscovery {
 
     /** A renderer at an address typed in by hand. */
     suspend fun probe(host: String): DlnaRenderer {
-        val address = DlnaParsing.ipv4(host) ?: throw CastException("Enter an IPv4 address, such as 192.168.1.42.")
+        val address = DlnaParsing.ipv4(host) ?: throw CastException(tr("Enter an IPv4 address, such as 192.168.1.42."))
         val renderer = describe(search(multicast = false, unicast = listOf(address))).firstOrNull()
-            ?: throw CastException("No DLNA renderer answered at $address.")
+            ?: throw CastException(tr("No DLNA renderer answered at %s.", address))
         knownHosts = knownHosts + renderer.host
         return renderer
     }

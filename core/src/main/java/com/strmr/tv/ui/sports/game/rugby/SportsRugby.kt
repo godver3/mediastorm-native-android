@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports.game.rugby
 
+import com.strmr.tv.app.trMark
+import com.strmr.tv.app.tr
 import androidx.compose.ui.graphics.Color
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.sports.SportsPlay
@@ -18,23 +20,24 @@ object SportsRugby {
     fun status(page: SportsGamePage): String {
         val game = page.game
         when (page.lifecycle) {
-            SportsLifecycle.FINAL -> return "Full time"
-            SportsLifecycle.SCHEDULED -> return if (game.start == Instant.EPOCH) "Scheduled" else SportsGameFormat.startClock(game)
+            SportsLifecycle.FINAL -> return tr("Full time")
+            SportsLifecycle.SCHEDULED -> return if (game.start == Instant.EPOCH) tr("Scheduled") else SportsGameFormat.startClock(game)
             SportsLifecycle.LIVE -> {}
             else -> return page.lifecycle.pill.lowercase().replaceFirstChar { it.uppercase() }
         }
-        if (SportsGameFormat.matches("""^(?:ht|half[- ]?time)$""", game.statusDetail?.trim().orEmpty())) return "Half time"
+        if (SportsGameFormat.matches("""^(?:ht|half[- ]?time)$""", game.statusDetail?.trim().orEmpty())) return tr("Half time")
         val period = game.periodLabel.orEmpty()
-        val phase = phases[period] ?: period
-        return listOf(phase, game.clock.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { "Live" }
+        val phase = phases[period]?.let { tr(it) } ?: period
+        return listOf(phase, game.clock.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { tr("Live") }
     }
 
     private val phases = mapOf(
-        "1st" to "First half", "2nd" to "Second half", "3rd" to "Extra time · first half", "4th" to "Extra time · second half",
+        "1st" to trMark("First half"), "2nd" to trMark("Second half"), "3rd" to trMark("Extra time · first half"),
+        "4th" to trMark("Extra time · second half"),
     )
 
     /** "Rugby union" / "Rugby league". */
-    fun code(kind: SportsKind): String = if (kind == SportsKind.RUGBY_LEAGUE) "Rugby league" else "Rugby union"
+    fun code(kind: SportsKind): String = if (kind == SportsKind.RUGBY_LEAGUE) tr("Rugby league") else tr("Rugby union")
 
     /** A try, conversion, goal or card (or any scoring play): the scoring and discipline timeline. */
     fun isKeyEvent(play: SportsPlay): Boolean = play.scoring || SportsGameFormat.matches("try|conversion|goal|card", play.title)

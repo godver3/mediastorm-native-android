@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports.game
 
+import com.strmr.tv.app.tr
+
 /**
  * A tab of a game's page, in the Expo TV page's order (`SportsGameDetailTV`): Overview, the
  * sport's own tabs (Drives for NFL and college football, Lineups for soccer), Box Score or Match
@@ -9,12 +11,12 @@ enum class SportsGameTab {
     OVERVIEW, DRIVES, LINEUPS, STATS, PLAYS, STANDINGS;
 
     fun label(kind: SportsKind): String = when (this) {
-        OVERVIEW -> "Overview"
-        DRIVES -> "Drives"
-        LINEUPS -> "Lineups"
-        STATS -> if (kind == SportsKind.SOCCER) "Match Stats" else "Box Score"
-        PLAYS -> if (kind == SportsKind.SOCCER) "Commentary" else "Play-by-Play"
-        STANDINGS -> "Standings"
+        OVERVIEW -> tr("Overview")
+        DRIVES -> tr("Drives")
+        LINEUPS -> tr("Lineups")
+        STATS -> if (kind == SportsKind.SOCCER) tr("Match Stats") else tr("Box Score")
+        PLAYS -> if (kind == SportsKind.SOCCER) tr("Commentary") else tr("Play-by-Play")
+        STANDINGS -> tr("Standings")
     }
 
     /**

@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports.game
 
+import com.strmr.tv.app.trMark
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsGame
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.sports.parseInstant
@@ -9,6 +11,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.ceil
 
@@ -17,10 +20,11 @@ import kotlin.math.ceil
  * `getSportsPregameState` and `formatSportsFreshness`).
  */
 object SportsGameFormat {
-    private val day = DateTimeFormatter.ofPattern("EEE, MMM d")
-    private val clock = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-    private val date = DateTimeFormatter.ofPattern("MMM d, yyyy")
-    private val stamp = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+    private val day: DateTimeFormatter get() = DateTimeFormatter.ofPattern(tr("EEE, MMM d"), Locale.getDefault())
+    private val clock: DateTimeFormatter get() = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault())
+    private val date: DateTimeFormatter get() = DateTimeFormatter.ofPattern(tr("MMM d, yyyy"), Locale.getDefault())
+    private val stamp: DateTimeFormatter
+        get() = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(Locale.getDefault())
     private val zone: ZoneId get() = ZoneId.systemDefault()
 
     /** "Fri, Oct 23". */
@@ -44,7 +48,7 @@ object SportsGameFormat {
             (lifecycle == SportsLifecycle.LIVE && game.league != "mlb") || (lifecycle == SportsLifecycle.FINAL && page.kind == SportsKind.MMA)
         }
         val detail = game.statusDetail.orEmpty()
-        val delayed = if (stale) "Updates delayed" else null
+        val delayed = if (stale) tr("Updates delayed") else null
         val live = lifecycle == SportsLifecycle.LIVE
 
         if (page.kind == SportsKind.CRICKET && lifecycle != SportsLifecycle.SCHEDULED) {
@@ -56,34 +60,34 @@ object SportsGameFormat {
             val shootout = matches("""\bSO\b|shootout""", supplied)
             val overtime = matches(OVERTIME, supplied)
             val intermission = matches("""intermission|\bINT\b""", supplied)
-            if (!live) return join("Final", if (shootout) "Shootout" else if (overtime) "Overtime" else null, delayed)
+            if (!live) return join(tr("Final"), if (shootout) tr("Shootout") else if (overtime) tr("Overtime") else null, delayed)
             val label = when {
-                shootout -> "Shootout"
-                intermission -> "Intermission"
-                overtime -> if (matches("""\d+OT|OT\d+""", period)) "Overtime · $period" else "Overtime"
-                else -> hockeyPeriods[period] ?: period
+                shootout -> tr("Shootout")
+                intermission -> tr("Intermission")
+                overtime -> if (matches("""\d+OT|OT\d+""", period)) tr("Overtime · %s", period) else tr("Overtime")
+                else -> hockeyPeriods[period]?.let { tr(it) } ?: period
             }
-            return join(label.ifEmpty { "Live" }, if (shootout || intermission) null else clock, delayed)
+            return join(label.ifEmpty { tr("Live") }, if (shootout || intermission) null else clock, delayed)
         }
         if (page.kind == SportsKind.SOCCER && (live || lifecycle == SportsLifecycle.FINAL)) {
             if (!live) {
                 val supplied = "$period $detail"
                 val shootout = game.awayTeam.shootoutScore != null || game.homeTeam.shootoutScore != null
                 val status = when {
-                    matches("""\b(?:PEN|PK)\b|penalt""", supplied) || shootout -> "Full time · Penalties"
-                    matches("""\b(?:ET[12]?|AET)\b|extra time""", supplied) -> "Full time · After extra time"
-                    else -> "Full time"
+                    matches("""\b(?:PEN|PK)\b|penalt""", supplied) || shootout -> tr("Full time · Penalties")
+                    matches("""\b(?:ET[12]?|AET)\b|extra time""", supplied) -> tr("Full time · After extra time")
+                    else -> tr("Full time")
                 }
                 return join(status, delayed)
             }
             val stopped = matches("""^(HT|halftime|half time|PEN|PK)$""", period)
-            val status = join(soccerPeriods[period.uppercase()] ?: period, if (stopped) null else clock)
-            return join(status.ifEmpty { "Live" }, delayed)
+            val status = join(soccerPeriods[period.uppercase()]?.let { tr(it) } ?: period, if (stopped) null else clock)
+            return join(status.ifEmpty { tr("Live") }, delayed)
         }
         return when (lifecycle) {
             SportsLifecycle.LIVE -> {
                 val collegeOvertime = game.league == "college-football" && matches(OVERTIME, period)
-                join(period, if (collegeOvertime) null else clock).ifEmpty { "Live" }
+                join(period, if (collegeOvertime) null else clock).ifEmpty { tr("Live") }
             }
             SportsLifecycle.SCHEDULED -> join(startDate(game), startClock(game))
             else -> detail.ifEmpty { join(lifecycle.pill, period) }
@@ -100,10 +104,10 @@ object SportsGameFormat {
             val (winner, loser) = if (away.winner == true) away to home else home to away
             val won = winner.shootoutScore
             val lost = loser.shootoutScore
-            return if (won != null && lost != null) "${winner.name} win $won–$lost on penalties" else "${winner.name} win"
+            return if (won != null && lost != null) tr("%s win %d–%d on penalties", winner.name, won, lost) else tr("%s win", winner.name)
         }
         val level = !away.score.isNullOrEmpty() && away.score == home.score
-        return if (page.kind == SportsKind.SOCCER && level && away.shootoutScore == null && home.shootoutScore == null) "Draw" else null
+        return if (page.kind == SportsKind.SOCCER && level && away.shootoutScore == null && home.shootoutScore == null) tr("Draw") else null
     }
 
     /**
@@ -113,17 +117,17 @@ object SportsGameFormat {
     fun pregameCountdown(game: SportsGame, now: Instant = Instant.now()): String? {
         if (game.lifecycle != SportsLifecycle.SCHEDULED || game.start == Instant.EPOCH) return null
         val remaining = Duration.between(now, game.start).toMillis() / 1000.0
-        if (remaining < 0) return "Starting soon"
+        if (remaining < 0) return tr("Starting soon")
         if (remaining > 15 * 60) return null
         val seconds = ceil(remaining).toInt()
-        return "Starts in ${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+        return tr("Starts in %s", "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}")
     }
 
     /** The page's footer (Expo `formatSportsFreshness`). */
     fun freshness(page: SportsGamePage, stale: Boolean): String {
-        if (stale) return "Scores may be delayed"
-        val updated = page.detail.updatedAt?.let(::parseInstant) ?: return "Update time unavailable"
-        return "Feed checked ${stamp.format(updated.atZone(zone))}"
+        if (stale) return tr("Scores may be delayed")
+        val updated = page.detail.updatedAt?.let(::parseInstant) ?: return tr("Update time unavailable")
+        return tr("Feed checked %s", stamp.format(updated.atZone(zone)))
     }
 
     /** A case-insensitive search for [pattern] in [text]. */
@@ -137,16 +141,16 @@ object SportsGameFormat {
     private fun join(vararg parts: String?) = parts.filterNot { it.isNullOrEmpty() }.joinToString(" · ")
 
     private fun fallback(lifecycle: SportsLifecycle) = when (lifecycle) {
-        SportsLifecycle.LIVE -> "Live"
-        SportsLifecycle.FINAL -> "Final"
+        SportsLifecycle.LIVE -> tr("Live")
+        SportsLifecycle.FINAL -> tr("Final")
         else -> lifecycle.pill.lowercase().replaceFirstChar { it.uppercase() }
     }
 
-    private val hockeyPeriods = mapOf("P1" to "1st period", "P2" to "2nd period", "P3" to "3rd period")
+    private val hockeyPeriods = mapOf("P1" to trMark("1st period"), "P2" to trMark("2nd period"), "P3" to trMark("3rd period"))
 
     private val soccerPeriods = mapOf(
-        "HT" to "Halftime", "H1" to "First half", "H2" to "Second half", "ET1" to "Extra time · First half",
-        "ET2" to "Extra time · Second half", "ET" to "Extra time", "PEN" to "Penalty shootout", "PK" to "Penalty shootout",
-        "FT" to "Full time",
+        "HT" to trMark("Halftime"), "H1" to trMark("First half"), "H2" to trMark("Second half"), "ET1" to trMark("Extra time · First half"),
+        "ET2" to trMark("Extra time · Second half"), "ET" to trMark("Extra time"), "PEN" to trMark("Penalty shootout"),
+        "PK" to trMark("Penalty shootout"), "FT" to trMark("Full time"),
     )
 }

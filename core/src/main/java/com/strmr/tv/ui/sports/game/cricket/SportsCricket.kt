@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports.game.cricket
 
+import com.strmr.tv.app.trCount
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsCricketInnings
 import com.strmr.tv.sports.SportsCricketPlayer
 import com.strmr.tv.sports.SportsCricketScorecard
@@ -36,7 +38,8 @@ object SportsCricket {
         val batting = innings.filter { it.batting == true }
         val active = if (page.lifecycle == SportsLifecycle.LIVE && batting.size == 1) batting[0] else null
         val ordered = active?.let { a -> listOf(a) + innings.filter { it != a } } ?: innings
-        val breakInPlay = SportsGameFormat.matches("""break|stumps|rain|delay|suspend|lunch|tea\b""", SportsGameFormat.detailStatus(page))
+        val breakInPlay = page.lifecycle == SportsLifecycle.DELAYED ||
+            SportsGameFormat.matches("""break|stumps|rain|delay|suspend|lunch|tea\b""", SportsGameFormat.detailStatus(page))
         return ordered.map { row ->
             val current = row == active
             val target = row.target?.takeIf { it > 0 }
@@ -46,14 +49,14 @@ object SportsCricket {
             } else null
             val complete = row.number in 1..4 && (1..row.number).all { n -> innings.any { it.number == n } }
             val ordinal = innings.count { it.teamId == row.teamId && it.number <= row.number }
-            val label = if (complete && ordinal <= 2) (if (ordinal == 1) "1st innings" else "2nd innings") else "Match innings ${row.number}"
+            val label = if (complete && ordinal <= 2) (if (ordinal == 1) tr("1st innings") else tr("2nd innings")) else tr("Match innings %d", row.number)
             val state = when {
                 !current -> label
-                page.isStale() -> "Last reported batting"
-                breakInPlay -> "Current innings"
-                else -> "Batting"
+                page.isStale() -> tr("Last reported batting")
+                breakInPlay -> tr("Current innings")
+                else -> tr("Batting")
             }
-            val chase = listOfNotNull(target?.let { "Target $it" }, needed?.let { if (it == 1) "1 run needed" else "$it runs needed" })
+            val chase = listOfNotNull(target?.let { tr("Target %d", it) }, needed?.let { trCount(it, "%d run needed", "%d runs needed") })
                 .joinToString(" · ")
             val progress = if (current && target != null && runs != null && runs >= 0) minOf(1.0, runs.toDouble() / target) else null
             Line(
@@ -79,7 +82,7 @@ object SportsCricket {
                 value.toDoubleOrNull()?.let { Triple(player, value, it) }
             }
             val best = candidates.maxOfOrNull { it.third }?.takeIf { it > 0 } ?: return@flatMap emptyList()
-            candidates.filter { it.third == best }.map { Highlight(it.first, it.second, if (batting) "runs" else "wickets") }
+            candidates.filter { it.third == best }.map { Highlight(it.first, it.second, if (batting) tr("runs") else tr("wickets")) }
         }
         return latest to players
     }

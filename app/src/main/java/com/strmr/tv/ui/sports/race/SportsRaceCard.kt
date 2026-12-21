@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports.race
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,7 +69,7 @@ fun SportsRaceCard(listing: SportsRaceListing, leagueName: String, spoilers: Boo
             )
             if (rows.isEmpty()) Text(SportsRaceFormat.cardEmpty(session, spoilers), fontSize = 12.sp, color = SportsMuted)
             rows.forEach { LeaderRow(it) }
-            if (session.stale) Text("Updates delayed", fontSize = 11.sp, color = SportsAmber)
+            if (session.stale) Text(tr("Updates delayed"), fontSize = 11.sp, color = SportsAmber)
         }
     }
 }

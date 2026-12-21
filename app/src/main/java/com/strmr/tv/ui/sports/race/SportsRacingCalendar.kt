@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports.race
 
+import com.strmr.tv.app.trCount
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -96,43 +98,43 @@ fun SportsRacingCalendar(initialSeries: String?) {
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SportsBrowseHeading(
-            "MOTORSPORT / RACE CONTROL", if (championship) "Championship Standings" else "Race Weekends",
-            if (championship) "Published season tables. Select a series to explore its championship."
-            else "Session schedules, classifications and circuit guides. Times shown locally.",
+            tr("MOTORSPORT / RACE CONTROL"), if (championship) tr("Championship Standings") else tr("Race Weekends"),
+            if (championship) tr("Published season tables. Select a series to explore its championship.")
+            else tr("Session schedules, classifications and circuit guides. Times shown locally."),
         )
         SportsChipRow(tabFocus) {
-            listOf(false to "Race Weekends", true to "Championship Standings").forEach { (value, label) ->
+            listOf(false to tr("Race Weekends"), true to tr("Championship Standings")).forEach { (value, label) ->
                 FilterChip(selected = championship == value, onClick = { championship = value },
                            modifier = if (championship == value) Modifier.focusRequester(tabFocus) else Modifier) { Text(label) }
             }
             OutlinedButton(onClick = { picking = true }) {
-                Text("Series: ${series?.let(hub::leagueName) ?: "All Racing"}")
+                Text(tr("Series: %s", series?.let(hub::leagueName) ?: tr("All Racing")))
                 Icon(Icons.Filled.ArrowDropDown, contentDescription = null, modifier = Modifier.size(20.dp))
             }
-            if (!championship) FilterChip(selected = favorites, onClick = { favorites = !favorites }) { Text("My Favorites") }
+            if (!championship) FilterChip(selected = favorites, onClick = { favorites = !favorites }) { Text(tr("My Favorites")) }
         }
         if (championship) {
             Championship(series, board, failed)
         } else {
             val statusFocus = remember { FocusRequester() }
             SportsChipRow(statusFocus) {
-                listOf("all" to "All Weekends", "scheduled" to "Upcoming Races", "final" to "Race Results").forEach { (id, label) ->
+                listOf("all" to tr("All Weekends"), "scheduled" to tr("Upcoming Races"), "final" to tr("Race Results")).forEach { (id, label) ->
                     FilterChip(selected = status == id, onClick = { status = id },
                                modifier = if (status == id) Modifier.focusRequester(statusFocus) else Modifier) { Text(label) }
                 }
             }
-            Text("${events.size} weekends in this selection · ESPN / MotoGP", fontSize = 13.sp, color = SportsMuted)
-            if (board == null && !failed) SportsNotice("Loading race weekends", "Fetching the race calendar.", loading = true)
+            Text(tr("%d weekends in this selection · ESPN / MotoGP", events.size), fontSize = 13.sp, color = SportsMuted)
+            if (board == null && !failed) SportsNotice(tr("Loading race weekends"), tr("Fetching the race calendar."), loading = true)
             if (failed || board?.delayed == true) {
                 val late = board?.leagues.orEmpty().filter { it.stale || it.unavailable }
-                    .joinToString(" · ") { "${hub.leagueName(it.league)}: ${if (it.unavailable) "unavailable" else "updates delayed"}" }
-                SportsNotice("Racing updates delayed",
-                             if (failed) "Racing updates are unavailable. Any displayed events are from the last successful update." else late,
+                    .joinToString(" · ") { if (it.unavailable) tr("%s: unavailable", hub.leagueName(it.league)) else tr("%s: updates delayed", hub.leagueName(it.league)) }
+                SportsNotice(tr("Racing updates delayed"),
+                             if (failed) tr("Racing updates are unavailable. Any displayed events are from the last successful update.") else late,
                              onRetry = { retries++ })
             }
             if (board != null && events.isEmpty() && !failed) {
-                Text(if (favorites) "No favorite race weekends match. Follow a series in Customize Sports, or show all racing."
-                     else "No race weekends returned for this selection.", fontSize = 13.sp, color = SportsMuted)
+                Text(if (favorites) tr("No favorite race weekends match. Follow a series in Customize Sports, or show all racing.")
+                     else tr("No race weekends returned for this selection."), fontSize = 13.sp, color = SportsMuted)
             }
             events.forEach { WeekendRow(it) }
         }
@@ -140,10 +142,18 @@ fun SportsRacingCalendar(initialSeries: String?) {
     if (picking) {
         val ids = listOf<String?>(null) + seriesIds
         PickerDialog(
-            title = "Series", options = ids.map { it?.let(hub::leagueName) ?: "All Racing" }, selected = ids.indexOf(series),
+            title = tr("Series"), options = ids.map { it?.let(hub::leagueName) ?: tr("All Racing") }, selected = ids.indexOf(series),
             onPick = { series = ids[it] }, onDismiss = { picking = false },
         )
     }
+}
+
+/** A weekend's or session's state as shown: the feed's "live" / "scheduled" / "final" in capitals. */
+private fun statusLabel(status: String): String = when (status) {
+    "live" -> tr("LIVE")
+    "scheduled" -> tr("SCHEDULED")
+    "final" -> tr("FINAL")
+    else -> status.uppercase()
 }
 
 /** Followed series first, then live, upcoming (soonest first), results (latest first). */
@@ -167,26 +177,27 @@ private fun WeekendRow(weekend: SportsRaceEvent) {
     SportsReadout(onClick = { navigator.open(Page.SportsRace(weekend.id)) }) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(SportsHub.state.leagueName(weekend.league), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Accent)
-            Text((session?.status ?: weekend.status).uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+            Text(statusLabel(session?.status ?: weekend.status), fontSize = 12.sp, fontWeight = FontWeight.Bold,
                  color = if (session?.isLive == true) SportsLive else SportsMuted)
         }
         Text(SportsRaceFormat.cardTitle(weekend.title), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
         weekend.venue?.ifEmpty { null }?.let { Text(it, fontSize = 13.sp, color = SportsMuted) }
-        Text("${session?.sessionType ?: "Session"} · ${SportsRaceFormat.date(session?.start ?: weekend.start)}", fontSize = 13.sp, color = SportsMuted)
+        Text("${session?.sessionType ?: tr("Session")} · ${SportsRaceFormat.date(session?.start ?: weekend.start)}", fontSize = 13.sp, color = SportsMuted)
         winner?.let {
-            Text("${it.name} · ${if (session.sessionType.orEmpty().startsWith("Race")) "Winner" else "Session winner"}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(if (session.sessionType.orEmpty().startsWith("Race")) tr("%s · Winner", it.name) else tr("%s · Session winner", it.name), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
         FlowRow(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             weekend.subEvents.forEach { s ->
                 Column {
-                    Text(s.sessionType ?: "Session", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (s.isLive) SportsLive else Accent)
+                    Text(s.sessionType ?: tr("Session"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (s.isLive) SportsLive else Accent)
                     Text(SportsRaceFormat.date(s.start), fontSize = 12.sp, color = SportsMuted)
-                    Text(if (s.isFinal) "Completed" else if (s.isLive) "Live" else "Scheduled", fontSize = 12.sp, color = SportsMuted)
+                    Text(if (s.isFinal) tr("Completed") else if (s.isLive) tr("Live") else tr("Scheduled"), fontSize = 12.sp, color = SportsMuted)
                 }
             }
         }
         val entries = session?.participants?.size ?: 0
-        Text("${weekend.subEvents.size} ${if (weekend.subEvents.size == 1) "session" else "sessions"} · ${if (entries > 0) "$entries ${if (weekend.riders) "riders" else "drivers"}" else "View session details"}",
+        Text(tr("%s · %s", trCount(weekend.subEvents.size, "%d session", "%d sessions"),
+                if (entries > 0) { if (weekend.riders) tr("%d riders", entries) else tr("%d drivers", entries) } else tr("View session details")),
              fontSize = 12.sp, color = SportsMuted)
     }
     }
@@ -199,7 +210,7 @@ private fun WeekendRow(weekend: SportsRaceEvent) {
 @Composable
 private fun Championship(series: String?, board: SportsRaceBoard?, failed: Boolean) {
     if (series == null) {
-        Text("Choose a series above to view its championship standings.", fontSize = 13.sp, color = SportsMuted)
+        Text(tr("Choose a series above to view its championship standings."), fontSize = 13.sp, color = SportsMuted)
         return
     }
     val navigator = LocalNavigator.current
@@ -210,17 +221,17 @@ private fun Championship(series: String?, board: SportsRaceBoard?, failed: Boole
     }.minWithOrNull(compareBy({ if (it.second.isLive) 0 else 1 }, { it.second.start }))
     SportsPanel(title = null) {
         Column(Modifier.padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Eyebrow(if (next?.second?.isLive == true) "Current session" else "Next on the calendar")
+            Eyebrow(if (next?.second?.isLive == true) tr("Current session") else tr("Next on the calendar"))
             if (next != null) {
                 val (weekend, session) = next
                 Text(SportsRaceFormat.cardTitle(weekend.title), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text(listOfNotNull(session.title.takeIf { session !== weekend }, SportsRaceFormat.date(session.start)).joinToString(" · "),
                      fontSize = 13.sp, color = SportsMuted)
-                listOfNotNull(weekend.venue, "Saved schedule · updates delayed".takeIf { weekend.stale || failed }).joinToString(" · ")
+                listOfNotNull(weekend.venue, tr("Saved schedule · updates delayed").takeIf { weekend.stale || failed }).joinToString(" · ")
                     .ifEmpty { null }?.let { Text(it, fontSize = 13.sp, color = SportsMuted) }
-                OutlinedButton(onClick = { navigator.open(Page.SportsRace(weekend.id)) }) { Text("Open Race Weekend") }
+                OutlinedButton(onClick = { navigator.open(Page.SportsRace(weekend.id)) }) { Text(tr("Open Race Weekend")) }
             } else {
-                Text(if (board == null && !failed) "Loading the race calendar…" else "No upcoming weekend supplied in the current calendar coverage.",
+                Text(if (board == null && !failed) tr("Loading the race calendar…") else tr("No upcoming weekend supplied in the current calendar coverage."),
                      fontSize = 13.sp, color = SportsMuted)
             }
         }

@@ -1,6 +1,8 @@
 package com.strmr.mobile.ui.sports.game.basketball
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.basketball.*
@@ -43,7 +45,7 @@ import com.strmr.tv.ui.sports.game.charts.chartPair
 fun SportsBasketballTeamStats(page: SportsGamePage) {
     val game = page.game
     val pair = SportsTeamColors.chartPair(game.awayTeam, game.homeTeam)
-    SportsPanel("Team Comparison") {
+    SportsPanel(tr("Team Comparison")) {
         Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             SportsTeamLogo(game.homeTeam, 20.dp)
             Text(game.homeTeam.shortName, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = SportsTeamColors.parse(pair.home) ?: Color.White)
@@ -52,11 +54,11 @@ fun SportsBasketballTeamStats(page: SportsGamePage) {
             SportsTeamLogo(game.awayTeam, 20.dp)
         }
         SportsBasketballStatRow.rows(page.detail.comparisons).forEach { row ->
-            val spoken = "${row.label}, ${game.homeTeam.shortName} ${row.home}, ${game.awayTeam.shortName} ${row.away}"
+            val spoken = "${tr(row.label)}, ${game.homeTeam.shortName} ${row.home}, ${game.awayTeam.shortName} ${row.away}"
             SportsReadout(Modifier.semantics(mergeDescendants = true) { contentDescription = spoken }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Figure(row.home, row.homeAttempts, TextAlign.Start, Modifier.weight(1f))
-                    Text(row.label, fontSize = 11.sp, color = SportsMuted, textAlign = TextAlign.Center, modifier = Modifier.weight(1.4f))
+                    Text(tr(row.label), fontSize = 11.sp, color = SportsMuted, textAlign = TextAlign.Center, modifier = Modifier.weight(1.4f))
                     Figure(row.away, row.awayAttempts, TextAlign.End, Modifier.weight(1f))
                 }
             }
@@ -82,12 +84,12 @@ data class SportsBasketballStatRow(
 ) {
     companion object {
         private val priorities = listOf(
-            Triple("Field goals", """^field goals?$""", """^field goal %|field goal percentage|fg%$"""),
-            Triple("3-pointers", """three.point|three pointer|3pt""", null),
-            Triple("Free throws", """^free throws?$""", null),
-            Triple("Rebounds", """^(total )?rebounds$""", null),
-            Triple("Assists", """^assists$""", null),
-            Triple("Turnovers", """^(total )?turnovers$""", null),
+            Triple(trMark("Field goals"), """^field goals?$""", """^field goal %|field goal percentage|fg%$"""),
+            Triple(trMark("3-pointers"), """three.point|three pointer|3pt""", null),
+            Triple(trMark("Free throws"), """^free throws?$""", null),
+            Triple(trMark("Rebounds"), """^(total )?rebounds$""", null),
+            Triple(trMark("Assists"), """^assists$""", null),
+            Triple(trMark("Turnovers"), """^(total )?turnovers$""", null),
         )
 
         /** Expo `basketballOverviewComparisons`. */
@@ -110,7 +112,7 @@ data class SportsBasketballStatRow(
  */
 @Composable
 fun SportsBasketballScoringLeaders(page: SportsGamePage) {
-    SportsPanel("Scoring Leaders") {
+    SportsPanel(tr("Scoring Leaders")) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             scoringLeaders(page).forEach { (team, player) ->
                 SportsReadout(Modifier.weight(1f)) {

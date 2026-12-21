@@ -12,6 +12,7 @@ import com.strmr.tv.api.resolveSourceFull
 import com.strmr.tv.api.streamUrl
 import com.strmr.tv.app.App
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.EpgProgram
 import com.strmr.tv.live.LiveChannel
 import com.strmr.tv.live.LiveHlsPreference
@@ -40,7 +41,7 @@ object PlaybackCoordinator {
     /** The request being resolved; drives the stream-start screen until the player is up. */
     private val _resolving = MutableStateFlow<PlaybackRequest?>(null)
     val resolving: StateFlow<PlaybackRequest?> = _resolving
-    val stage = MutableStateFlow("Starting…")
+    val stage = MutableStateFlow("")
     /** The release being tried, when the server names one. */
     val detail = MutableStateFlow<String?>(null)
     val errorMessage = MutableStateFlow<String?>(null)
@@ -75,7 +76,7 @@ object PlaybackCoordinator {
         playThroughPrequeue(request, picks)
     }
 
-    private fun playThroughPrequeue(request: PlaybackRequest, picks: PrequeuePick?) = begin(request, "Searching…", resolve = {
+    private fun playThroughPrequeue(request: PlaybackRequest, picks: PrequeuePick?) = begin(request, tr("Searching…"), resolve = {
         val status = prequeue.resolve(request)
         val subtitles = status.subtitleTracks.orEmpty()
         val source = sourceHints(status)
@@ -110,7 +111,7 @@ object PlaybackCoordinator {
         resolved: Pair<String, TrackSelection?>? = null,
     ) =
         // A stream picked over a library copy (Switch Source) is no longer that copy.
-        begin(request.copy(libraryVersion = null), "Preparing…", carried = carried, resolve = {
+        begin(request.copy(libraryVersion = null), tr("Preparing…"), carried = carried, resolve = {
             val full = if (resolved == null) ApiClient.resolveSourceFull(source, request.title.titleId, request.startPosition) else null
             val (path, tracks) = resolved ?: (full!!.webdavPath!! to full.trackSelection)
             val hints = SourceHints(source.serviceType.ifEmpty { null }, indexer = source.indexer.ifEmpty { null },
@@ -150,7 +151,7 @@ object PlaybackCoordinator {
             launchPlayer()
             return
         }
-        begin(request, "Tuning…", live = liveTuner(channel, programTitle), liveChannel = channel,
+        begin(request, tr("Tuning…"), live = liveTuner(channel, programTitle), liveChannel = channel,
               liveLabel = StreamInfo.live(channel.name))
     }
 
@@ -175,7 +176,7 @@ object PlaybackCoordinator {
         val request = PlaybackRequest(DetailsTarget(recording.id, title, isMovie = true), recordingId = recording.id)
         AppLog.i("Recordings", "play ${recording.id} status=${recording.status}")
         if (RecordingRules.isRecording(recording)) {
-            begin(request, "Starting…", live = { _, _ -> ApiClient.startRecordingHls(recording, title) }, growing = true,
+            begin(request, tr("Starting…"), live = { _, _ -> ApiClient.startRecordingHls(recording, title) }, growing = true,
                   liveLabel = StreamInfo.recording(recording.channelName), audioOffsetKey = AudioOffsetKeys.recording(recording.id))
             return
         }
@@ -197,21 +198,21 @@ object PlaybackCoordinator {
         val request = PlaybackRequest(DetailsTarget("catchup:${channel.id}:${program.start}", program.title, isMovie = true))
         AppLog.i("Catchup", "play ${channel.id} ${program.start} ${program.title}")
         _resolving.value = request
-        stage.value = "Starting…"
+        stage.value = tr("Starting…")
         detail.value = null
         resolveJob = scope.launch {
             try {
                 val archive = ApiClient.liveCatchup(channel, program)
                 AppLog.i("Catchup", "archive from ${archive.offsetSeconds}s for ${archive.durationSeconds}s")
                 pending = PlayerSession(request, ApiClient.catchupStreamUrl(archive, channel, program), null, reportsProgress = false,
-                                        sourceLabel = listOf("Catch-up", channel.name).joinToString(" · "),
+                                        sourceLabel = listOf(tr("Catch-up"), channel.name).joinToString(" · "),
                                         audioOffsetKey = AudioOffsetKeys.live(channel.id))
                 launchPlayer()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _resolving.value = null
-                errorMessage.value = e.message ?: "Catch-up failed"
+                errorMessage.value = e.message ?: tr("Catch-up failed")
             }
         }
     }
@@ -281,14 +282,14 @@ object PlaybackCoordinator {
                                   sourceDolbyVision = r.source?.dolbyVisionProfile, sourceHdr10 = r.source?.hdr10 == true,
                                   sourceFrameRate = r.source?.frameRate, prequeueId = r.prequeueId)
                 }
-                stage.value = "Starting…"
+                stage.value = tr("Starting…")
                 detail.value = null
                 launchPlayer()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _resolving.value = null
-                errorMessage.value = e.message ?: "Playback failed"
+                errorMessage.value = e.message ?: tr("Playback failed")
             }
         }
     }

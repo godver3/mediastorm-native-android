@@ -3,6 +3,7 @@ package com.strmr.tv.player
 import androidx.media3.common.C
 import androidx.media3.common.MimeTypes
 import java.util.Locale
+import com.strmr.tv.app.tr
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -108,13 +109,13 @@ object StreamInfo {
         val rounded = v.roundToInt()
         val text = if (abs(v - rounded) < 0.005f) rounded.toString()
         else String.format(Locale.US, "%.3f", v).trimEnd('0').trimEnd('.')
-        return "$text fps"
+        return tr("%s fps", text)
     }
 
     /** "18.4 Mbps", "768 kbps". */
     fun bitrate(bps: Int?): String? {
         val v = bps?.takeIf { it > 0 } ?: return null
-        return if (v >= 1_000_000) String.format(Locale.US, "%.1f Mbps", v / 1e6) else "${(v / 1000.0).roundToInt()} kbps"
+        return if (v >= 1_000_000) tr("%s Mbps", String.format(Locale.US, "%.1f", v / 1e6)) else tr("%d kbps", (v / 1000.0).roundToInt())
     }
 
     // ---- Dynamic range ----
@@ -133,12 +134,12 @@ object StreamInfo {
         val sourceProfile = dolbyVisionProfile(sourceDv)
         val pq = f.colorTransfer == C.COLOR_TRANSFER_ST2084
         if (sourceProfile == 7 && (isDv || pq) && playingProfile != 7) {
-            return if (isDv) "Dolby Vision Profile 7 (as 8.1)" else "Dolby Vision Profile 7 (HDR10 base layer)"
+            return if (isDv) tr("Dolby Vision Profile 7 (as 8.1)") else tr("Dolby Vision Profile 7 (HDR10 base layer)")
         }
-        if (isDv) return listOfNotNull("Dolby Vision", (playingProfile ?: sourceProfile)?.let { "Profile $it" }).joinToString(" ")
+        if (isDv) return listOfNotNull("Dolby Vision", (playingProfile ?: sourceProfile)?.let { tr("Profile %d", it) }).joinToString(" ")
         val hdr10 = if (releaseName?.let(::isHdr10Plus) == true) "HDR10+" else "HDR10"
         return when {
-            sourceProfile != null -> "Dolby Vision Profile $sourceProfile" + if (pq) " (HDR10 base layer)" else ""
+            sourceProfile != null -> if (pq) tr("Dolby Vision Profile %d (HDR10 base layer)", sourceProfile) else tr("Dolby Vision Profile %d", sourceProfile)
             pq -> hdr10
             f.colorTransfer == C.COLOR_TRANSFER_HLG -> "HLG"
             sourceHdr10 -> hdr10
@@ -187,11 +188,11 @@ object StreamInfo {
     }
 
     fun channels(count: Int?): String? = when (val n = count?.takeIf { it > 0 } ?: return null) {
-        1 -> "Mono"
-        2 -> "Stereo"
+        1 -> tr("Mono")
+        2 -> tr("Stereo")
         6 -> "5.1"
         8 -> "7.1"
-        else -> "$n ch"
+        else -> tr("%d ch", n)
     }
 
     // ---- Source ----
@@ -209,7 +210,7 @@ object StreamInfo {
         return when (type) {
             "debrid" -> listOfNotNull("Debrid", debridProviderName(debridProvider(path, hints))).joinToString(" · ")
             "usenet" -> listOfNotNull("Usenet", hints?.indexer?.trim()?.ifEmpty { null }).joinToString(" · ")
-            "local" -> "Local"
+            "local" -> tr("Local")
             "plex" -> "Plex"
             "jellyfin" -> "Jellyfin"
             "peartube" -> "PearTube"
@@ -268,7 +269,7 @@ object StreamInfo {
         return runCatching { java.net.URLDecoder.decode(segment, "UTF-8") }.getOrDefault(segment)
     }
 
-    fun live(channelName: String?): String = listOfNotNull("Live TV", channelName?.trim()?.ifEmpty { null }).joinToString(" · ")
+    fun live(channelName: String?): String = listOfNotNull(tr("Live TV"), channelName?.trim()?.ifEmpty { null }).joinToString(" · ")
 
-    fun recording(channelName: String?): String = listOfNotNull("Recording", channelName?.trim()?.ifEmpty { null }).joinToString(" · ")
+    fun recording(channelName: String?): String = listOfNotNull(tr("Recording"), channelName?.trim()?.ifEmpty { null }).joinToString(" · ")
 }

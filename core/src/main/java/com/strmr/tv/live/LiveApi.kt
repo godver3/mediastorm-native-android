@@ -2,6 +2,7 @@ package com.strmr.tv.live
 
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.ApiError
+import com.strmr.tv.app.tr
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -160,7 +161,7 @@ suspend fun ApiClient.startLive(
     val start = send<LiveStart>("GET", "/api/live/hls/start", q, timeoutMs = 60_000)
     val direct = start.isDirect == true
     val path = (if (direct) start.streamUrl else start.playlistUrl)?.ifEmpty { null }
-        ?: throw ApiError.NotReady("The server did not return a stream for this channel")
+        ?: throw ApiError.NotReady(tr("The server did not return a stream for this channel"))
     return LiveStream(mediaUrl(path), if (direct) null else start.sessionId, start.stremioStreamIndex, start.stremioStreamIndexes,
                       timeshiftWindowSeconds = if (direct) 0 else start.timeshiftWindowSeconds ?: 0)
 }

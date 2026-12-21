@@ -44,6 +44,7 @@ import com.strmr.mobile.ui.components.cardClicks
 import com.strmr.mobile.ui.library.LibraryVersionItem
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.ApiError
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.details.QualityPresetState
 import com.strmr.tv.ui.details.SourceSections
 import com.strmr.tv.api.DetailsTarget
@@ -95,12 +96,12 @@ fun SourcePicker(
             } catch (e: ApiError) {
                 // A preset the server no longer allows (400 / 403): search with its own choice.
                 if (preset == null || (e.statusCode != 400 && e.statusCode != 403)) throw e
-                note = "Quality preset unavailable: ${e.message}"
+                note = tr("Quality preset unavailable: %s", e.message)
                 ApiClient.searchSources(query, title, episode?.numbering, includeFiltered = includeFiltered)
             }
             results.forEach { r -> r.health?.let { health[r.index] = it } }
         } catch (e: Exception) {
-            error = e.message ?: "Search failed"
+            error = e.message ?: tr("Search failed")
         }
         loading = false
         // Long-polls each pending check until it completes, applying results by index.
@@ -127,13 +128,13 @@ fun SourcePicker(
                     title = {
                         Text(episode?.let { "${title.name} · ${it.code}" } ?: title.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     },
-                    navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Close") } },
+                    navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = tr("Close")) } },
                 )
             },
         ) { padding ->
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 24.dp)) {
                 if (libraryVersions.isNotEmpty()) {
-                    section(if (libraryVersions.size == 1) "In Your Libraries" else "${libraryVersions.size} in Your Libraries")
+                    section(if (libraryVersions.size == 1) tr("In Your Libraries") else tr("%d in Your Libraries", libraryVersions.size))
                     items(libraryVersions, key = { "library:${it.id}" }) { version ->
                         LibraryVersionItem(version) {
                             onDismiss()
@@ -141,20 +142,20 @@ fun SourcePicker(
                         }
                     }
                 }
-                section(if (!loading && error == null && sections.main.isNotEmpty()) "${sections.main.size} Streams" else "Streams")
-                (sections.rankedBy?.let { "Ranked by: $it" } ?: note)?.let { line ->
+                section(if (!loading && error == null && sections.main.isNotEmpty()) tr("%d Streams", sections.main.size) else tr("Streams"))
+                (sections.rankedBy?.let { tr("Ranked by: %s", it) } ?: note)?.let { line ->
                     item(key = "ranked") { Text(line, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
                 when {
                     loading -> item {
                         Row(Modifier.padding(24.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                            Text("Searching sources…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(tr("Searching sources…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     error != null -> item { Text(error!!, Modifier.padding(24.dp), color = MaterialTheme.colorScheme.error) }
                     sections.main.isEmpty() && sections.otherQualities.isEmpty() ->
-                        item { Text("No sources found", Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        item { Text(tr("No sources found"), Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     else -> {
                         items(sections.main, key = { it.index }) { result ->
                             SourceRow(result, health[result.index], tracks.hasChoice(result), onLongClick = { tracks.open(result) }) {
@@ -164,8 +165,8 @@ fun SourcePicker(
                         if (sections.otherQualities.isNotEmpty()) {
                             item(key = "other") {
                                 ListItem(
-                                    headlineContent = { Text("Other qualities (${sections.otherQualities.size})", fontWeight = FontWeight.SemiBold) },
-                                    trailingContent = { Text(if (showOther) "Hide" else "Show") },
+                                    headlineContent = { Text(tr("Other qualities (%d)", sections.otherQualities.size), fontWeight = FontWeight.SemiBold) },
+                                    trailingContent = { Text(if (showOther) tr("Hide") else tr("Show")) },
                                     modifier = Modifier.cardClicks({ showOther = !showOther }, null),
                                 )
                             }
@@ -225,9 +226,9 @@ private fun SourceRow(result: SourceResult, health: SourceHealth?, tracksChosen:
 private fun HealthBadge(health: SourceHealth?) {
     when (SourceRowText.health(health?.state)) {
         SourceRowText.Health.PENDING -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-        SourceRowText.Health.GOOD -> Icon(Icons.Filled.CheckCircle, contentDescription = if (health?.state == "cached") "Cached" else "Healthy",
+        SourceRowText.Health.GOOD -> Icon(Icons.Filled.CheckCircle, contentDescription = if (health?.state == "cached") tr("Cached") else tr("Healthy"),
                                           tint = Color(0xFF30D158))
-        SourceRowText.Health.BAD -> Icon(Icons.Filled.Cancel, contentDescription = if (health?.state == "not_cached") "Not Cached" else "Unhealthy",
+        SourceRowText.Health.BAD -> Icon(Icons.Filled.Cancel, contentDescription = if (health?.state == "not_cached") tr("Not Cached") else tr("Unhealthy"),
                                          tint = Color(0xFFFF453A))
         SourceRowText.Health.NONE -> Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Color.Transparent)
     }

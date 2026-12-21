@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.live
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -82,15 +83,15 @@ fun LiveChannelGrid(store: LiveStore, now: Long, entry: FocusRequester, modifier
                             verticalAlignment = Alignment.CenterVertically) {
                             store.recordings.on(channel, now = now)?.let { RecordingBadge(it, Modifier.size(14.dp)) }
                             if (channel.id in store.favorites) {
-                                Icon(Icons.Filled.Star, contentDescription = "Favorite", tint = Color(0xFFFFD60A), modifier = Modifier.size(14.dp))
+                                Icon(Icons.Filled.Star, contentDescription = tr("Favorite"), tint = Color(0xFFFFD60A), modifier = Modifier.size(14.dp))
                             }
                         }
                         if (pick?.marked?.let { it.id == channel.id && it.sourceId == channel.sourceId } == true) {
-                            Icon(AppIcons.Multiscreen, contentDescription = "On this screen", tint = com.strmr.tv.ui.Accent,
+                            Icon(AppIcons.Multiscreen, contentDescription = tr("On this screen"), tint = com.strmr.tv.ui.Accent,
                                  modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp).size(14.dp))
                         }
                         if (channel.id in store.hidden) {
-                            Icon(AppIcons.Hidden, contentDescription = "Hidden", tint = Color.White.copy(alpha = 0.5f),
+                            Icon(AppIcons.Hidden, contentDescription = tr("Hidden"), tint = Color.White.copy(alpha = 0.5f),
                                  modifier = Modifier.align(Alignment.TopStart).padding(8.dp).size(14.dp))
                         }
                     }

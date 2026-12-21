@@ -1,5 +1,7 @@
 package com.strmr.mobile.ui.sports
 
+import com.strmr.tv.app.trCount
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -79,9 +81,9 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
                     Text(target.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     Text(
                         when {
-                            search.loading -> "Looking for live channels"
-                            rows.isEmpty() -> "0 streams"
-                            else -> (if (rows.size == 1) "1 stream" else "${rows.size} streams") + " · Long-press a stream to check its quality"
+                            search.loading -> tr("Looking for live channels")
+                            rows.isEmpty() -> tr("0 streams")
+                            else -> trCount(rows.size, "%d stream · Long-press a stream to check its quality", "%d streams · Long-press a stream to check its quality")
                         },
                         color = SportsMuted,
                     )
@@ -91,7 +93,7 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
                 item {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                        Text(if (search.broad) "Searching all sources…" else "Searching channels…", color = SportsMuted)
+                        Text(if (search.broad) tr("Searching all sources…") else tr("Searching channels…"), color = SportsMuted)
                     }
                 }
             } else {
@@ -106,9 +108,9 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
                         supportingContent = {
                             Column {
                                 Text(SportsStreamSearch.details(match), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(if (match.isStrong) "Strong match" else "Possible match", fontSize = 12.sp,
+                                Text(if (match.isStrong) tr("Strong match") else tr("Possible match"), fontSize = 12.sp,
                                      color = if (match.isStrong) StrongGreen else SportsMuted)
-                                if (match.loadingStreams) Text("Loading streams…", fontSize = 12.sp, color = SportsMuted)
+                                if (match.loadingStreams) Text(tr("Loading streams…"), fontSize = 12.sp, color = SportsMuted)
                                 val check = quality.states[match.key]
                                 SportsQualityChecks.summary(check).forEach {
                                     Text(it, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -130,7 +132,7 @@ fun SportsStreamPicker(target: SportsWatchTarget, onPick: (SportsStreamMatch) ->
                 if (!search.broad) {
                     item {
                         ListItem(
-                            headlineContent = { Text("Search All Sources") },
+                            headlineContent = { Text(tr("Search All Sources")) },
                             leadingContent = { Icon(Icons.Filled.TravelExplore, null) },
                             colors = clear,
                             modifier = Modifier.clickable { search.broad = true },

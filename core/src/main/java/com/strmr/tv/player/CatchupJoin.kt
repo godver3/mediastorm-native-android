@@ -6,6 +6,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.EpgProgram
 import com.strmr.tv.live.LiveCatchups
 import com.strmr.tv.live.LiveChannel
@@ -136,7 +137,7 @@ class CatchupJoin(private val controller: PlayerController, private val channel:
                 throw e
             } catch (e: Exception) {
                 AppLog.e("Catchup", "archive failed: ${e.message}")
-                controller.notice.value = "Catch-up isn't available for that point"
+                controller.notice.value = tr("Catch-up isn't available for that point")
             } finally {
                 controller.switching.value = false
             }
@@ -162,7 +163,7 @@ class CatchupJoin(private val controller: PlayerController, private val channel:
     fun failed(message: String?): Boolean {
         if (archive == null) return false
         AppLog.w("Catchup", "archive error: $message; back to live")
-        controller.notice.value = "Catch-up stopped; back to live"
+        controller.notice.value = tr("Catch-up stopped; back to live")
         goLive()
         return true
     }

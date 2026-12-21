@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.sports.SportsPlay
 import com.strmr.tv.ui.sports.SportsMuted
@@ -39,11 +40,11 @@ import com.strmr.tv.ui.sports.game.SportsTeamColors
 fun SportsHockeyTimeline(page: SportsGamePage) {
     val events = hockeyTimelineEvents(page)
     val title = when {
-        page.lifecycle == SportsLifecycle.FINAL -> "Scoring Highlights"
-        page.isStale() -> "Last Available Event"
-        else -> "Latest Event"
+        page.lifecycle == SportsLifecycle.FINAL -> tr("Scoring Highlights")
+        page.isStale() -> tr("Last Available Event")
+        else -> tr("Latest Event")
     }
-    SportsPanel(title, note = "Latest update · Full history in Play-by-Play") {
+    SportsPanel(title, note = tr("Latest update · Full history in Play-by-Play")) {
         events.forEachIndexed { index, play -> Event(page, play, last = index == events.lastIndex) }
     }
 }
@@ -81,9 +82,9 @@ private fun Event(page: SportsGamePage, play: SportsPlay, last: Boolean) {
                 SportsHockeyEventMark(SportsHockeyEvent.of(play), color, 14.dp)
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                val meta = listOfNotNull(time.ifEmpty { "Time not supplied" }, team?.shortName, if (play.shootout) "Shootout" else null)
+                val meta = listOfNotNull(time.ifEmpty { tr("Time not supplied") }, team?.shortName, if (play.shootout) tr("Shootout") else null)
                 Text(meta.joinToString(" · "), fontSize = 11.sp, color = SportsMuted)
-                Text(play.title.ifEmpty { "Reported event" }, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(play.title.ifEmpty { tr("Reported event") }, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 SportsHockeyGoalBadge.of(play)?.let { SportsHockeyGoalBadgeTag(it) }
                 val description = play.description?.takeIf { it.isNotEmpty() }
                 if (description != null) Text(description, fontSize = 12.sp, color = SportsMuted, maxLines = 3, overflow = TextOverflow.Ellipsis)

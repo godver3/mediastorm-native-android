@@ -37,6 +37,7 @@ import com.strmr.mobile.ui.shell.PageScaffold
 import com.strmr.tv.api.Profile
 import com.strmr.tv.app.AppSession
 import com.strmr.tv.app.PinVerification
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.launch
 
 /**
@@ -85,7 +86,7 @@ fun ProfilesScreen(asPage: Boolean) {
         }
     }
 
-    PageScaffold("Profiles", showBack = asPage) { padding ->
+    PageScaffold(tr("Profiles"), showBack = asPage) { padding ->
         PullToRefreshBox(
             isRefreshing = refreshing,
             onRefresh = { refreshing = true; scope.launch { reload(); refreshing = false } },
@@ -97,7 +98,7 @@ fun ProfilesScreen(asPage: Boolean) {
                 }
                 item("footer") {
                     Text(
-                        error ?: "Tap a profile to switch who's watching. Profiles are created and edited in the server's web UI.",
+                        error ?: tr("Tap a profile to switch who's watching. Profiles are created and edited in the server's web UI."),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(16.dp),
@@ -119,7 +120,7 @@ fun ProfilesScreen(asPage: Boolean) {
                         PinVerification.Wrong
                     }
                 } catch (e: Exception) {
-                    PinVerification.Failed(e.message ?: "Couldn't check the PIN.")
+                    PinVerification.Failed(e.message ?: tr("Couldn't check the PIN."))
                 }
             },
             onCancel = { pinTarget = null },
@@ -129,14 +130,14 @@ fun ProfilesScreen(asPage: Boolean) {
 
 @Composable
 private fun ProfileRow(profile: Profile, active: Boolean, busy: Boolean, onClick: () -> Unit) {
-    val tags = listOfNotNull("Kids".takeIf { profile.isKidsProfile == true }, "PIN".takeIf { profile.requiresPin })
+    val tags = listOfNotNull(tr("Kids").takeIf { profile.isKidsProfile == true }, tr("PIN").takeIf { profile.requiresPin })
     ListItem(
         headlineContent = { Text(profile.name) },
         supportingContent = if (tags.isEmpty() && !active) null else {
             {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (profile.requiresPin) Icon(Icons.Filled.Lock, null, Modifier.size(14.dp))
-                    Text((listOfNotNull("Watching now".takeIf { active }) + tags).joinToString(" · "))
+                    Text((listOfNotNull(tr("Watching now").takeIf { active }) + tags).joinToString(" · "))
                 }
             }
         },
@@ -144,7 +145,7 @@ private fun ProfileRow(profile: Profile, active: Boolean, busy: Boolean, onClick
         trailingContent = {
             when {
                 busy -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                active -> Icon(Icons.Filled.Check, "Active", tint = Accent)
+                active -> Icon(Icons.Filled.Check, tr("Active"), tint = Accent)
             }
         },
         modifier = Modifier.clickable(onClick = onClick),

@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.Title
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -82,7 +83,7 @@ class AiSearchState {
             throw e
         } catch (e: Exception) {
             AppLog.e(TAG, "AI search failed", e)
-            error = "AI search failed. Try again."
+            error = tr("AI search failed. Try again.")
         } finally {
             loading = false
         }
@@ -90,7 +91,7 @@ class AiSearchState {
 
     companion object {
         const val TAG = "Search"
-        const val PLACEHOLDER = "Describe what you want to watch"
+        val PLACEHOLDER: String get() = tr("Describe what you want to watch")
         /** The mode for this app session (not persisted). */
         private var sessionMode = false
     }

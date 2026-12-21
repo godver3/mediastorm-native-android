@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.api.ApiClient
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.RecordingSettings
 import com.strmr.tv.live.SeriesRule
 import com.strmr.tv.live.createRegexRecordingRule
@@ -45,7 +46,7 @@ class RecordingRulesModel(private val scope: CoroutineScope) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            error = e.message ?: "Failed to load recording rules."
+            error = e.message ?: tr("Failed to load recording rules.")
         }
         runCatching { ApiClient.recordingSettings() }.getOrNull()?.let { settings = it }
         loading = false
@@ -96,7 +97,7 @@ class RecordingRulesModel(private val scope: CoroutineScope) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = e.message ?: "The rule could not be changed."
+                error = e.message ?: tr("The rule could not be changed.")
             } finally {
                 busy = false
             }
@@ -106,9 +107,9 @@ class RecordingRulesModel(private val scope: CoroutineScope) {
     companion object {
         /** "All channels · New only · Paused". */
         fun summary(rule: SeriesRule): String = listOfNotNull(
-            if (rule.allChannels) "All channels" else rule.channelName ?: "Selected channel",
-            if (rule.newOnly) "New only" else null,
-            if (rule.enabled) "Enabled" else "Paused",
+            if (rule.allChannels) tr("All channels") else rule.channelName ?: tr("Selected channel"),
+            if (rule.newOnly) tr("New only") else null,
+            if (rule.enabled) tr("Enabled") else tr("Paused"),
         ).joinToString(" · ")
     }
 }

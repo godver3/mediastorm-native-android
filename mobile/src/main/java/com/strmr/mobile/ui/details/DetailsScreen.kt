@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.strmr.mobile.ui.shell.LocalNavigator
 import com.strmr.tv.api.DetailsTarget
+import com.strmr.tv.app.tr
 import com.strmr.tv.library.TitleActions
 import com.strmr.tv.player.PlaybackCoordinator
 import com.strmr.tv.ui.details.DetailsModel
@@ -143,10 +144,10 @@ private fun DetailsTopBar(title: String, scrolled: Boolean, extras: DetailsActio
     val onArt = if (scrolled) MaterialTheme.colorScheme.onSurface else Color.White
     TopAppBar(
         title = { if (scrolled) Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        navigationIcon = { IconButton(onClick = { navigator.pop() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
+        navigationIcon = { IconButton(onClick = { navigator.pop() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Back")) } },
         actions = {
             DetailsExtras.providers.forEach { it.run { TopBar(extras) } }
-            IconButton(onClick = onMore) { Icon(Icons.Filled.MoreVert, contentDescription = "More Options") }
+            IconButton(onClick = onMore) { Icon(Icons.Filled.MoreVert, contentDescription = tr("More Options")) }
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = if (scrolled) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,

@@ -1,5 +1,7 @@
 package com.strmr.tv.sports
 
+import com.strmr.tv.app.trMark
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.LiveChannel
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -96,7 +98,7 @@ data class SportsGame(
     val isMatchup: Boolean get() = homeTeam.name.isNotEmpty() && awayTeam.name.isNotEmpty() && combat == null
 
     val displayTitle: String
-        get() = combat?.cardName?.ifEmpty { null } ?: title?.ifEmpty { null } ?: "${awayTeam.name} at ${homeTeam.name}"
+        get() = combat?.cardName?.ifEmpty { null } ?: title?.ifEmpty { null } ?: tr("%s at %s", awayTeam.name, homeTeam.name)
 
     /** Scores only once the game is under way, as the Expo normaliser keeps them. */
     val showsScore: Boolean
@@ -158,8 +160,11 @@ data class SportsScoreboard(
 data class SportsLeagueFreshness(val league: String, val updatedAt: String? = null, val stale: Boolean = false, val unavailable: Boolean = false)
 
 /** The hub's lifecycle for a game; delays and postponements come from the status text. */
-enum class SportsLifecycle(val pill: String) {
-    SCHEDULED("UPCOMING"), LIVE("LIVE"), FINAL("FINAL"), DELAYED("DELAYED"), POSTPONED("POSTPONED"), CANCELED("CANCELED");
+enum class SportsLifecycle(private val english: String) {
+    SCHEDULED(trMark("UPCOMING")), LIVE(trMark("LIVE")), FINAL(trMark("FINAL")), DELAYED(trMark("DELAYED")),
+    POSTPONED(trMark("POSTPONED")), CANCELED(trMark("CANCELED"));
+
+    val pill: String get() = tr(english)
 
     val isScheduleChange: Boolean get() = this == DELAYED || this == POSTPONED || this == CANCELED
 

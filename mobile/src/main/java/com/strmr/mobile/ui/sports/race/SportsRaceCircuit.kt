@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports.race
 
+import com.strmr.tv.app.tr
 import com.strmr.mobile.ui.sports.*
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
@@ -62,30 +63,30 @@ import kotlin.math.min
 fun SportsCircuitMap(circuit: SportsCircuit) {
     val outline = remember(circuit) { circuit.outline() } ?: return
     var expanded by remember { mutableStateOf(false) }
-    val length = circuit.referenceLengthMeters.takeIf { it > 0 }?.let { "%.3f km".format(it / 1000.0) }
+    val length = circuit.referenceLengthMeters.takeIf { it > 0 }?.let { tr("%.3f km", it / 1000.0) }
     SportsPanel(title = null) {
         Column(Modifier.padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Eyebrow("Circuit guide")
+            Eyebrow(tr("Circuit guide"))
             Text(circuit.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Text(listOfNotNull(circuit.location.ifEmpty { null }, "Reference layout").joinToString(" · "), fontSize = 12.sp, color = SportsMuted)
+            Text(listOfNotNull(circuit.location.ifEmpty { null }, tr("Reference layout")).joinToString(" · "), fontSize = 12.sp, color = SportsMuted)
             Box {
                 CircuitOutline(outline, Modifier.fillMaxWidth().height(140.dp))
-                Text("N ↑", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = SportsMuted, modifier = Modifier.align(Alignment.TopEnd))
+                Text(tr("N ↑"), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = SportsMuted, modifier = Modifier.align(Alignment.TopEnd))
             }
-            length?.let { Text("$it · Reference length", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+            length?.let { Text(tr("%s · Reference length", it), fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
             Text(
-                "Community reference geometry. This event's configuration may differ. Live car positions and telemetry are not connected.",
+                tr("Community reference geometry. This event's configuration may differ. Live car positions and telemetry are not connected."),
                 fontSize = 11.sp, color = SportsMuted,
             )
             if (circuit.attribution.isNotEmpty()) Text(circuit.attribution, fontSize = 10.sp, color = SportsMuted)
-            OutlinedButton(onClick = { expanded = true }) { Text("Expand Map") }
+            OutlinedButton(onClick = { expanded = true }) { Text(tr("Expand Map")) }
         }
     }
     if (expanded) {
         MapDialog(
             title = circuit.name,
-            subtitle = listOfNotNull(circuit.location.ifEmpty { null }, "North is up", length?.let { "$it reference length" }).joinToString(" · "),
-            note = "Reference layout; event configuration may differ. No live positions, sector boundaries or corner labels are supplied.",
+            subtitle = listOfNotNull(circuit.location.ifEmpty { null }, tr("North is up"), length?.let { tr("%s reference length", it) }).joinToString(" · "),
+            note = tr("Reference layout; event configuration may differ. No live positions, sector boundaries or corner labels are supplied."),
             onClose = { expanded = false },
         ) { CircuitOutline(outline, Modifier.fillMaxWidth().weight(1f)) }
     }
@@ -102,7 +103,7 @@ internal fun MapDialog(title: String, subtitle: String, note: String, onClose: (
             Text(subtitle, color = SportsMuted)
             map()
             Text(note, fontSize = 12.sp, color = SportsMuted)
-            Button(onClick = onClose, modifier = Modifier.focusRequester(close)) { Text("Close Map") }
+            Button(onClick = onClose, modifier = Modifier.focusRequester(close)) { Text(tr("Close Map")) }
         }
     }
 }
@@ -137,8 +138,8 @@ fun SportsMotoGPGuide(guide: SportsMotoGPEnrichment?, failed: Boolean, venue: St
     var expanded by remember { mutableStateOf(false) }
     if (guide == null) {
         SportsNotice(
-            if (failed) "Circuit guide unavailable" else "Loading circuit guide",
-            if (failed) "Session results remain available. Try the circuit guide again." else "Fetching the organizer's circuit information.",
+            if (failed) tr("Circuit guide unavailable") else tr("Loading circuit guide"),
+            if (failed) tr("Session results remain available. Try the circuit guide again.") else tr("Fetching the organizer's circuit information."),
             loading = !failed, onRetry = onRetry.takeIf { failed },
         )
         return
@@ -147,43 +148,43 @@ fun SportsMotoGPGuide(guide: SportsMotoGPEnrichment?, failed: Boolean, venue: St
     val map = circuit?.mapUrl?.takeIf { it.startsWith("https://") }
     SportsPanel(title = null) {
         Column(Modifier.padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Eyebrow("Organizer guide")
-            Text(circuit?.name ?: venue ?: "Circuit guide", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Text(listOfNotNull(guide.season?.let { "$it event" }, "Official static diagram").joinToString(" · "), fontSize = 12.sp, color = SportsMuted)
-            if (guide.stale) Text("Updates delayed · Showing the last verified guide.", fontSize = 12.sp, color = SportsMuted)
+            Eyebrow(tr("Organizer guide"))
+            Text(circuit?.name ?: venue ?: tr("Circuit guide"), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text(listOfNotNull(guide.season?.let { tr("%d event", it) }, tr("Official static diagram")).joinToString(" · "), fontSize = 12.sp, color = SportsMuted)
+            if (guide.stale) Text(tr("Updates delayed · Showing the last verified guide."), fontSize = 12.sp, color = SportsMuted)
             if (map != null) {
                 SubcomposeAsyncImage(
-                    model = map, contentDescription = "Circuit map", contentScale = ContentScale.Fit,
-                    error = { Text("Guide image unavailable", fontSize = 12.sp, color = SportsMuted) },
+                    model = map, contentDescription = tr("Circuit map"), contentScale = ContentScale.Fit,
+                    error = { Text(tr("Guide image unavailable"), fontSize = 12.sp, color = SportsMuted) },
                     modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF151518)),
                 )
             } else {
-                Text(guide.reason ?: "An inline diagram is not available for this selection.", fontSize = 12.sp, color = SportsMuted)
+                Text(guide.reason ?: tr("An inline diagram is not available for this selection."), fontSize = 12.sp, color = SportsMuted)
             }
             if (circuit != null) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     listOfNotNull(
-                        circuit.lengthMeters?.let { "%.3f km".format(it / 1000.0) },
-                        circuit.leftCorners?.let { "$it left corners" },
-                        circuit.rightCorners?.let { "$it right corners" },
-                        circuit.longestStraightMeters?.let { "$it m longest straight" },
+                        circuit.lengthMeters?.let { tr("%.3f km", it / 1000.0) },
+                        circuit.leftCorners?.let { tr("%d left corners", it) },
+                        circuit.rightCorners?.let { tr("%d right corners", it) },
+                        circuit.longestStraightMeters?.let { tr("%d m longest straight", it) },
                     ).forEach { Text(it, fontSize = 13.sp) }
                 }
             }
-            if (map != null) Text("Published circuit guide · No live positions", fontSize = 11.sp, color = SportsMuted)
-            if (map != null) OutlinedButton(onClick = { expanded = true }) { Text("Expand Map") }
-            if (guide.state != "available") OutlinedButton(onClick = onRetry) { Text("Retry Guide") }
+            if (map != null) Text(tr("Published circuit guide · No live positions"), fontSize = 11.sp, color = SportsMuted)
+            if (map != null) OutlinedButton(onClick = { expanded = true }) { Text(tr("Expand Map")) }
+            if (guide.state != "available") OutlinedButton(onClick = onRetry) { Text(tr("Retry Guide")) }
         }
     }
     if (expanded && map != null) {
         MapDialog(
-            title = circuit?.name ?: venue ?: "Circuit guide",
-            subtitle = listOfNotNull(guide.season?.let { "$it event" }, "Official static diagram").joinToString(" · "),
-            note = "Published circuit guide · No live positions",
+            title = circuit?.name ?: venue ?: tr("Circuit guide"),
+            subtitle = listOfNotNull(guide.season?.let { tr("%d event", it) }, tr("Official static diagram")).joinToString(" · "),
+            note = tr("Published circuit guide · No live positions"),
             onClose = { expanded = false },
         ) {
             SubcomposeAsyncImage(
-                model = map, contentDescription = "Circuit map", contentScale = ContentScale.Fit,
+                model = map, contentDescription = tr("Circuit map"), contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(8.dp)).background(Color(0xFF151518)),
             )
         }

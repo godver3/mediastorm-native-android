@@ -40,6 +40,7 @@ import com.strmr.tv.api.Episode
 import com.strmr.tv.api.Season
 import com.strmr.tv.api.WatchedScope
 import com.strmr.tv.api.setWatched
+import com.strmr.tv.app.tr
 import com.strmr.tv.library.TitleActions
 import com.strmr.tv.ui.details.DetailsModel
 import kotlinx.coroutines.launch
@@ -99,7 +100,7 @@ fun WatchStateSheet(model: DetailsModel, episode: Episode?, onDismiss: () -> Uni
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState()) {
         LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding()) {
-            item { SheetHeader("Watch State", model.target.name, null) }
+            item { SheetHeader(tr("Watch State"), model.target.name, null) }
             error?.let { item { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 24.dp, vertical = 6.dp)) } }
             if (model.seasons.isEmpty()) {
                 item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
@@ -108,22 +109,22 @@ fun WatchStateSheet(model: DetailsModel, episode: Episode?, onDismiss: () -> Uni
             episode?.let { ep ->
                 val watched = model.isWatched(ep)
                 section("${ep.code} · ${ep.name}")
-                item { Choice(if (watched) "Mark as Unwatched" else "Mark as Watched") { apply(!watched, listOf(ep), null, close = true) } }
+                item { Choice(if (watched) tr("Mark as Unwatched") else tr("Mark as Watched")) { apply(!watched, listOf(ep), null, close = true) } }
             }
             val allAired = ordered.flatMap { aired[it.number].orEmpty() }
             val all = ordered.flatMap { it.episodes }
-            section("All Episodes")
-            item { Choice("Mark All ${allAired.size} as Watched", enabled = allAired.isNotEmpty()) { confirmAll(true, allAired, WatchedScope.SHOW) } }
+            section(tr("All Episodes"))
+            item { Choice(tr("Mark All %d as Watched", allAired.size), enabled = allAired.isNotEmpty()) { confirmAll(true, allAired, WatchedScope.SHOW) } }
             if (latest != null) {
                 val restAired = rest.flatMap { aired[it.number].orEmpty() }
-                item { Choice("All Except Season $latest as Watched", enabled = restAired.isNotEmpty()) { confirmAll(true, restAired, null, exceptSeason = latest) } }
+                item { Choice(tr("All Except Season %d as Watched", latest), enabled = restAired.isNotEmpty()) { confirmAll(true, restAired, null, exceptSeason = latest) } }
             }
-            item { Choice("Mark All ${all.size} as Unwatched", enabled = all.isNotEmpty()) { confirmAll(false, all, WatchedScope.SHOW) } }
+            item { Choice(tr("Mark All %d as Unwatched", all.size), enabled = all.isNotEmpty()) { confirmAll(false, all, WatchedScope.SHOW) } }
             if (latest != null) {
                 val restAll = rest.flatMap { it.episodes }
-                item { Choice("All Except Season $latest as Unwatched", enabled = restAll.isNotEmpty()) { confirmAll(false, restAll, null, exceptSeason = latest) } }
+                item { Choice(tr("All Except Season %d as Unwatched", latest), enabled = restAll.isNotEmpty()) { confirmAll(false, restAll, null, exceptSeason = latest) } }
             }
-            section("Seasons")
+            section(tr("Seasons"))
             // Keyed by number: a season's ID can be empty, and a repeated key crashes the list.
             ordered.forEach { season ->
                 item(key = "season-${season.number}") {
@@ -144,7 +145,7 @@ fun WatchStateSheet(model: DetailsModel, episode: Episode?, onDismiss: () -> Uni
             title = { Text(prompt.title) },
             text = { Text(prompt.message) },
             confirmButton = { TextButton(onClick = { pending = null; run() }) { Text(prompt.confirm) } },
-            dismissButton = { TextButton(onClick = { pending = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { pending = null }) { Text(tr("Cancel")) } },
         )
     }
 }
@@ -176,9 +177,9 @@ private fun SeasonToggle(season: Season, aired: List<Episode>, isWatched: (Episo
     ListItem(
         headlineContent = { Text(seasonName(season.number)) },
         supportingContent = if (watchedCount in 1 until season.episodes.size) {
-            { Text("$watchedCount of ${season.episodes.size} watched") }
+            { Text(tr("%d of %d watched", watchedCount, season.episodes.size)) }
         } else null,
-        trailingContent = if (complete) { { Icon(Icons.Filled.Check, contentDescription = "Watched", tint = Accent) } } else null,
+        trailingContent = if (complete) { { Icon(Icons.Filled.Check, contentDescription = tr("Watched"), tint = Accent) } } else null,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(enabled = aired.isNotEmpty() || watchedCount > 0) {
             if (complete) apply(false, season.episodes) else apply(true, aired)
@@ -187,4 +188,4 @@ private fun SeasonToggle(season: Season, aired: List<Episode>, isWatched: (Episo
 }
 
 /** "Season 2", or "Specials" for season 0. */
-fun seasonName(number: Int) = if (number == 0) "Specials" else "Season $number"
+fun seasonName(number: Int) = if (number == 0) tr("Specials") else tr("Season %d", number)

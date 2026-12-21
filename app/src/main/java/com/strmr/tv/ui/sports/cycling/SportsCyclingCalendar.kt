@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports.cycling
 
+import com.strmr.tv.app.trMark
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,11 +52,13 @@ import com.strmr.tv.ui.sports.game.SportsChipRow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
 
 /** A calendar filter's choices: id to label. */
-private val DATES = listOf("all" to "All Dates", "current" to "Current Race Dates", "upcoming" to "Upcoming Races", "past" to "Past Race Dates")
-private val CATEGORIES = listOf("all" to "All Road Cycling", "men" to "Men's Races", "women" to "Women's Races")
-private val FORMATS = listOf("all" to "All Formats", "stage-race" to "Stage Races", "one-day" to "One-Day Races")
+private val DATES = listOf("all" to trMark("All Dates"), "current" to trMark("Current Race Dates"), "upcoming" to trMark("Upcoming Races"), "past" to trMark("Past Race Dates"))
+private val CATEGORIES = listOf("all" to trMark("All Road Cycling"), "men" to trMark("Men's Races"), "women" to trMark("Women's Races"))
+private val FORMATS = listOf("all" to trMark("All Formats"), "stage-race" to trMark("Stage Races"), "one-day" to trMark("One-Day Races"))
 
 /**
  * Cycling's Competition Details (Expo `SportsCyclingHub`): the organizers' race calendar, current
@@ -96,46 +100,46 @@ fun SportsCyclingCalendar() {
     }.sortedWith(SportsCycling.calendarOrder(today).thenBy { if (it.followId in followed) 0 else 1 })
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        SportsBrowseHeading("ROAD CYCLING / STAGE ATLAS", "The Race Calendar",
-                            "Grand Tours, stage races and one-day classics. Published results, routes and standings.")
+        SportsBrowseHeading(tr("ROAD CYCLING / STAGE ATLAS"), tr("The Race Calendar"),
+                            tr("Grand Tours, stage races and one-day classics. Published results, routes and standings."))
         SportsChipRow(null) {
             listOf(DATES to dates, CATEGORIES to category, FORMATS to format).forEach { (choices, value) ->
                 OutlinedButton(onClick = { picking = choices }) {
-                    Text(choices.first { it.first == value }.second)
+                    Text(tr(choices.first { it.first == value }.second))
                     Icon(Icons.Filled.ArrowDropDown, contentDescription = null, modifier = Modifier.size(20.dp))
                 }
             }
-            FilterChip(selected = favorites, onClick = { favorites = !favorites }) { Text("My Favorites") }
+            FilterChip(selected = favorites, onClick = { favorites = !favorites }) { Text(tr("My Favorites")) }
         }
-        Text("Current dates first, then upcoming races and recent history. Dates do not indicate live coverage.", fontSize = 13.sp, color = SportsMuted)
+        Text(tr("Current dates first, then upcoming races and recent history. Dates do not indicate live coverage."), fontSize = 13.sp, color = SportsMuted)
         if (failed || feed?.delayed == true) {
-            SportsNotice("Cycling updates delayed", "Some cycling updates are unavailable. Displayed races may be from an earlier update.",
+            SportsNotice(tr("Cycling updates delayed"), tr("Some cycling updates are unavailable. Displayed races may be from an earlier update."),
                          onRetry = { retries++ })
         }
-        if (feed == null && !failed) SportsNotice("Loading cycling coverage", "Fetching the organizers' calendars.", loading = true)
+        if (feed == null && !failed) SportsNotice(tr("Loading cycling coverage"), tr("Fetching the organizers' calendars."), loading = true)
         if (feed?.state == "unsupported" || feed?.state == "pending") {
-            SportsNotice("Cycling results are not connected yet",
-                         "Race schedules, stage results and overall standings will appear here when coverage is connected.")
+            SportsNotice(tr("Cycling results are not connected yet"),
+                         tr("Race schedules, stage results and overall standings will appear here when coverage is connected."))
         }
         coverageLine(feed)?.let { Text(it, fontSize = 13.sp, color = SportsMuted) }
         races.take(shown).forEach { RaceRow(it, today) }
         if (races.size > shown) {
-            OutlinedButton(onClick = { shown += 24 }) { Text("Show More Races (${minOf(shown, races.size)} of ${races.size})") }
+            OutlinedButton(onClick = { shown += 24 }) { Text(tr("Show More Races (%d of %d)", minOf(shown, races.size), races.size)) }
         }
         if (feed != null && feed!!.races.isNotEmpty() && races.isEmpty()) {
-            Text(if (favorites) "No favorite races match. Follow a race in Customize Sports, or show all cycling."
-                 else "No races returned for this selection.", fontSize = 13.sp, color = SportsMuted)
+            Text(if (favorites) tr("No favorite races match. Follow a race in Customize Sports, or show all cycling.")
+                 else tr("No races returned for this selection."), fontSize = 13.sp, color = SportsMuted)
         }
         if (feed?.races?.isNotEmpty() == true) {
-            Text("Organizer schedules and published results · Grand Tours, stage races and spring classics. Live timing is not connected.",
+            Text(tr("Organizer schedules and published results · Grand Tours, stage races and spring classics. Live timing is not connected."),
                  fontSize = 12.sp, color = SportsMuted)
         }
     }
     picking?.let { choices ->
         val current = when (choices) { DATES -> dates; CATEGORIES -> category; else -> format }
         PickerDialog(
-            title = when (choices) { DATES -> "Race Dates"; CATEGORIES -> "Category"; else -> "Format" },
-            options = choices.map { it.second }, selected = choices.indexOfFirst { it.first == current },
+            title = when (choices) { DATES -> tr("Race Dates"); CATEGORIES -> tr("Category"); else -> tr("Format") },
+            options = choices.map { tr(it.second) }, selected = choices.indexOfFirst { it.first == current },
             onPick = { i ->
                 val id = choices[i].first
                 when (choices) { DATES -> dates = id; CATEGORIES -> category = id; else -> format = id }
@@ -147,7 +151,7 @@ fun SportsCyclingCalendar() {
 }
 
 private fun coverageLine(feed: SportsCyclingFeed?): String? = feed?.coverage?.filter { it.state != "available" }
-    ?.joinToString(" · ") { "${it.name}: ${if (it.state == "stale") "updates delayed" else "unavailable"}" }?.ifEmpty { null }
+    ?.joinToString(" · ") { if (it.state == "stale") tr("%s: updates delayed", it.name) else tr("%s: unavailable", it.name) }?.ifEmpty { null }
 
 /**
  * A race of the calendar (Expo's race card): when it runs and for whom, a date stamp beside the
@@ -164,14 +168,14 @@ private fun RaceRow(race: SportsCyclingRace, today: String) {
     SportsPanel(title = null) {
     SportsReadout(onClick = { navigator.open(Page.SportsCycling(race.id)) }) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(SportsCycling.period(race, today).eyebrow + if (race.category == "unknown") "ROAD RACE" else race.category.uppercase(),
+            Text(SportsCycling.period(race, today).eyebrow + if (race.category == "unknown") tr("ROAD RACE") else race.category.uppercase(),
                  fontSize = 12.sp, color = SportsMuted, letterSpacing = 1.sp)
-            if (race.captured) Text("CAPTURED RESULTS", fontSize = 12.sp, color = Accent)
+            if (race.captured) Text(tr("CAPTURED RESULTS"), fontSize = 12.sp, color = Accent)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (start != null) {
                 Column(Modifier.width(56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(start.month.name.take(3), fontSize = 11.sp, color = SportsMuted)
+                    Text(start.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()).uppercase(Locale.getDefault()), fontSize = 11.sp, color = SportsMuted)
                     Text("${start.dayOfMonth}", fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     Text("${start.year}", fontSize = 11.sp, color = SportsMuted)
                 }
@@ -183,13 +187,14 @@ private fun RaceRow(race: SportsCyclingRace, today: String) {
         }
         if (stage != null) StageStrip(stage)
         if (winner != null) {
-            Text(if (race.oneDay) "RACE WINNER" else "${stage.name.uppercase()} WINNER", fontSize = 11.sp, color = SportsMuted, letterSpacing = 1.sp)
+            Text(if (race.oneDay) tr("RACE WINNER") else tr("%s WINNER", stage.name.uppercase()), fontSize = 11.sp, color = SportsMuted, letterSpacing = 1.sp)
             Text(winner.name, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             listOfNotNull(winner.team, winner.time).joinToString(" · ").ifEmpty { null }?.let { Text(it, fontSize = 13.sp, color = SportsMuted) }
         }
         Text(
-            if (race.scheduleOnly) "Published schedule · Find streams →"
-            else "${if (race.oneDay) "One-day race" else "${race.stages.size} stages available"} · View results & route guides →",
+            if (race.scheduleOnly) tr("Published schedule · Find streams →")
+            else if (race.oneDay) tr("One-day race · View results & route guides →")
+            else tr("%d stages available · View results & route guides →", race.stages.size),
             fontSize = 13.sp, color = Accent,
         )
     }
@@ -211,11 +216,11 @@ private fun StageStrip(stage: com.strmr.tv.sports.SportsCyclingStage) {
         }
         Text(
             when {
-                stage.cancelled -> "Stage cancelled"
-                stage.results.state == "available" -> "Results available"
-                stage.results.state == "stale" -> "Saved results"
-                stage.status == "scheduled" -> "Scheduled"
-                else -> "View stage coverage"
+                stage.cancelled -> tr("Stage cancelled")
+                stage.results.state == "available" -> tr("Results available")
+                stage.results.state == "stale" -> tr("Saved results")
+                stage.status == "scheduled" -> tr("Scheduled")
+                else -> tr("View stage coverage")
             },
             fontSize = 12.sp, color = ink,
         )

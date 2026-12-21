@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.strmr.tv.app.tr
 import com.strmr.tv.library.CustomListsStore
 import com.strmr.tv.library.WatchlistStore
 import com.strmr.tv.ui.AppIcons
@@ -68,7 +69,7 @@ fun PrimaryActions(state: DetailsPageState) {
                 modifier = Modifier.weight(1f).height(48.dp),
             ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                Text(primary?.label ?: "Play", Modifier.padding(start = ButtonDefaults.IconSpacing), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(primary?.label ?: tr("Play"), Modifier.padding(start = ButtonDefaults.IconSpacing), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             // Quality: the device's preset, beside Play unless moved to More.
             if (model.quality.visible && QualityPresetPicks.besidePlay()) {
@@ -77,14 +78,14 @@ fun PrimaryActions(state: DetailsPageState) {
                     contentPadding = PaddingValues(start = 14.dp, end = 8.dp),
                     modifier = Modifier.widthIn(max = 140.dp).height(48.dp),
                 ) {
-                    Text(model.quality.activeName ?: "Quality", maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text(model.quality.activeName ?: tr("Quality"), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     Icon(Icons.Filled.ArrowDropDown, contentDescription = model.quality.label)
                 }
             }
             if (resuming) {
                 FilledTonalButton(onClick = state::startOver, modifier = Modifier.width(150.dp).height(48.dp)) {
                     Icon(Icons.Outlined.Replay, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Text("Start Over", Modifier.padding(start = ButtonDefaults.IconSpacing), maxLines = 1)
+                    Text(tr("Start Over"), Modifier.padding(start = ButtonDefaults.IconSpacing), maxLines = 1)
                 }
             }
         }
@@ -96,7 +97,7 @@ fun PrimaryActions(state: DetailsPageState) {
                     modifier = Modifier.weight(1f),
                     drawStopIndicator = {},
                 ) }
-                Text("From ${start.label}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("From %s", start.label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -114,17 +115,17 @@ fun SecondaryActions(state: DetailsPageState, trailer: TrailerController, extras
     val scope = rememberCoroutineScope()
     var watchlistBusy by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
-        DetailsActionItem("Sources", Icons.Outlined.Search, enabled = target.isMovie || state.activeEpisode != null) {
+        DetailsActionItem(tr("Sources"), Icons.Outlined.Search, enabled = target.isMovie || state.activeEpisode != null) {
             state.sourcesFor = EpisodeTarget(state.activeEpisode)
         }
         if (model.libraryVersions(state.activeEpisode).isNotEmpty()) {
-            DetailsActionItem("Versions", Icons.Outlined.Storage) { state.versionsFor = EpisodeTarget(state.activeEpisode) }
+            DetailsActionItem(tr("Versions"), Icons.Outlined.Storage) { state.versionsFor = EpisodeTarget(state.activeEpisode) }
         }
         if (trailer.available) {
-            DetailsActionItem("Trailer", Icons.Outlined.Movie, busy = trailer.preparingFullScreen) { trailer.buttonPressed(target.name) }
+            DetailsActionItem(tr("Trailer"), Icons.Outlined.Movie, busy = trailer.preparingFullScreen) { trailer.buttonPressed(target.name) }
         }
         val inList = WatchlistStore.contains(target, model.serverInWatchlist)
-        DetailsActionItem(if (inList) "Saved" else "Watchlist", if (inList) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder) {
+        DetailsActionItem(if (inList) tr("Saved") else tr("Watchlist"), if (inList) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder) {
             if (!watchlistBusy) {
                 watchlistBusy = true
                 scope.launch {
@@ -133,10 +134,10 @@ fun SecondaryActions(state: DetailsPageState, trailer: TrailerController, extras
                 }
             }
         }
-        DetailsActionItem("Lists", Icons.AutoMirrored.Outlined.PlaylistAdd) { CustomListsStore.picking = target }
+        DetailsActionItem(tr("Lists"), Icons.AutoMirrored.Outlined.PlaylistAdd) { CustomListsStore.picking = target }
         if (target.isMovie) {
             val watched = model.movieWatched == true
-            DetailsActionItem(if (watched) "Watched" else "Unwatched", if (watched) AppIcons.WatchedAll else AppIcons.WatchedNone) {
+            DetailsActionItem(if (watched) tr("Watched") else tr("Unwatched"), if (watched) AppIcons.WatchedAll else AppIcons.WatchedNone) {
                 scope.launch { model.toggleMovieWatched() }
             }
         } else if (model.seasons.isNotEmpty()) {
@@ -145,7 +146,7 @@ fun SecondaryActions(state: DetailsPageState, trailer: TrailerController, extras
                 DetailsModel.WatchState.PARTIAL -> AppIcons.WatchedPartial
                 DetailsModel.WatchState.COMPLETE -> AppIcons.WatchedAll
             }
-            DetailsActionItem("Watched", icon) { state.watchState = true }
+            DetailsActionItem(tr("Watched"), icon) { state.watchState = true }
         }
         DetailsExtras.providers.forEach { it.run { Actions(extras) } }
     }

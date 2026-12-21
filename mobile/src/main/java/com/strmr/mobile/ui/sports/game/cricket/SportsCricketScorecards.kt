@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.cricket
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.cricket.*
@@ -37,7 +38,7 @@ fun SportsCricketScorecards(page: SportsGamePage) {
     val cards = if (page.lifecycle == SportsLifecycle.SCHEDULED) emptyList() else page.detail.cricketScorecards
     val (innings, highlights) = SportsCricket.highlights(page)
     if (highlights.isNotEmpty()) {
-        SportsPanel("Reported Innings $innings Highlights") {
+        SportsPanel(tr("Reported Innings %d Highlights", innings)) {
             highlights.forEach { entry ->
                 SportsReadout {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -51,14 +52,14 @@ fun SportsCricketScorecards(page: SportsGamePage) {
         }
     }
     if (cards.isNotEmpty()) {
-        Text("Reported player scorecards · Available innings only", fontSize = 12.sp, color = SportsMuted, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(tr("Reported player scorecards · Available innings only"), fontSize = 12.sp, color = SportsMuted, modifier = Modifier.padding(horizontal = 4.dp))
     }
     cards.forEach { card ->
-        val side = if (card.kind == SportsCricketScorecard.Kind.BATTING) "Batting" else "Bowling"
-        val note = listOfNotNull("Match innings ${card.innings}", if (page.isStale()) "Last reported" else null).joinToString(" · ")
-        SportsPanel("${card.teamName} · $side", note = note) {
+        val batting = card.kind == SportsCricketScorecard.Kind.BATTING
+        val note = listOfNotNull(tr("Match innings %d", card.innings), if (page.isStale()) tr("Last reported") else null).joinToString(" · ")
+        SportsPanel(if (batting) tr("%s · Batting", card.teamName) else tr("%s · Bowling", card.teamName), note = note) {
             card.players.forEach { Player(it) }
-            card.extras?.let { Text("Extras $it", fontSize = 12.sp, color = SportsMuted, modifier = Modifier.padding(horizontal = 10.dp)) }
+            card.extras?.let { Text(tr("Extras %s", it), fontSize = 12.sp, color = SportsMuted, modifier = Modifier.padding(horizontal = 10.dp)) }
         }
     }
 }

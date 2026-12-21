@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.calendar
 
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trKey
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
@@ -60,7 +62,7 @@ fun CalendarDetailPanel(detail: CalendarItemDetail?, loading: Boolean, modifier:
         if (detail == null) {
             Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (loading) Spinner()
-                Text("Select a release to preview its details.", color = SecondaryText, fontSize = 12.sp)
+                Text(tr("Select a release to preview its details."), color = SecondaryText, fontSize = 12.sp)
             }
             return@Box
         }
@@ -100,7 +102,7 @@ fun CalendarDetailPanel(detail: CalendarItemDetail?, loading: Boolean, modifier:
                 if (cast.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Box(Modifier.fillMaxWidth().height(0.5.dp).background(Divider))
-                        Text("Cast", color = PrimaryText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(trKey("cast.people", "Cast"), color = PrimaryText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         Text(cast, color = SecondaryText, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }

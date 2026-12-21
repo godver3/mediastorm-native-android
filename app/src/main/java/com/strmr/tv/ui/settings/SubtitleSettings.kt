@@ -33,6 +33,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.playbackSettings
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.SubtitleStyle
 import com.strmr.tv.player.SubtitleStyle.Overrides
 import com.strmr.tv.player.SubtitleStyleStore
@@ -68,13 +69,13 @@ fun SubtitleSettings() {
         ListItem(
             selected = false,
             onClick = {
-                picking = Picking(title, listOf("Default (${name(serverValue)})") + all.map(name),
+                picking = Picking(title, listOf(tr("Default (%s)", name(serverValue))) + all.map(name),
                                   override?.let { all.indexOf(it) + 1 } ?: 0) { i ->
                     store.update { write(it, if (i == 0) null else all[i - 1]) }
                 }
             },
             headlineContent = { Text(title) },
-            supportingContent = { Text(override?.let(name) ?: "Default (${name(serverValue)})") },
+            supportingContent = { Text(override?.let(name) ?: tr("Default (%s)", name(serverValue))) },
             modifier = modifier,
         )
     }
@@ -89,60 +90,60 @@ fun SubtitleSettings() {
                 contentPadding = PaddingValues(vertical = 36.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                item { Text("Subtitle Style", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
-                item { Header("Text") }
+                item { Text(tr("Subtitle Style"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
+                item { Header(tr("Text")) }
                 item {
-                    Choice("Size", o.size, server.size, SubtitleStyle.sizes, SubtitleStyle::sizeName, Modifier.focusRequester(first)) { s, v ->
+                    Choice(tr("Size"), o.size, server.size, SubtitleStyle.sizes, SubtitleStyle::sizeName, Modifier.focusRequester(first)) { s, v ->
                         s.copy(size = v)
                     }
                 }
-                item { Choice("Colour", o.textColor, server.textColor, colors, SubtitleStyle::colorName) { s, v -> s.copy(textColor = v) } }
+                item { Choice(tr("Colour"), o.textColor, server.textColor, colors, SubtitleStyle::colorName) { s, v -> s.copy(textColor = v) } }
                 item {
-                    Choice("Opacity", o.textOpacity, server.textOpacity, SubtitleStyle.opacities, SubtitleStyle::percent) { s, v ->
+                    Choice(tr("Opacity"), o.textOpacity, server.textOpacity, SubtitleStyle.opacities, SubtitleStyle::percent) { s, v ->
                         s.copy(textOpacity = v)
                     }
                 }
-                item { Choice("Bold", o.bold, server.bold, listOf(true, false), ::onOff) { s, v -> s.copy(bold = v) } }
-                item { Header("Edge") }
-                item { Choice("Style", o.edge, server.edge, SubtitleStyle.Edge.entries, { it.label }) { s, v -> s.copy(edge = v) } }
+                item { Choice(tr("Bold"), o.bold, server.bold, listOf(true, false), ::onOff) { s, v -> s.copy(bold = v) } }
+                item { Header(tr("Edge")) }
+                item { Choice(tr("Style"), o.edge, server.edge, SubtitleStyle.Edge.entries, { it.label }) { s, v -> s.copy(edge = v) } }
                 if (style.edge == SubtitleStyle.Edge.OUTLINE) {
                     item {
-                        Choice("Outline Colour", o.outlineColor, server.outlineColor, colors, SubtitleStyle::colorName) { s, v ->
+                        Choice(tr("Outline Colour"), o.outlineColor, server.outlineColor, colors, SubtitleStyle::colorName) { s, v ->
                             s.copy(outlineColor = v)
                         }
                     }
                     item {
-                        Choice("Outline Width", o.outlineWeight, server.outlineWeight, SubtitleStyle.outlineWeights,
+                        Choice(tr("Outline Width"), o.outlineWeight, server.outlineWeight, SubtitleStyle.outlineWeights,
                                SubtitleStyle::weightName) { s, v -> s.copy(outlineWeight = v) }
                     }
                 }
-                item { Header("Background") }
+                item { Header(tr("Background")) }
                 item {
-                    Choice("Box Opacity", o.backgroundOpacity, server.backgroundOpacity, SubtitleStyle.backgroundOpacities,
+                    Choice(tr("Box Opacity"), o.backgroundOpacity, server.backgroundOpacity, SubtitleStyle.backgroundOpacities,
                            SubtitleStyle::percent) { s, v -> s.copy(backgroundOpacity = v) }
                 }
                 if (style.backgroundOpacity > 0) {
                     item {
-                        Choice("Box Colour", o.backgroundColor, server.backgroundColor, colors, SubtitleStyle::colorName) { s, v ->
+                        Choice(tr("Box Colour"), o.backgroundColor, server.backgroundColor, colors, SubtitleStyle::colorName) { s, v ->
                             s.copy(backgroundColor = v)
                         }
                     }
                 }
-                item { Header("Placement") }
+                item { Header(tr("Placement")) }
                 item {
-                    Choice("Position", o.bottomMargin, server.bottomMargin, SubtitleStyle.margins, SubtitleStyle::marginName) { s, v ->
+                    Choice(tr("Position"), o.bottomMargin, server.bottomMargin, SubtitleStyle.margins, SubtitleStyle::marginName) { s, v ->
                         s.copy(bottomMargin = v)
                     }
                 }
                 item {
                     Text(
-                        "Default follows the server's setting for this device or profile; a choice here applies to this device only. Bitmap subtitles (PGS, DVB, DVD) follow the size.",
+                        tr("Default follows the server's setting for this device or profile; a choice here applies to this device only. Bitmap subtitles (PGS, DVB, DVD) follow the size."),
                         style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.5f),
                         modifier = Modifier.padding(start = 4.dp, top = 4.dp),
                     )
                 }
                 if (!o.isEmpty) {
-                    item { ListItem(selected = false, onClick = { store.reset() }, headlineContent = { Text("Reset All to Default") }) }
+                    item { ListItem(selected = false, onClick = { store.reset() }, headlineContent = { Text(tr("Reset All to Default")) }) }
                 }
             }
         }
@@ -153,7 +154,7 @@ fun SubtitleSettings() {
 /** A 16:9 frame with sample text in the player's subtitle overlay. */
 @Composable
 private fun SubtitlePreview(style: SubtitleStyle, modifier: Modifier) {
-    val sample = remember { listOf(Cue.Builder().setText("The quick brown fox\njumps over the lazy dog.").build()) }
+    val sample = listOf(Cue.Builder().setText(tr("The quick brown fox\njumps over the lazy dog.")).build())
     SubtitleOverlay(
         sample, style, 16f / 9f,
         modifier.aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).background(
@@ -167,4 +168,4 @@ private fun Header(title: String) {
     Text(title, style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(top = 14.dp, start = 4.dp))
 }
 
-private fun onOff(value: Boolean) = if (value) "On" else "Off"
+private fun onOff(value: Boolean) = if (value) tr("On") else tr("Off")

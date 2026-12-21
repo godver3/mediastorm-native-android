@@ -5,6 +5,8 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.ApiJson
 import com.strmr.tv.app.App
 import com.strmr.tv.app.Config
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import com.strmr.tv.auth.ServerAddress
 import java.io.IOException
 import kotlinx.coroutines.async
@@ -26,7 +28,11 @@ data class NetworkSettings(
     val remoteBackendUrl: String = "",
     val source: Source = Source.SERVER,
 ) {
-    enum class Source(val title: String) { DEVICE("This Device"), PROFILE("This Profile"), SERVER("Everyone") }
+    enum class Source(private val english: String) {
+        DEVICE(trMark("This Device")), PROFILE(trMark("This Profile")), SERVER(trMark("Everyone"));
+
+        val title: String get() = tr(english)
+    }
 
     val isConfigured: Boolean get() = homeWifiSsid.isNotEmpty() && (homeBackendUrl.isNotEmpty() || remoteBackendUrl.isNotEmpty())
 
@@ -77,7 +83,7 @@ data class NetworkSettings(
             val d = device.await()
             val p = profile.await()
             val s = server.await()
-            if (d == null && p == null && s == null) throw IOException("The server didn't answer.")
+            if (d == null && p == null && s == null) throw IOException(tr("The server didn't answer."))
             listOf(d to Source.DEVICE, p?.network to Source.PROFILE, s?.network to Source.SERVER).firstNotNullOfOrNull { (f, source) ->
                 val ssid = f?.homeWifiSSID?.trim().orEmpty()
                 if (f == null || ssid.isEmpty()) null

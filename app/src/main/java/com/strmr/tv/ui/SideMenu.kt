@@ -1,5 +1,6 @@
 package com.strmr.tv.ui
 
+import com.strmr.tv.app.tr
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
@@ -165,7 +166,7 @@ private fun NavigationDrawerScope.ProfileEntry(profile: Profile, onClick: () -> 
                 ProfileAvatar(profile, NavigationDrawerItemDefaults.IconSize + 8.dp)
             }
         },
-        supportingContent = { Text("Switch Profile", maxLines = 1) },
+        supportingContent = { Text(tr("Switch Profile"), maxLines = 1) },
         modifier = modifier,
         shape = NavigationDrawerItemDefaults.shape(RoundedCornerShape(50)),
         colors = entryColors(),

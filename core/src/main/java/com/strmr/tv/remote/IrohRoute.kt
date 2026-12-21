@@ -1,5 +1,7 @@
 package com.strmr.tv.remote
 
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import expo.modules.irohbridge.IrohBridgeNative
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -9,10 +11,12 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
 /** How the iroh link reaches the server: straight to it, through a relay, or not known yet. */
-enum class IrohRoute(val label: String) {
-    Direct("Direct"),
-    Relay("Relay"),
-    Detecting("Detecting…");
+enum class IrohRoute(private val english: String) {
+    Direct(trMark("Direct")),
+    Relay(trMark("Relay")),
+    Detecting(trMark("Detecting…"));
+
+    val label: String get() = tr(english)
 
     companion object {
         /**

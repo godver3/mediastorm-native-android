@@ -1,5 +1,6 @@
 package com.strmr.mobile.cast
 
+import com.strmr.tv.app.tr
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -47,7 +48,9 @@ object DlnaSoap {
             val error = tree?.descendants("UPnPError")?.firstOrNull()
             val code = error?.childText("errorCode") ?: "HTTP $status"
             val detail = error?.childText("errorDescription").orEmpty()
-            throw CastException("The TV rejected $action ($code${if (detail.isEmpty()) "" else ": $detail"}).")
+            throw CastException(
+                if (detail.isEmpty()) tr("The TV rejected %s (%s).", action, code) else tr("The TV rejected %s (%s: %s).", action, code, detail),
+            )
         }
         return tree?.descendants("${action}Response")?.firstOrNull() ?: XmlNode("${action}Response", "", emptyList())
     }

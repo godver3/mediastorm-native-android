@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.EpgProgram
 import com.strmr.tv.live.LiveChannel
 import com.strmr.tv.live.LiveStore
@@ -71,14 +72,14 @@ fun LiveProgramSheet(store: LiveStore, target: LiveSheetTarget, now: Long, onDis
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state) {
         LazyColumn(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
             item { Header(store, channel, shown, now) }
-            section("Watch", LiveActions.watch(channel, program, current, now), run)
+            section(tr("Watch"), LiveActions.watch(channel, program, current, now), run)
             if (program == null || program.stopMs > now) {
-                section("Record", LiveActions.record(program, recordTarget, existing, rule, now), run)
+                section(tr("Record"), LiveActions.record(program, recordTarget, existing, rule, now), run)
             }
-            section("Channel", LiveActions.channel(channel, channel.id in store.favorites, channel.id in store.hidden), run)
+            section(tr("Channel"), LiveActions.channel(channel, channel.id in store.favorites, channel.id in store.hidden), run)
             val later = upcoming(store, channel, program, now)
             if (later.isNotEmpty()) {
-                item { SectionTitle("Later on ${channel.name}") }
+                item { SectionTitle(tr("Later on %s", channel.name)) }
                 items(later, key = { it.startMs }) { p ->
                     ListItem(
                         headlineContent = { Text(p.title, maxLines = 1) },
@@ -137,12 +138,12 @@ private fun Header(store: LiveStore, channel: LiveChannel, program: EpgProgram?,
             }
         }
         if (program == null) {
-            Text("No guide information", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("No guide information"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@Column
         }
         Text(program.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (program.isAiring(now)) Pill("LIVE", RecordingRed, Color.White)
+            if (program.isAiring(now)) Pill(tr("LIVE"), RecordingRed, Color.White)
             if (program.isNew) NewTag(prominent = true)
             store.recordings.on(channel, program, now)?.let {
                 RecordingBadge(it)

@@ -10,6 +10,8 @@ import com.strmr.tv.api.DetailsInfoSettings
 import com.strmr.tv.api.DetailsInfoServer
 import com.strmr.tv.api.detailsInfoServer
 import com.strmr.tv.app.App
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import com.strmr.tv.player.WarmPrequeue
 import com.strmr.tv.player.releaseTitle
 
@@ -52,9 +54,12 @@ data class DetailsInfoLine(
  * server), else the server's values, read when a details page or Settings opens. Off until read.
  */
 object DetailsInfo {
-    enum class Option(val key: String, val title: String, val detail: String) {
-        Filename("detailsInfoFilename", "Show Source Filename", "The release Play will use, under the buttons"),
-        Tracks("detailsInfoSelectedTracks", "Show Selected Tracks", "The audio and subtitle tracks Play will use"),
+    enum class Option(val key: String, private val englishTitle: String, private val englishDetail: String) {
+        Filename("detailsInfoFilename", trMark("Show Source Filename"), trMark("The release Play will use, under the buttons")),
+        Tracks("detailsInfoSelectedTracks", trMark("Show Selected Tracks"), trMark("The audio and subtitle tracks Play will use"));
+
+        val title: String get() = tr(englishTitle)
+        val detail: String get() = tr(englishDetail)
     }
 
     private val prefs by lazy { App.context.getSharedPreferences("strmr", Context.MODE_PRIVATE) }

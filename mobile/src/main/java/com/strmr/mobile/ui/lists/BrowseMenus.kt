@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.strmr.mobile.ui.library.rememberLibraryOpener
 import com.strmr.mobile.ui.shell.LocalNavigator
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.HomeLink
 import com.strmr.tv.home.offersRandom
 import com.strmr.tv.home.sorts
@@ -59,12 +60,12 @@ fun BrowseActions(model: ListGridModel) {
             }
         }) {
             if (model.picking) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            else Icon(Icons.Filled.Casino, "Random")
+            else Icon(Icons.Filled.Casino, tr("Random"))
         }
     }
     if (list.sorts.isNotEmpty()) {
         Box {
-            IconButton(onClick = { sorting = true }) { Icon(Icons.AutoMirrored.Filled.Sort, "Sort") }
+            IconButton(onClick = { sorting = true }) { Icon(Icons.AutoMirrored.Filled.Sort, tr("Sort")) }
             DropdownMenu(expanded = sorting, onDismissRequest = { sorting = false }) {
                 SortMenuItems(list, model.options) { sort ->
                     sorting = false
@@ -75,14 +76,14 @@ fun BrowseActions(model: ListGridModel) {
     }
     if (model.manageable) {
         Box {
-            IconButton(onClick = { managing = true }) { Icon(Icons.Filled.MoreVert, "List Actions") }
+            IconButton(onClick = { managing = true }) { Icon(Icons.Filled.MoreVert, tr("List Actions")) }
             DropdownMenu(expanded = managing, onDismissRequest = { managing = false }) {
                 DropdownMenuItem(
-                    text = { Text("Rename…") }, leadingIcon = { Icon(Icons.Filled.Edit, null) },
+                    text = { Text(tr("Rename…")) }, leadingIcon = { Icon(Icons.Filled.Edit, null) },
                     onClick = { managing = false; renaming = true },
                 )
                 DropdownMenuItem(
-                    text = { Text("Delete List…") }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
+                    text = { Text(tr("Delete List…")) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
                     onClick = { managing = false; deleting = true },
                 )
             }
@@ -91,15 +92,15 @@ fun BrowseActions(model: ListGridModel) {
 
     val customId = model.customId
     if (renaming && customId != null) {
-        ListNameDialog("Rename List", confirm = "Rename", initial = model.title, renaming = customId, onDismiss = { renaming = false }) { name ->
+        ListNameDialog(tr("Rename List"), confirm = tr("Rename"), initial = model.title, renaming = customId, onDismiss = { renaming = false }) { name ->
             if (name != model.title) CustomListsStore.rename(customId, name)
         }
     }
     if (deleting && customId != null) {
         AlertDialog(
             onDismissRequest = { deleting = false },
-            title = { Text("Delete “${model.title}”?") },
-            text = { Text("The titles stay in your library; only the list goes.") },
+            title = { Text(tr("Delete “%s”?", model.title)) },
+            text = { Text(tr("The titles stay in your library; only the list goes.")) },
             confirmButton = {
                 TextButton(onClick = {
                     deleting = false
@@ -111,9 +112,9 @@ fun BrowseActions(model: ListGridModel) {
                             model.actionError = e.message
                         }
                     }
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text(tr("Delete"), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { deleting = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { deleting = false }) { Text(tr("Cancel")) } },
         )
     }
 }
@@ -158,12 +159,12 @@ fun ListNameDialog(
             Column {
                 message?.let { Text(it) }
                 OutlinedTextField(
-                    name, { name = it; problem = null }, label = { Text("Name") }, singleLine = true,
+                    name, { name = it; problem = null }, label = { Text(tr("Name")) }, singleLine = true,
                     isError = problem != null, supportingText = problem?.let { { Text(it) } },
                 )
             }
         },
-        confirmButton = { TextButton(onClick = ::submit, enabled = !working) { Text(if (working) "Saving…" else confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = ::submit, enabled = !working) { Text(if (working) tr("Saving…") else confirm) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }

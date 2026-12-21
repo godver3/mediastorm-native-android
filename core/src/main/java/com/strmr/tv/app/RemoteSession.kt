@@ -34,7 +34,7 @@ internal object RemoteSession {
         try {
             AppSession.useServer(RemoteAccess.connect())
         } catch (e: Exception) {
-            AppSession.moveTo(AppSession.Phase.Unavailable(e.message ?: "Couldn't reach the server over remote access."))
+            AppSession.moveTo(AppSession.Phase.Unavailable(e.message ?: tr("Couldn't reach the server over remote access.")))
             return
         }
         if (ApiClient.session != null) AppSession.resumeSession() else AppSession.moveTo(AppSession.Phase.Login)

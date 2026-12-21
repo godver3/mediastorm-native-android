@@ -13,6 +13,7 @@ import com.strmr.tv.api.Trailer
 import com.strmr.tv.api.playbackSettings
 import com.strmr.tv.api.trailerUrl
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.PlaybackCoordinator
 import com.strmr.tv.ui.settings.TrailerSettings
 import kotlinx.coroutines.CoroutineScope
@@ -152,7 +153,7 @@ class TrailerController(private val context: Context, private val scope: Corouti
             // ready, and returns the same file while it is still there.
             val url = ApiClient.trailerUrl(t)
             preparingFullScreen = false
-            if (url != null) PlaybackCoordinator.playTrailer(url, "$titleName · Trailer") else errorMessage = "Unable to play trailer"
+            if (url != null) PlaybackCoordinator.playTrailer(url, tr("%s · Trailer", titleName)) else errorMessage = tr("Unable to play trailer")
         }
     }
 

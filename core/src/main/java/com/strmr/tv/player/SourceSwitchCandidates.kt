@@ -10,6 +10,7 @@ import com.strmr.tv.api.SourceResult
 import com.strmr.tv.api.searchSources
 import com.strmr.tv.api.sourceHealth
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 
 /**
  * Switch Source's list: the title's ranked sources, as the source picker searches them
@@ -38,7 +39,7 @@ class SourceSwitchCandidates(private val controller: PlayerController) {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            error = e.message ?: "Couldn't load sources"
+            error = e.message ?: tr("Couldn't load sources")
             AppLog.w("SourceSwitch", "candidate search failed: ${e.message}")
             return
         }
@@ -59,13 +60,13 @@ class SourceSwitchCandidates(private val controller: PlayerController) {
         return buildList {
             // The playing release heads the list when the search doesn't return it (as Expo keeps it in its candidates).
             if (list != null && list.none { isCurrent(it) } && playing != null) {
-                add(MenuChoice(playing, "Playing", selected = true, onClick = onDone))
+                add(MenuChoice(playing, tr("Playing"), selected = true, onClick = onDone))
             }
             list?.forEach { r ->
                 val current = isCurrent(r)
                 val detail = SourceSwitchRules.detail(r.attributes, r.sizeBytes, r.serviceType, r.indexer, health[r.index]?.state)
                 add(MenuChoice(SourceSwitchRules.releaseName(r.title, r.attributes["raw_title"]),
-                               if (current) "Playing · $detail" else detail, selected = current) {
+                               if (current) tr("Playing · %s", detail) else detail, selected = current) {
                     onDone()
                     if (!current) controller.switchSource(r)
                 })
@@ -77,8 +78,8 @@ class SourceSwitchCandidates(private val controller: PlayerController) {
     val emptyText: String
         get() = when {
             error != null -> error!!
-            results == null -> "Searching sources…"
-            else -> "No other sources found"
+            results == null -> tr("Searching sources…")
+            else -> tr("No other sources found")
         }
 
     private fun isCurrent(r: SourceResult) = SourceSwitchRules.isCurrent(r.title, r.attributes["raw_title"], playing)

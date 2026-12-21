@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.recordings
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.Recording
 import com.strmr.tv.live.RecordingFilter
 import com.strmr.tv.live.RecordingPadding
@@ -18,13 +19,13 @@ object RecordingActions {
      */
     fun of(r: Recording, rule: SeriesRule?): List<RecordingAction> = buildList {
         val recording = RecordingRules.isRecording(r)
-        if (RecordingRules.canPlay(r)) add(RecordingAction(RecordingActionKind.PLAY, if (recording) "Play In Progress" else "Play Recording"))
-        if (RecordingPadding.canAdjust(r)) add(RecordingAction(RecordingActionKind.PADDING, "Adjust Padding"))
+        if (RecordingRules.canPlay(r)) add(RecordingAction(RecordingActionKind.PLAY, if (recording) tr("Play In Progress") else tr("Play Recording")))
+        if (RecordingPadding.canAdjust(r)) add(RecordingAction(RecordingActionKind.PADDING, tr("Adjust Padding")))
         if (RecordingRules.canCancel(r)) {
-            add(RecordingAction(RecordingActionKind.CANCEL, if (recording) "Stop Recording" else "Cancel Scheduled Recording"))
+            add(RecordingAction(RecordingActionKind.CANCEL, if (recording) tr("Stop Recording") else tr("Cancel Scheduled Recording")))
         }
-        if (rule != null) add(RecordingAction(RecordingActionKind.CANCEL_SERIES, "Cancel Series Recording"))
-        if (RecordingRules.canDelete(r)) add(RecordingAction(RecordingActionKind.DELETE, "Delete Recording"))
+        if (rule != null) add(RecordingAction(RecordingActionKind.CANCEL_SERIES, tr("Cancel Series Recording")))
+        if (RecordingRules.canDelete(r)) add(RecordingAction(RecordingActionKind.DELETE, tr("Delete Recording")))
     }
 
     /**

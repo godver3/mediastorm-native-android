@@ -1,5 +1,6 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -259,7 +260,7 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                             // A live channel: what's on after this programme.
                             if (live) controller.liveRetune?.channel?.let { ch ->
                                 LiveLineup.store?.next(ch)?.let {
-                                    Text("Up next · ${epgClock(it.startMs)}  ${it.title}", color = Color.White.copy(alpha = 0.7f),
+                                    Text(tr("Up next · %s  %s", epgClock(it.startMs), it.title), color = Color.White.copy(alpha = 0.7f),
                                          style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
@@ -280,37 +281,37 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
                             // Channel − / + first, as the Expo TV HUD has them; focus stays on them across steps.
                             // Channel keys: Up / Down are the channel buttons, so the row drops them.
                             if (live && LiveLineup.available && !channelKeys) {
-                                TransportButton(AppIcons.ChannelDown, "Channel −", transportFocusable.focusRequester(rowStart)) { controller.stepChannel(-1) }
-                                TransportButton(AppIcons.ChannelUp, "Channel +", transportFocusable) { controller.stepChannel(1) }
+                                TransportButton(AppIcons.ChannelDown, tr("Channel −"), transportFocusable.focusRequester(rowStart)) { controller.stepChannel(-1) }
+                                TransportButton(AppIcons.ChannelUp, tr("Channel +"), transportFocusable) { controller.stepChannel(1) }
                             }
                             if (live && LiveLineup.available) {
-                                TransportButton(AppIcons.ChannelList, "Channels",
+                                TransportButton(AppIcons.ChannelList, tr("Channels"),
                                                 transportFocusable.then(if (channelKeys) Modifier.focusRequester(rowStart) else Modifier)) { menu = Menu.CHANNELS }
                             }
                             // Channel keys: the seek bar is reached from here.
                             if (channelKeys && canSeek) {
-                                TransportButton(AppIcons.Seek, "Seek", transportFocusable) {
+                                TransportButton(AppIcons.Seek, tr("Seek"), transportFocusable) {
                                     seeking = true
                                     runCatching { scrubber.requestFocus() }
                                 }
                             }
-                            MenuButton(Menu.INFO, Icons.Filled.Info, "Info")
-                            MenuButton(Menu.AUDIO, AppIcons.Audio, "Audio")
-                            MenuButton(Menu.SUBTITLES, AppIcons.Subtitles, "Subtitles")
-                            if (!live) MenuButton(Menu.SPEED, AppIcons.Speed, "Playback Speed")
+                            MenuButton(Menu.INFO, Icons.Filled.Info, tr("Info"))
+                            MenuButton(Menu.AUDIO, AppIcons.Audio, tr("Audio"))
+                            MenuButton(Menu.SUBTITLES, AppIcons.Subtitles, tr("Subtitles"))
+                            if (!live) MenuButton(Menu.SPEED, AppIcons.Speed, tr("Playback Speed"))
                             // Not for live TV or trailers: only a resolved title has other sources.
-                            if (switchable) MenuButton(Menu.SOURCES, AppIcons.SwapSource, "Switch Source")
+                            if (switchable) MenuButton(Menu.SOURCES, AppIcons.SwapSource, tr("Switch Source"))
                             // A live channel: this channel and another side by side (the multiscreen).
                             if (live && onAddScreen != null) {
-                                TransportButton(AppIcons.Multiscreen, "Add Screen", transportFocusable) { onAddScreen() }
+                                TransportButton(AppIcons.Multiscreen, tr("Add Screen"), transportFocusable) { onAddScreen() }
                             }
                             // Catch-up: the programme from its start, through the provider's archive.
                             if (showStartOver) {
-                                TransportButton(AppIcons.Restart, "Start Over", transportFocusable) { controller.seekTo(0) }
+                                TransportButton(AppIcons.Restart, tr("Start Over"), transportFocusable) { controller.seekTo(0) }
                             }
                             // Timeshift: back to the live edge from a pause or a seek back.
                             if (showGoLive) {
-                                TransportButton(AppIcons.SkipNext, "Go Live", transportFocusable) { controller.goLive() }
+                                TransportButton(AppIcons.SkipNext, tr("Go Live"), transportFocusable) { controller.goLive() }
                             }
                         }
                     }
@@ -399,7 +400,7 @@ fun PlayerChrome(controller: PlayerController, onExit: () -> Unit, onAddScreen: 
 @Composable
 private fun LiveBadge(modifier: Modifier) {
     Text(
-        "LIVE", fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelLarge,
+        tr("LIVE"), fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelLarge,
         modifier = modifier.focusable().background(Color(0xFFE5332A), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 4.dp),
     )
 }
@@ -413,9 +414,9 @@ private fun ErrorPanel(message: String, onExit: () -> Unit, modifier: Modifier) 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Playback Error", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(tr("Playback Error"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text(message, color = Color.White.copy(alpha = 0.7f))
-        androidx.tv.material3.Button(onClick = onExit, modifier = Modifier.focusRequester(focus)) { Text("Close") }
+        androidx.tv.material3.Button(onClick = onExit, modifier = Modifier.focusRequester(focus)) { Text(tr("Close")) }
     }
 }
 

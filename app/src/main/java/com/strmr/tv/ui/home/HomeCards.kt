@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.home
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -334,10 +335,10 @@ fun ExploreCardView(
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
                     Text("+${explore.moreCount}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 }
-                if (metrics.text.overlays(wide)) CardOverlay("See All", explore.title, if (wide) 8.dp else 5.dp, false, Modifier.align(Alignment.BottomStart))
+                if (metrics.text.overlays(wide)) CardOverlay(tr("See All"), explore.title, if (wide) 8.dp else 5.dp, false, Modifier.align(Alignment.BottomStart))
             }
         }
-        if (showTitle) CardTitle("See All", explore.title)
+        if (showTitle) CardTitle(tr("See All"), explore.title)
     }
 }
 
@@ -345,7 +346,7 @@ fun ExploreCardView(
 @Composable
 fun PlaceholderRow(title: String, failed: Boolean, metrics: CardMetrics, entry: FocusRequester? = null) {
     Column(Modifier.height(metrics.rowHeight)) {
-        Text(if (failed) "$title — couldn't load" else title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+        Text(if (failed) tr("%s — couldn't load", title) else title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
              color = Color.White.copy(alpha = if (failed) 0.5f else 1f), modifier = Modifier.padding(start = ContentMargin))
         Row(Modifier.padding(start = ContentMargin, top = metrics.liftRoom), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             repeat(6) { index ->

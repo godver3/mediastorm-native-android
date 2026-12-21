@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import com.strmr.mobile.connection.ConnectionSelector
 import com.strmr.mobile.connection.WifiSsid
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.launch
 
 /**
@@ -29,18 +30,22 @@ fun WifiPermissionPrompt() {
     if (!wanted) return
     AlertDialog(
         onDismissRequest = { WifiSsid.wantsPermission.value = false },
-        title = { Text("Detect Your Home Wi-Fi?") },
+        title = { Text(tr("Detect Your Home Wi-Fi?")) },
         text = {
-            Text("Your server switches addresses between your home Wi-Fi and elsewhere. Android shows the Wi-Fi's name only " +
-                "to apps with location access; MediaStorm uses it for this alone.")
+            Text(
+                tr(
+                    "Your server switches addresses between your home Wi-Fi and elsewhere. Android shows the Wi-Fi's name only " +
+                        "to apps with location access; MediaStorm uses it for this alone.",
+                ),
+            )
         },
         confirmButton = {
             TextButton(onClick = {
                 WifiSsid.wantsPermission.value = false
                 launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-            }) { Text("Continue") }
+            }) { Text(tr("Continue")) }
         },
-        dismissButton = { TextButton(onClick = { WifiSsid.wantsPermission.value = false }) { Text("Not Now") } },
+        dismissButton = { TextButton(onClick = { WifiSsid.wantsPermission.value = false }) { Text(tr("Not Now")) } },
     )
 }
 

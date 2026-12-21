@@ -1,6 +1,7 @@
 package com.strmr.mobile.cast
 
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
@@ -63,12 +64,12 @@ class DlnaTransport(val renderer: DlnaRenderer) : CastTransport {
     }
 
     override suspend fun seek(seconds: Double) {
-        if (!canSeek) throw CastException("This stream can't seek on this TV.")
+        if (!canSeek) throw CastException(tr("This stream can't seek on this TV."))
         DlnaSoap.call(av, "Seek", listOf(instance, "Unit" to "REL_TIME", "Target" to DlnaSoap.clock(seconds)))
     }
 
     override suspend fun setVolume(volume: Float) {
-        val rc = renderer.renderingControl ?: throw CastException("This TV has no volume control.")
+        val rc = renderer.renderingControl ?: throw CastException(tr("This TV has no volume control."))
         val level = (volume.coerceIn(0f, 1f) * 100).roundToInt()
         DlnaSoap.call(rc, "SetVolume", listOf(instance, "Channel" to "Master", "DesiredVolume" to level.toString()), timeoutMs = 8_000)
         lastVolume = level / 100f

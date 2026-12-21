@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.strmr.mobile.ui.shell.LocalNavigator
 import com.strmr.mobile.ui.shell.PageScaffold
 import com.strmr.mobile.ui.shell.Route
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.Recording
 import com.strmr.tv.live.RecordingFilter
 import com.strmr.tv.player.PlaybackCoordinator
@@ -73,9 +74,9 @@ fun RecordingsScreen(asPage: Boolean) {
     }
 
     PageScaffold(
-        "Recordings", showBack = asPage,
+        tr("Recordings"), showBack = asPage,
         actions = {
-            IconButton(onClick = { navigator.push(Route.RecordingRules) }) { Icon(Icons.Filled.Repeat, "Rules & Buffers") }
+            IconButton(onClick = { navigator.push(Route.RecordingRules) }) { Icon(Icons.Filled.Repeat, tr("Rules & Buffers")) }
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -83,22 +84,22 @@ fun RecordingsScreen(asPage: Boolean) {
             OutlinedTextField(
                 value = state.search,
                 onValueChange = { state.search = it; state.selectedId = null },
-                placeholder = { Text("Search Recordings") },
+                placeholder = { Text(tr("Search Recordings")) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = if (state.search.isNotEmpty()) {
-                    { IconButton(onClick = { state.search = "" }) { Icon(Icons.Filled.Close, "Clear") } }
+                    { IconButton(onClick = { state.search = "" }) { Icon(Icons.Filled.Close, tr("Clear")) } }
                 } else null,
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
             )
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(RecordingFilter.entries) { f ->
-                    Accented { FilterChip(selected = state.filter == f, onClick = { state.filter = f }, label = { Text("${f.label}  ${state.count(f)}") }) }
+                    Accented { FilterChip(selected = state.filter == f, onClick = { state.filter = f }, label = { Text(tr("%s  %d", f.label, state.count(f))) }) }
                 }
                 if (state.channels.size > 1) item { ChannelChip(state) }
             }
             state.error?.let {
-                Text("Unable to refresh recordings: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
+                Text(tr("Unable to refresh recordings: %s", it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
                      modifier = Modifier.padding(horizontal = 16.dp))
             }
             PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = { state.refresh() }, modifier = Modifier.weight(1f)) {
@@ -144,11 +145,11 @@ private fun ChannelChip(state: RecordingsState) {
     Box {
         Accented { FilterChip(
             selected = state.channel != null, onClick = { open = true },
-            label = { Text(state.channel ?: "All Channels") },
+            label = { Text(state.channel ?: tr("All Channels")) },
             trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
         ) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(text = { Text("All Channels") }, onClick = { state.channel = null; open = false })
+            DropdownMenuItem(text = { Text(tr("All Channels")) }, onClick = { state.channel = null; open = false })
             state.channels.forEach { name ->
                 DropdownMenuItem(text = { Text(name) }, onClick = { state.channel = name; state.selectedId = null; open = false })
             }
@@ -164,8 +165,8 @@ private fun Empty(state: RecordingsState) {
             item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 64.dp), horizontalAlignment = Alignment.CenterHorizontally,
                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("No recordings match", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                    TextButton(onClick = { state.clearNarrowing() }) { Text("Clear search and channel") }
+                    Text(tr("No recordings match"), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                    TextButton(onClick = { state.clearNarrowing() }) { Text(tr("Clear search and channel")) }
                 }
             }
         }
@@ -175,10 +176,10 @@ private fun Empty(state: RecordingsState) {
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 64.dp), horizontalAlignment = Alignment.CenterHorizontally,
                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(if (any) "No ${state.filter.label.lowercase()} recordings" else "Your recordings will appear here",
+                Text(if (any) tr("No %s recordings", state.filter.label.lowercase()) else tr("Your recordings will appear here"),
                      style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                Text(if (any) "Choose another filter to browse your library."
-                     else "Long press a channel or a guide programme on Live TV to record it.",
+                Text(if (any) tr("Choose another filter to browse your library.")
+                     else tr("Long press a channel or a guide programme on Live TV to record it."),
                      color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
         }

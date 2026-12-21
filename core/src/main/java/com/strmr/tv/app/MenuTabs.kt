@@ -14,17 +14,19 @@ import kotlinx.serialization.Serializable
  * A tab of the top menu that can be hidden. Home and Settings always show: Home is where the
  * app opens and Settings is where the menu is set.
  */
-enum class MenuTab(val key: String, val label: String) {
-    LIVE("live", "Live"),
+enum class MenuTab(val key: String, private val english: String) {
+    LIVE("live", trMark("Live")),
     /** Live TV recordings, next to Live as in Expo's menu; off unless the profile or this device turns it on. */
-    RECORDINGS("recordings", "Recordings"),
+    RECORDINGS("recordings", trMark("Recordings")),
     /** The Sports hub; off unless the profile or this device turns it on, as in Expo's menu. */
-    SPORTS("sports", "Sports"),
-    WATCHLIST("watchlist", "Watchlist"),
-    LISTS("lists", "Lists"),
+    SPORTS("sports", trMark("Sports")),
+    WATCHLIST("watchlist", trMark("Watchlist")),
+    LISTS("lists", trMark("Lists")),
     /** Off unless the profile or this device turns it on, as in the Expo app. */
-    CALENDAR("calendar", "Calendar"),
-    SEARCH("search", "Search"),
+    CALENDAR("calendar", trMark("Calendar")),
+    SEARCH("search", trMark("Search"));
+
+    val label: String get() = tr(english)
 }
 
 @Serializable private data class DisplayTabs(val navigationTabVisibility: List<String>? = null, val hideTvDrawerRail: Boolean? = null)

@@ -1,5 +1,6 @@
 package com.strmr.mobile.player
 
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
@@ -21,6 +22,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
+import com.strmr.tv.app.AppLanguage
 import com.strmr.mobile.player.ui.PlayerScreen
 import com.strmr.mobile.ui.theme.MediaStormTheme
 import com.strmr.tv.api.ApiClient
@@ -55,6 +57,11 @@ class MobilePlayerActivity : ComponentActivity() {
     private var relaunch = false
 
     private val tablet: Boolean get() = resources.configuration.smallestScreenWidthDp >= 600
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        AppLanguage.attach(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(

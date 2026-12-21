@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.strmr.tv.app.App
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -30,7 +32,11 @@ data class SubtitleStyle(
     /** Distance of the text from the bottom of the video, in 1080p points (tvOS units). */
     val bottomMargin: Double = 110.0,
 ) {
-    enum class Edge(val label: String) { NONE("None"), SHADOW("Drop Shadow"), OUTLINE("Outline") }
+    enum class Edge(private val english: String) {
+        NONE(trMark("None")), SHADOW(trMark("Drop Shadow")), OUTLINE(trMark("Outline"));
+
+        val label: String get() = tr(english)
+    }
 
     /** The server's style: the outline / box map directly; with neither the text keeps a drop shadow. */
     constructor(s: Server) : this(
@@ -111,36 +117,36 @@ data class SubtitleStyle(
         val backgroundOpacities = listOf(0.0, 0.25, 0.5, 0.75, 1.0)
         val outlineWeights = listOf(0.2, 0.35, 0.6)
         val margins = listOf(60.0, 110.0, 200.0, 320.0)
-        val palette = listOf(
-            "White" to "#FFFFFF", "Yellow" to "#FFFF00", "Cyan" to "#00FFFF", "Green" to "#00FF00",
-            "Magenta" to "#FF00FF", "Red" to "#FF0000", "Blue" to "#0000FF", "Grey" to "#808080", "Black" to "#000000",
+        val palette: List<Pair<String, String>> get() = listOf(
+            tr("White") to "#FFFFFF", tr("Yellow") to "#FFFF00", tr("Cyan") to "#00FFFF", tr("Green") to "#00FF00",
+            tr("Magenta") to "#FF00FF", tr("Red") to "#FF0000", tr("Blue") to "#0000FF", tr("Grey") to "#808080", tr("Black") to "#000000",
         )
 
         fun sizeName(size: Double) = when {
-            size < 0.7 -> "Extra Small"
-            size < 0.9 -> "Small"
-            size < 1.1 -> "Medium"
-            size < 1.35 -> "Large"
-            size < 1.75 -> "Extra Large"
-            else -> "Huge"
+            size < 0.7 -> tr("Extra Small")
+            size < 0.9 -> tr("Small")
+            size < 1.1 -> tr("Medium")
+            size < 1.35 -> tr("Large")
+            size < 1.75 -> tr("Extra Large")
+            else -> tr("Huge")
         }
 
         fun marginName(margin: Double) = when {
-            margin < 80 -> "Bottom"
-            margin < 150 -> "Default"
-            margin < 250 -> "Raised"
-            else -> "High"
+            margin < 80 -> tr("Bottom")
+            margin < 150 -> tr("Default")
+            margin < 250 -> tr("Raised")
+            else -> tr("High")
         }
 
         fun weightName(weight: Double) = when {
-            weight < 0.3 -> "Thin"
-            weight < 0.5 -> "Medium"
-            else -> "Thick"
+            weight < 0.3 -> tr("Thin")
+            weight < 0.5 -> tr("Medium")
+            else -> tr("Thick")
         }
 
         fun colorName(hex: String) = palette.firstOrNull { it.second.equals(hex, ignoreCase = true) }?.first ?: hex.uppercase()
 
-        fun percent(value: Double) = if (value <= 0) "Off" else "${Math.round(value * 100)}%"
+        fun percent(value: Double) = if (value <= 0) tr("Off") else "${Math.round(value * 100)}%"
 
         fun isHex(hex: String): Boolean {
             val s = hex.removePrefix("#")

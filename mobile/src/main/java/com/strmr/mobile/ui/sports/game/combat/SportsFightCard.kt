@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.combat
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.combat.*
@@ -42,9 +43,9 @@ import com.strmr.mobile.ui.sports.game.SportsPlayerPortrait
 fun SportsFightCard(page: SportsGamePage, hidden: Boolean) {
     val bouts = page.game.combat?.bouts.orEmpty()
     val navigator = LocalNavigator.current
-    SportsPanel("Fight Card", note = if (bouts.isEmpty()) null else "Provider order · Main card and prelim sections are not supplied.") {
+    SportsPanel(tr("Fight Card"), note = if (bouts.isEmpty()) null else tr("Provider order · Main card and prelim sections are not supplied.")) {
         if (bouts.isEmpty()) {
-            SportsReadout { Text("The provider has not supplied the full fight card.", fontSize = 14.sp, color = SportsMuted) }
+            SportsReadout { Text(tr("The provider has not supplied the full fight card."), fontSize = 14.sp, color = SportsMuted) }
         }
         bouts.forEach { bout ->
             if (bout.id == page.game.id) {
@@ -61,10 +62,10 @@ private fun Bout(bout: SportsCombatBout, hidden: Boolean, viewing: Boolean) {
     val line = listOfNotNull(bout.division, SportsCombatRules.result(bout, hidden)).joinToString(" · ")
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            "${bout.away.name} vs ${bout.home.name}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
+            tr("%s vs %s", bout.away.name, bout.home.name), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
-        if (viewing) Text("Viewing", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = SportsAccent)
+        if (viewing) Text(tr("Viewing"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = SportsAccent)
     }
     if (line.isNotEmpty()) Text(line, fontSize = 12.sp, color = SportsMuted)
 }
@@ -83,7 +84,7 @@ fun SportsCombatHeader(page: SportsGamePage, spoilers: Boolean) {
         page.lifecycle == SportsLifecycle.SCHEDULED -> listOfNotNull(game.combat?.division, SportsGameFormat.detailStatus(page)).joinToString(" · ")
         spoilers -> SportsCombatRules.result(game, hidden = true)
         named -> SportsCombatRules.result(game, hidden = false)
-        else -> game.statusDetail?.ifEmpty { null } ?: "Result not supplied"
+        else -> game.statusDetail?.ifEmpty { null } ?: tr("Result not supplied")
     }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
         if (named) {
@@ -113,7 +114,7 @@ private fun HeaderFighter(page: SportsGamePage, athlete: SportsTeam, trailing: B
                 athlete.name, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 textAlign = if (trailing) TextAlign.Start else TextAlign.End,
             )
-            if (won) Text("WINNER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SportsCombatRules.winner)
+            if (won) Text(tr("WINNER"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SportsCombatRules.winner)
         }
         if (!trailing) SportsPlayerPortrait(athlete.name, SportsCombatRules.portrait(page.game.league, athlete), athlete, 60.dp)
     }

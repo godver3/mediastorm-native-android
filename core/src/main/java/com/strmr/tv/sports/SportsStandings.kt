@@ -1,5 +1,6 @@
 package com.strmr.tv.sports
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.LossyListSerializer
 import kotlinx.serialization.Serializable
@@ -84,17 +85,17 @@ object SportsStandings {
         table.rows.firstOrNull { it.values["rank"] == "1" || it.values["playoffSeed"] == "1" }
 
     /** "LEADING ENTRY · RANK 1" or "… SEED 1". */
-    fun leaderEyebrow(row: SportsTableRow): String = "LEADING ENTRY · ${if (row.values["rank"] == "1") "RANK 1" else "SEED 1"}"
+    fun leaderEyebrow(row: SportsTableRow): String = if (row.values["rank"] == "1") tr("LEADING ENTRY · RANK 1") else tr("LEADING ENTRY · SEED 1")
 
     /** "41 points · 12-3 record": championship points, else table points, and the record. */
     fun leaderSummary(row: SportsTableRow, table: SportsLeagueTable): String = listOfNotNull(
-        row.values["championshipPts"]?.let { "$it points" }
-            ?: row.values["points"]?.takeIf { table.columns.any { c -> c.key == "points" } }?.let { "$it points" },
-        row.values["overall"]?.let { "$it record" },
+        row.values["championshipPts"]?.let { tr("%s points", it) }
+            ?: row.values["points"]?.takeIf { table.columns.any { c -> c.key == "points" } }?.let { tr("%s points", it) },
+        row.values["overall"]?.let { tr("%s record", it) },
     ).joinToString(" · ")
 
     /** The group picker's name: college tables are conferences. */
-    fun groupLabel(league: String): String = if ("college" in league) "Conference" else "Table"
+    fun groupLabel(league: String): String = if ("college" in league) tr("Conference") else tr("Table")
 
     /**
      * A season record for a hub card's side that has none (Expo `participantWithStanding`): the

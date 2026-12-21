@@ -36,6 +36,7 @@ import coil.compose.AsyncImage
 import com.strmr.mobile.ui.shell.LocalNavigator
 import com.strmr.mobile.ui.shell.PageScaffold
 import com.strmr.tv.api.Artwork
+import com.strmr.tv.app.tr
 import com.strmr.tv.watchtogether.WatchLobbyModel
 import com.strmr.tv.watchtogether.WatchRoomStatus
 
@@ -56,7 +57,7 @@ fun WatchRoomScreen(roomId: String, accountInviteId: String?) {
     BackHandler(enabled = room != null && !model.ended) { confirmExit = true }
 
     // The top bar's back arrow behaves as system Back: a running room asks to end or leave first.
-    PageScaffold("Watch Together", showBack = true, onBack = { if (room != null && !model.ended) confirmExit = true else navigator.pop() }) { padding ->
+    PageScaffold(tr("Watch Together"), showBack = true, onBack = { if (room != null && !model.ended) confirmExit = true else navigator.pop() }) { padding ->
         LazyColumn(
             Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = padding.calculateTopPadding() + 8.dp, bottom = 32.dp),
@@ -70,14 +71,14 @@ fun WatchRoomScreen(roomId: String, accountInviteId: String?) {
                         contentDescription = null, contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)),
                     )
-                    Text(room?.title ?: model.accountInvitation?.title ?: "Loading…", style = MaterialTheme.typography.headlineSmall)
+                    Text(room?.title ?: model.accountInvitation?.title ?: tr("Loading…"), style = MaterialTheme.typography.headlineSmall)
                     Text(statusLine(model), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     model.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     Actions(model, onExit = { confirmExit = true }, onClose = { navigator.pop() })
                 }
             }
             if (room != null) {
-                item { SectionTitle("In this room") }
+                item { SectionTitle(tr("In this room")) }
                 items(room.members, key = { it.profileId }) { MemberRow(it) }
             }
             if (model.isHost && !model.ended) hostInvites(model)
@@ -87,10 +88,10 @@ fun WatchRoomScreen(roomId: String, accountInviteId: String?) {
         val host = model.isHost
         AlertDialog(
             onDismissRequest = { confirmExit = false },
-            title = { Text(if (host) "End this room?" else "Leave this room?") },
-            text = { Text(if (host) "Everyone in the room stops watching." else "The others keep watching without you.") },
-            confirmButton = { TextButton(onClick = { confirmExit = false; model.exit() }) { Text(if (host) "End Room" else "Leave Room") } },
-            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("Stay") } },
+            title = { Text(if (host) tr("End this room?") else tr("Leave this room?")) },
+            text = { Text(if (host) tr("Everyone in the room stops watching.") else tr("The others keep watching without you.")) },
+            confirmButton = { TextButton(onClick = { confirmExit = false; model.exit() }) { Text(if (host) tr("End Room") else tr("Leave Room")) } },
+            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text(tr("Stay")) } },
         )
     }
 }
@@ -104,17 +105,17 @@ fun SectionTitle(text: String) {
 
 private fun statusLine(model: WatchLobbyModel): String {
     val room = model.room
-    model.accountInvitation?.let { return "${it.creatorName ?: "Someone"} invited your account. Accept with this profile to join." }
-    room ?: return if (model.busy) "Joining…" else ""
+    model.accountInvitation?.let { return tr("%s invited your account. Accept with this profile to join.", it.creatorName ?: tr("Someone")) }
+    room ?: return if (model.busy) tr("Joining…") else ""
     room.endedMessage?.let { return it }
-    val host = if (model.isHost) "You're the host" else "${room.creatorName} is the host"
+    val host = if (model.isHost) tr("You're the host") else tr("%s is the host", room.creatorName)
     val state = when (room.status) {
-        WatchRoomStatus.LOBBY -> if (model.isHost) "start when everyone's here" else "waiting for the host to start"
-        WatchRoomStatus.PLAYING -> "playing"
-        WatchRoomStatus.PAUSED -> "paused"
+        WatchRoomStatus.LOBBY -> if (model.isHost) tr("start when everyone's here") else tr("waiting for the host to start")
+        WatchRoomStatus.PLAYING -> tr("playing")
+        WatchRoomStatus.PAUSED -> tr("paused")
         else -> room.status
     }
-    return "$host · $state"
+    return tr("%s · %s", host, state)
 }
 
 @Composable
@@ -124,19 +125,19 @@ private fun Actions(model: WatchLobbyModel, onExit: () -> Unit, onClose: () -> U
         val wide = Modifier.weight(1f)
         when {
             model.accountInvitation != null -> {
-                Button(onClick = model::acceptInvitation, enabled = !model.busy, modifier = wide) { Text("Accept") }
-                OutlinedButton(onClick = model::declineInvitation, enabled = !model.busy, modifier = wide) { Text("Decline") }
+                Button(onClick = model::acceptInvitation, enabled = !model.busy, modifier = wide) { Text(tr("Accept")) }
+                OutlinedButton(onClick = model::declineInvitation, enabled = !model.busy, modifier = wide) { Text(tr("Decline")) }
             }
-            room == null || model.ended -> FilledTonalButton(onClick = onClose, modifier = wide) { Text("Close") }
+            room == null || model.ended -> FilledTonalButton(onClick = onClose, modifier = wide) { Text(tr("Close")) }
             else -> {
                 when {
                     room.status != WatchRoomStatus.LOBBY -> Button(onClick = model::rejoinPlayback, modifier = wide) { Text(model.rejoinLabel) }
-                    model.isHost -> Button(onClick = model::start, enabled = !model.busy, modifier = wide) { Text("Start") }
+                    model.isHost -> Button(onClick = model::start, enabled = !model.busy, modifier = wide) { Text(tr("Start")) }
                     else -> Button(onClick = model::toggleReady, enabled = !model.busy, modifier = wide) {
-                        Text(if (model.me?.ready == true) "Not Ready" else "I'm Ready")
+                        Text(if (model.me?.ready == true) tr("Not Ready") else tr("I'm Ready"))
                     }
                 }
-                OutlinedButton(onClick = onExit, modifier = wide) { Text(if (model.isHost) "End Room" else "Leave Room") }
+                OutlinedButton(onClick = onExit, modifier = wide) { Text(if (model.isHost) tr("End Room") else tr("Leave Room")) }
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.library
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -82,7 +83,7 @@ fun LibraryShowScreen(entry: LibraryEntry) {
     val season = seasons.firstOrNull { it.seasonNumber == selected } ?: seasons.firstOrNull()
     LaunchedEffect(season != null) { if (season != null) runCatching { first.requestFocus() } }
 
-    fun name(episode: LibraryEpisode) = episode.episodeTitle?.ifEmpty { null } ?: "Episode ${episode.episodeNumber}"
+    fun name(episode: LibraryEpisode) = episode.episodeTitle?.ifEmpty { null } ?: tr("Episode %d", episode.episodeNumber)
     fun info(s: LibrarySeason, e: LibraryEpisode) =
         PlaybackRequest.EpisodeInfo(s.seasonNumber, e.episodeNumber, name = name(e), imageUrl = e.episodeImage?.url, overview = e.episodeOverview)
 
@@ -101,7 +102,7 @@ fun LibraryShowScreen(entry: LibraryEntry) {
                 val start = LibraryFileStart.prepare(version, all, loaded, info(s, e), following)
                 if (start.resumeAt != null) pending = start else start.play(null)
             } catch (ex: Exception) {
-                PlaybackCoordinator.errorMessage.value = ex.message ?: "Playback failed"
+                PlaybackCoordinator.errorMessage.value = ex.message ?: tr("Playback failed")
             } finally {
                 preparing = null
             }
@@ -128,7 +129,7 @@ fun LibraryShowScreen(entry: LibraryEntry) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 6.dp)) {
                     items(seasons, key = { it.seasonNumber }) { s ->
                         FilterChip(selected = s.seasonNumber == season?.seasonNumber, onClick = { selected = s.seasonNumber }) {
-                            Text(if (s.seasonNumber == 0) "Specials" else "Season ${s.seasonNumber}")
+                            Text(if (s.seasonNumber == 0) tr("Specials") else tr("Season %d", s.seasonNumber))
                         }
                     }
                 }

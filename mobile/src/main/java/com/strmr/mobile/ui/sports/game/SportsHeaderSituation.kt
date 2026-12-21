@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.*
@@ -80,7 +81,7 @@ data class SportsHeaderSituation(
             val game = page.game
             game.liveBasketballSituation?.let { basketball ->
                 val side = game.side(basketball.possession)?.shortName ?: basketball.possession
-                return listOfNotNull(side.ifEmpty { null }?.let { "$it possession" }, basketball.bonus)
+                return listOfNotNull(side.ifEmpty { null }?.let { tr("%s possession", it) }, basketball.bonus)
             }
             if (game.league != "nhl") return emptyList()
             val situation = game.liveHockeySituation
@@ -90,7 +91,7 @@ data class SportsHeaderSituation(
                 return count?.toString() ?: row?.let { page.value(it, team) }?.ifEmpty { null }
             }
             val teams = page.teams
-            val line = if (teams.all { shots(it) != null }) "Shots ${teams[0].shortName} ${shots(teams[0])} · ${teams[1].shortName} ${shots(teams[1])}" else null
+            val line = if (teams.all { shots(it) != null }) tr("Shots %s %s · %s %s", teams[0].shortName, shots(teams[0]), teams[1].shortName, shots(teams[1])) else null
             return listOfNotNull(situation?.strength?.ifEmpty { null }, line)
         }
     }
@@ -115,7 +116,7 @@ fun SportsHeaderSituationLines(situation: SportsHeaderSituation) {
 /** A side's timeouts left under its score (Expo `FootballTimeouts`): "TO" and three lights, a dash when the feed didn't say. */
 @Composable
 fun SportsTimeouts(count: Int?, team: SportsTeam) {
-    val spoken = count?.let { "${team.shortName}: $it timeouts remaining" } ?: "${team.shortName}: timeouts unknown"
+    val spoken = count?.let { tr("%s: %d timeouts remaining", team.shortName, it) } ?: tr("%s: timeouts unknown", team.shortName)
     Row(
         Modifier.clearAndSetSemantics { contentDescription = spoken },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp),

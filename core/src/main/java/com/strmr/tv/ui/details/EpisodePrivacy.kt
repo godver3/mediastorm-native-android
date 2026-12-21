@@ -16,6 +16,7 @@ import coil.request.ImageRequest
 import com.strmr.tv.api.Episode
 import com.strmr.tv.api.EpisodeRef
 import com.strmr.tv.api.Season
+import com.strmr.tv.app.tr
 
 /**
  * Spoiler hiding on the details page, as the Expo app's episodePrivacy: unwatched episodes
@@ -68,4 +69,4 @@ fun Modifier.blurredStill(): Modifier =
 fun blurredTextStyle(color: Color): TextStyle =
     TextStyle(color = Color.Transparent, shadow = Shadow(color, Offset.Zero, blurRadius = 14f))
 
-fun Modifier.hiddenOverviewSemantics(): Modifier = clearAndSetSemantics { contentDescription = "Overview hidden to avoid spoilers" }
+fun Modifier.hiddenOverviewSemantics(): Modifier = clearAndSetSemantics { contentDescription = tr("Overview hidden to avoid spoilers") }

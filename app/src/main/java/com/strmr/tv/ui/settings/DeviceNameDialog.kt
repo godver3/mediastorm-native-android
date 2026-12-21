@@ -33,6 +33,7 @@ import androidx.tv.material3.Text
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.setDeviceNickname
 import com.strmr.tv.app.Config
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.onboarding.FormField
 import kotlinx.coroutines.launch
 
@@ -57,7 +58,7 @@ fun DeviceNameDialog(current: String?, onSaved: (String?) -> Unit, onDismiss: ()
                 onSaved(ApiClient.setDeviceNickname(text))
                 onDismiss()
             } catch (e: Exception) {
-                error = e.message ?: "Couldn't save"
+                error = e.message ?: tr("Couldn't save")
             } finally {
                 saving = false
             }
@@ -69,17 +70,17 @@ fun DeviceNameDialog(current: String?, onSaved: (String?) -> Unit, onDismiss: ()
                 Modifier.width(520.dp).background(Color(0xFF1C1C1E), RoundedCornerShape(20.dp)).padding(28.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text("Device Name", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(tr("Device Name"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "A recognizable name for device management. Leave it empty to show the device's own name (${Config.deviceName}).",
+                    tr("A recognizable name for device management. Leave it empty to show the device's own name (%s).", Config.deviceName),
                     style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.6f),
                 )
-                FormField(text, { text = it.take(64) }, label = "Device Name", imeAction = ImeAction.Done, onSubmit = ::save,
+                FormField(text, { text = it.take(64) }, label = tr("Device Name"), imeAction = ImeAction.Done, onSubmit = ::save,
                           modifier = Modifier.focusRequester(field))
                 error?.let { Text(it, color = Color(0xFFFF6B6B)) }
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Button(onClick = ::save, enabled = !saving) { Text(if (saving) "Saving…" else "Save") }
-                    OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+                    Button(onClick = ::save, enabled = !saving) { Text(if (saving) tr("Saving…") else tr("Save")) }
+                    OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) }
                 }
             }
         }

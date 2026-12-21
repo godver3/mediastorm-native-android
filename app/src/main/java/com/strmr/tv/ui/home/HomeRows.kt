@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.home
 
+import com.strmr.tv.app.tr
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.tween
@@ -317,4 +318,4 @@ private const val ROW_FADE_IN_MS = 200
 
 internal fun HomeCard.hero() = HeroContent(title, subtitle, overview, backdropUrl ?: artworkUrl, logoUrl, drawable)
 
-private fun ExploreCard.hero() = HeroContent(title, "$moreCount more", "Open the whole list.", backdropUrl, null)
+private fun ExploreCard.hero() = HeroContent(title, tr("%d more", moreCount), tr("Open the whole list."), backdropUrl, null)

@@ -1,5 +1,6 @@
 package com.strmr.tv.sports
 
+import com.strmr.tv.app.tr
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -31,7 +32,7 @@ data class SportsFootballSituation(
     fun offense(game: SportsGame): SportsTeam? = game.side(possession)
 
     /** "Ball at CHI 12" (Expo's scoreboard), null when the spot isn't reported. */
-    val ballAt: String? get() = fieldPosition.ifEmpty { null }?.let { "Ball at $it" }
+    val ballAt: String? get() = fieldPosition.ifEmpty { null }?.let { tr("Ball at %s", it) }
 
     /** A side's timeouts left, 0 to 3; null when not reported or out of range. */
     fun timeouts(team: SportsTeam, game: SportsGame): Int? =

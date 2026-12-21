@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.watchtogether
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,25 +37,25 @@ fun HostInvitePanel(model: WatchLobbyModel, modifier: Modifier = Modifier) {
     var inviting by remember { mutableStateOf(false) }
     val external = model.external
     LazyColumn(modifier, contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        item { Text("Invite", style = MaterialTheme.typography.titleLarge) }
-        item { PanelSection("Server Accounts") }
+        item { Text(tr("Invite"), style = MaterialTheme.typography.titleLarge) }
+        item { PanelSection(tr("Server Accounts")) }
         items(model.pendingInvites, key = { it.id }) { invite ->
             ListItem(
                 selected = false, onClick = { model.revokeInvite(invite.id) },
-                headlineContent = { Text(invite.inviteeUsername ?: "Account") },
-                supportingContent = { Text("Invited · Select to revoke") },
+                headlineContent = { Text(invite.inviteeUsername ?: tr("Account")) },
+                supportingContent = { Text(tr("Invited · Select to revoke")) },
             )
         }
         item {
-            ListItem(selected = false, onClick = { inviting = true }, headlineContent = { Text("Invite an Account…") })
+            ListItem(selected = false, onClick = { inviting = true }, headlineContent = { Text(tr("Invite an Account…")) })
         }
-        item { PanelSection("Guests Without an Account") }
+        item { PanelSection(tr("Guests Without an Account")) }
         if (external == null) {
             item {
                 ListItem(
                     selected = false, onClick = model::createExternal,
-                    headlineContent = { Text("Create Guest Link") },
-                    supportingContent = { Text("A QR code and short code for the web player") },
+                    headlineContent = { Text(tr("Create Guest Link")) },
+                    supportingContent = { Text(tr("A QR code and short code for the web player")) },
                 )
             }
         } else {
@@ -68,11 +69,11 @@ fun HostInvitePanel(model: WatchLobbyModel, modifier: Modifier = Modifier) {
                      modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
             }
             item {
-                Text("Scan the code, or enter the short code at ${external.landingUrl.ifEmpty { external.url }}",
+                Text(tr("Scan the code, or enter the short code at %s", external.landingUrl.ifEmpty { external.url }),
                      color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp)
             }
             item { Text(external.url, color = Color(0xFF93C5FD), fontSize = 13.sp, maxLines = 2) }
-            item { ListItem(selected = false, onClick = model::revokeExternal, headlineContent = { Text("Turn Off Guest Link") }) }
+            item { ListItem(selected = false, onClick = model::revokeExternal, headlineContent = { Text(tr("Turn Off Guest Link")) }) }
         }
     }
     if (inviting) InviteAccountDialog(onInvite = { model.inviteAccount(it) }, onDismiss = { inviting = false })

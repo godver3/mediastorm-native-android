@@ -28,22 +28,27 @@ import androidx.compose.material.icons.outlined.ViewList
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.strmr.tv.app.MenuTab
 import com.strmr.tv.app.MenuTabs
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 
 /** A top-level section, in the iPhone app's default tab order (Home · Watchlist · Lists · Search). */
-enum class Section(val title: String, val icon: ImageVector, val selectedIcon: ImageVector, val menuTab: MenuTab?) {
-    HOME("Home", Icons.Outlined.Home, Icons.Filled.Home, null),
-    WATCHLIST("Watchlist", Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark, MenuTab.WATCHLIST),
-    LISTS("Lists", Icons.Outlined.ViewList, Icons.Filled.ViewList, MenuTab.LISTS),
-    SEARCH("Search", Icons.Outlined.Search, Icons.Filled.Search, MenuTab.SEARCH),
-    CALENDAR("Calendar", Icons.Outlined.CalendarMonth, Icons.Filled.CalendarMonth, MenuTab.CALENDAR),
-    RECORDINGS("Recordings", Icons.Outlined.RadioButtonChecked, Icons.Filled.RadioButtonChecked, MenuTab.RECORDINGS),
-    LIVE("Live", Icons.Outlined.LiveTv, Icons.Filled.LiveTv, MenuTab.LIVE),
-    SPORTS("Sports", Icons.Outlined.EmojiEvents, Icons.Filled.EmojiEvents, MenuTab.SPORTS),
-    PROFILES("Profiles", Icons.Outlined.People, Icons.Filled.People, null),
-    DOWNLOADS("Downloads", Icons.Outlined.DownloadForOffline, Icons.Filled.DownloadForOffline, null),
-    SETTINGS("Settings", Icons.Outlined.Settings, Icons.Filled.Settings, null),
+enum class Section(private val english: String, val icon: ImageVector, val selectedIcon: ImageVector, val menuTab: MenuTab?) {
+    HOME(trMark("Home"), Icons.Outlined.Home, Icons.Filled.Home, null),
+    WATCHLIST(trMark("Watchlist"), Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark, MenuTab.WATCHLIST),
+    LISTS(trMark("Lists"), Icons.Outlined.ViewList, Icons.Filled.ViewList, MenuTab.LISTS),
+    SEARCH(trMark("Search"), Icons.Outlined.Search, Icons.Filled.Search, MenuTab.SEARCH),
+    CALENDAR(trMark("Calendar"), Icons.Outlined.CalendarMonth, Icons.Filled.CalendarMonth, MenuTab.CALENDAR),
+    RECORDINGS(trMark("Recordings"), Icons.Outlined.RadioButtonChecked, Icons.Filled.RadioButtonChecked, MenuTab.RECORDINGS),
+    LIVE(trMark("Live"), Icons.Outlined.LiveTv, Icons.Filled.LiveTv, MenuTab.LIVE),
+    SPORTS(trMark("Sports"), Icons.Outlined.EmojiEvents, Icons.Filled.EmojiEvents, MenuTab.SPORTS),
+    PROFILES(trMark("Profiles"), Icons.Outlined.People, Icons.Filled.People, null),
+    DOWNLOADS(trMark("Downloads"), Icons.Outlined.DownloadForOffline, Icons.Filled.DownloadForOffline, null),
+    SETTINGS(trMark("Settings"), Icons.Outlined.Settings, Icons.Filled.Settings, null),
     /** Phones: the bar's last slot, listing the sections that don't fit. Never in [visible]. */
-    MORE("More", Icons.Outlined.MoreHoriz, Icons.Filled.MoreHoriz, null);
+    MORE(trMark("More"), Icons.Outlined.MoreHoriz, Icons.Filled.MoreHoriz, null);
+
+    /** The section's name in the app's language (the constant keeps the English for [tr]). */
+    val title: String get() = tr(english)
 
     /** Its key in Settings › Menu › Tab Order ([MenuTabs.tabOrder]); a menu tab's own key for those that have one. */
     val orderKey: String get() = menuTab?.key ?: name.lowercase()

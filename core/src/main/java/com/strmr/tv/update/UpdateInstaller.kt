@@ -13,6 +13,7 @@ import android.os.Build
 import android.provider.Settings
 import com.strmr.tv.app.App
 import com.strmr.tv.app.AppLog
+import com.strmr.tv.app.tr
 import java.io.File
 import java.security.MessageDigest
 
@@ -81,9 +82,9 @@ object UpdateInstaller {
             PackageManager.GET_SIGNATURES
         }
         val archive = pm.getPackageArchiveInfo(apk.path, flags)
-            ?: return "The download isn't a valid app"
-        if (archive.packageName != context.packageName) return "The download is another app (${archive.packageName})"
-        if (archive.versionCodeLong < versionCode) return "The download is an older build"
+            ?: return tr("The download isn't a valid app")
+        if (archive.packageName != context.packageName) return tr("The download is another app (%s)", archive.packageName)
+        if (archive.versionCodeLong < versionCode) return tr("The download is an older build")
         val installed = pm.getPackageInfo(context.packageName, flags)
         val archiveSigners = signers(archive)
         val installedSigners = signers(installed)
@@ -93,7 +94,7 @@ object UpdateInstaller {
             AppLog.w("Update", "signing certificates unreadable (download ${archiveSigners.size}, installed ${installedSigners.size}); installing anyway")
         } else if (archiveSigners.intersect(installedSigners).isEmpty()) {
             AppLog.w("Update", "signer mismatch: download $archiveSigners, installed $installedSigners")
-            return "The update is signed with a different key; reinstall the app from the release page"
+            return tr("The update is signed with a different key; reinstall the app from the release page")
         }
         return null
     }

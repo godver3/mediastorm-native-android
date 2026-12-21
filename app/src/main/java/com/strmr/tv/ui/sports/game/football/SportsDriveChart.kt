@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsFootballDrive
 import com.strmr.tv.sports.SportsFootballPlay
 import com.strmr.tv.sports.SportsTeam
@@ -65,7 +66,7 @@ fun ColumnScope.SportsDriveChart(
     val lanes = SportsDriveExplorer.lanes(drive.plays)
     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f)) {
-            Text("Drive $number · ${team.name}", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tr("Drive %d · %s", number, team.name), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 (listOf(drive.period, drive.span) + listOfNotNull(drive.statsLine)).filter { it.isNotEmpty() }.joinToString(" · "),
                 fontSize = 11.sp, color = SportsMuted,
@@ -85,7 +86,7 @@ fun ColumnScope.SportsDriveChart(
         }
     }
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        if (drive.plays.isEmpty()) SportsReadout { Text("Plays not supplied for this drive.", fontSize = 14.sp, color = SportsMuted) }
+        if (drive.plays.isEmpty()) SportsReadout { Text(tr("Plays not supplied for this drive."), fontSize = 14.sp, color = SportsMuted) }
         drive.plays.forEachIndexed { index, play ->
             key(play.id) {
                 SportsDrivePlayRow(
@@ -101,8 +102,8 @@ fun ColumnScope.SportsDriveChart(
 
 private fun legend(drive: SportsFootballDrive, lanes: List<SportsFootballPlay>): List<String> {
     val snaps = drive.plays.count(SportsFootballPlayInfo::isFieldPlay)
-    return listOf("Attacking right →", "Lanes: each snap", "Arrow: whole drive", "Gold ring: a score") +
-        if (snaps > lanes.size && lanes.isNotEmpty()) listOf("Latest ${lanes.size} snaps") else emptyList()
+    return listOf(tr("Attacking right →"), tr("Lanes: each snap"), tr("Arrow: whole drive"), tr("Gold ring: a score")) +
+        if (snaps > lanes.size && lanes.isNotEmpty()) listOf(tr("Latest %d snaps", lanes.size)) else emptyList()
 }
 
 private fun SportsFieldPen.marks(
@@ -122,7 +123,7 @@ private fun SportsFieldPen.marks(
         if (result.scoring) scope.drawCircle(SportsTeamColors.scoring, 11f, Offset(x(end), y), style = Stroke(2.5f))
     } else if (lanes.isEmpty()) {
         scope.drawRoundRect(SportsFieldPen.Card, Offset(250f, 152f), Size(346f, 58f), CornerRadius(10f))
-        text("Positions not supplied", 423f, 181f, 24f, Color.White, FontWeight.SemiBold)
+        text(tr("Positions not supplied"), 423f, 181f, 24f, Color.White, FontWeight.SemiBold)
     }
     val count = lanes.size
     val spacing = if (count > 1) min(58f, 196f / (count - 1)) else 0f
@@ -146,7 +147,7 @@ private fun SportsFieldPen.marks(
 }
 
 private fun spoken(page: SportsGamePage, drive: SportsFootballDrive, number: Int, team: SportsTeam, result: SportsDriveResult, lanes: List<SportsFootballPlay>) =
-    (listOf("Drive $number, ${team.name}, attacking right.", drive.span, result.text) +
+    (listOf(tr("Drive %d, %s, attacking right.", number, team.name), drive.span, result.text) +
         lanes.map { SportsFootballPlayInfo.of(it, team, page.game).let { info -> "${info.type}, ${info.movement}" } }).joinToString(". ")
 
 /**

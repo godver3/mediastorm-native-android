@@ -3,6 +3,7 @@ package com.strmr.tv.player
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.SubtitleServerSettings
 import com.strmr.tv.api.searchSubtitles
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -28,12 +29,12 @@ class AutoSubtitleRun(
     suspend fun run() {
         log("start", "language=$language provider=${server.providerConfigured} translation=${server.translationEnabled} " +
             "release=${online.releaseName} streams=${controller.session.subtitleStreams.size}")
-        online.setStatus("Searching for subtitles…")
+        online.setStatus(tr("Searching for subtitles…"))
         try {
             if (!SubtitleLanguages.isEnglish(language) && server.translationEnabled && translate()) return
             if (!server.providerConfigured) {
                 log("search_skip_missing_credentials")
-                online.setStatus("No subtitle provider configured", 3_000)
+                online.setStatus(tr("No subtitle provider configured"), 3_000)
                 return
             }
             val q = online.query
@@ -42,22 +43,22 @@ class AutoSubtitleRun(
             if (results.isEmpty()) {
                 if (!useEnglishEmbedded("fallback_to_english_embedded")) {
                     log("no_results")
-                    online.setStatus("No subtitles found", 3_000)
+                    online.setStatus(tr("No subtitles found"), 3_000)
                 }
                 return
             }
-            online.setStatus("Downloading subtitles…")
+            online.setStatus(tr("Downloading subtitles…"))
             val best = SubtitleMatching.selectBest(results, online.releaseName, q.season, q.episode)
             log("selected_online_match", "provider=${best.provider} id=${best.id} release=${best.release}")
             val cues = online.download(best, language, OnlineSubtitles.TAG, "external-download")
             if (cues == null) {
                 log("external_no_cues")
-                online.setStatus("No usable subtitles found", 3_000)
+                online.setStatus(tr("No usable subtitles found"), 3_000)
                 return
             }
-            controller.showExternal(ExternalTrack("Online: ${SubtitleLanguages.displayName(language)}", best.release.ifEmpty { best.provider }, cues))
+            controller.showExternal(ExternalTrack(tr("Online: %s", SubtitleLanguages.displayName(language)), best.release.ifEmpty { best.provider }, cues))
             log("external_ready", "cues=${cues.size}")
-            online.setStatus("Subtitles ready", 2_000)
+            online.setStatus(tr("Subtitles ready"), 2_000)
         } catch (e: CancellationException) {
             log("cancelled")
             online.setStatus(null)
@@ -66,7 +67,7 @@ class AutoSubtitleRun(
             log("search_error", "error=${e.message}")
             if (useEnglishEmbedded("error_fallback_to_english_embedded")) return
             log("failed")
-            online.setStatus("Subtitle search failed", 3_000)
+            online.setStatus(tr("Subtitle search failed"), 3_000)
         }
     }
 
@@ -75,7 +76,7 @@ class AutoSubtitleRun(
         val english = englishSourceTrack()
         log("english_track_resolution", "track=$english")
         if (english == null) return false
-        online.setStatus("Extracting & translating subtitles…")
+        online.setStatus(tr("Extracting & translating subtitles…"))
         return SubtitleTranslation(online, controller, OnlineSubtitles.TAG, "run=$runId english_").run(english, "en", language)
     }
 
@@ -114,7 +115,7 @@ class AutoSubtitleRun(
         } ?: return false
         controller.select(track, byUser = false)
         log(event, "track=${track.typeIndex}")
-        online.setStatus("Using English subtitles", 2_000)
+        online.setStatus(tr("Using English subtitles"), 2_000)
         return true
     }
 }

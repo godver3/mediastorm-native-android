@@ -37,6 +37,7 @@ import com.strmr.mobile.downloads.DownloadRequest
 import com.strmr.mobile.downloads.Downloads
 import com.strmr.tv.api.DetailsTarget
 import com.strmr.tv.api.Episode
+import com.strmr.tv.app.tr
 
 /**
  * A movie's or episode's download as a button: Download (opens the source picker), a progress
@@ -83,12 +84,12 @@ private fun pick(target: DetailsTarget, episode: Episode?) =
     DownloadActions.pick(DownloadRequest(target, if (target.isMovie) null else episode))
 
 private fun caption(item: DownloadItem?): String = when (item?.status) {
-    null -> "Download"
-    Status.COMPLETED -> "Downloaded"
+    null -> tr("Download")
+    Status.COMPLETED -> tr("Downloaded")
     Status.DOWNLOADING -> "${Math.round(item.progress * 100)}%"
-    Status.PENDING -> "Queued"
-    Status.PAUSED -> "Paused"
-    Status.FAILED -> "Failed"
+    Status.PENDING -> tr("Queued")
+    Status.PAUSED -> tr("Paused")
+    Status.FAILED -> tr("Failed")
 }
 
 /** Download / ring with pause / done / failed. */

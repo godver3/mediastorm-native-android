@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports
 
+import com.strmr.tv.app.tr
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -246,7 +247,7 @@ class SportsHubState {
         val forDay = day
         try {
             val status = api.sportsStatus()
-            if (!status.enabled) throw ApiError.NotReady("Sports is turned off on this server.")
+            if (!status.enabled) throw ApiError.NotReady(tr("Sports is turned off on this server."))
             val catalog = leagues.values.toList().ifEmpty { api.sportsLeagues() }
             val dates: List<String?> = if (status.dateQueries == true) forDay.scoreboardDates() else listOf(null)
             val boards = coroutineScope { dates.map { date -> async { api.sportsScoreboard(date) } }.map { it.await() } }
@@ -261,7 +262,7 @@ class SportsHubState {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            if (forDay == day) error = e.message ?: "Couldn't load scores"
+            if (forDay == day) error = e.message ?: tr("Couldn't load scores")
         } finally {
             loading = false
         }

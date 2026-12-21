@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.strmr.mobile.ui.components.SheetHeader
 import com.strmr.tv.api.TrackProbe
+import com.strmr.tv.app.tr
 import com.strmr.tv.player.ManualTrackChoice
 import com.strmr.tv.player.ManualTracks
 import com.strmr.tv.ui.details.PreselectedTracks
@@ -50,7 +51,7 @@ fun TracksSheet(
     defaults: TrackDefaults?,
     choice: ManualTrackChoice,
     preselected: PreselectedTracks? = null,
-    playLabel: String = "Play",
+    playLabel: String = tr("Play"),
     onChoice: (ManualTrackChoice) -> Unit,
     onRetry: (() -> Unit)?,
     onPlay: () -> Unit,
@@ -75,29 +76,29 @@ fun TracksSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = loaded)) {
         LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding()) {
-            item { SheetHeader("Audio & Subtitles", release, null) }
+            item { SheetHeader(tr("Audio & Subtitles"), release, null) }
             when {
                 probe == null -> item {
                     Row(Modifier.padding(24.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator()
-                        Text("Loading tracks…")
+                        Text(tr("Loading tracks…"))
                     }
                 }
                 probe is TrackProbe.Failed -> item {
-                    Message("Couldn't load tracks: ${probe.reason}\nPlay uses the default tracks.")
+                    Message(tr("Couldn't load tracks: %s\nPlay uses the default tracks.", probe.reason))
                 }
-                !loaded -> item { Message("No track information available. Play uses the default tracks.") }
+                !loaded -> item { Message(tr("No track information available. Play uses the default tracks.")) }
                 else -> {
                     if (audio.isNotEmpty()) {
-                        section("Audio (${audio.size})")
+                        section(tr("Audio (%d)", audio.size))
                         items(audio, key = { "a${it.index}" }) { t ->
                             TrackRow(ManualTracks.audioLabel(t), ManualTracks.audioDetail(t), t.index == selectedAudio) {
                                 onChoice(choice.copy(audio = t.index))
                             }
                         }
                     }
-                    section("Subtitles (${subtitles.size})")
-                    item(key = "off") { TrackRow("Off", null, selectedSubtitle == null) { onChoice(choice.copy(subtitle = ManualTrackChoice.OFF)) } }
+                    section(tr("Subtitles (%d)", subtitles.size))
+                    item(key = "off") { TrackRow(tr("Off"), null, selectedSubtitle == null) { onChoice(choice.copy(subtitle = ManualTrackChoice.OFF)) } }
                     items(subtitles, key = { "s${it.index}" }) { t ->
                         TrackRow(ManualTracks.subtitleLabel(t), ManualTracks.subtitleDetail(t), t.index == selectedSubtitle) {
                             onChoice(choice.copy(subtitle = t.index))
@@ -107,8 +108,8 @@ fun TracksSheet(
             }
             item {
                 Row(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (probe is TrackProbe.Failed && onRetry != null) OutlinedButton(onClick = onRetry) { Text("Retry") }
-                    Button(onClick = onPlay, modifier = Modifier.weight(1f)) { Text(if (loaded) playLabel else "$playLabel with Defaults") }
+                    if (probe is TrackProbe.Failed && onRetry != null) OutlinedButton(onClick = onRetry) { Text(tr("Retry")) }
+                    Button(onClick = onPlay, modifier = Modifier.weight(1f)) { Text(if (loaded) playLabel else tr("%s with Defaults", playLabel)) }
                 }
             }
         }

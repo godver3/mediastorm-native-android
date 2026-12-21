@@ -1,5 +1,6 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -109,7 +110,7 @@ fun LiveChannelDrawer(store: LiveStore, playingChannel: LiveChannel?, onPick: (L
             LazyColumn(Modifier.width(480.dp).fillMaxHeight(), state = list, contentPadding = PaddingValues(vertical = 40.dp, horizontal = 16.dp),
                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 playingChannel?.let { now -> item(key = "now-playing") { NowPlayingHeader(store, now) } }
-                if (channels.isEmpty()) item { Text(store.loadError ?: "No channels", color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(16.dp)) }
+                if (channels.isEmpty()) item { Text(store.loadError ?: tr("No channels"), color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(16.dp)) }
                 itemsIndexed(channels, key = { _, c -> c.id }) { index, channel ->
                     LaunchedEffect(channel.id) {
                         store.needNowNext(channel)
@@ -126,7 +127,7 @@ fun LiveChannelDrawer(store: LiveStore, playingChannel: LiveChannel?, onPick: (L
                             Text(channel.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             NowNextLines(store, channel)
                         }
-                        if (channel.id == playingId) Icon(AppIcons.Audio, contentDescription = "Playing", modifier = Modifier.size(18.dp))
+                        if (channel.id == playingId) Icon(AppIcons.Audio, contentDescription = tr("Playing"), modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -142,7 +143,7 @@ private fun NowPlayingHeader(store: LiveStore, channel: LiveChannel) {
     Row(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         ChannelLogo(channel, 72.dp, 40.dp, 10.sp, namesChannel = false)
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
-            Text("NOW PLAYING", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+            Text(tr("NOW PLAYING"), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
             Text(channel.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             NowNextLines(store, channel)
         }
@@ -167,7 +168,7 @@ private fun NowNextLines(store: LiveStore, channel: LiveChannel) {
         }
     }
     store.next(channel)?.let { p ->
-        Text("${epgClock(p.startMs)}  Next: ${p.title}", fontSize = 12.sp, color = Color.White.copy(alpha = 0.5f),
+        Text("${epgClock(p.startMs)}  " + tr("Next: %s", p.title), fontSize = 12.sp, color = Color.White.copy(alpha = 0.5f),
              maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

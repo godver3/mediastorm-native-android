@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsPlay
 import com.strmr.tv.ui.sports.SportsMuted
 import com.strmr.tv.ui.sports.SportsReadout
@@ -57,7 +58,7 @@ fun SportsFootballPlayRow(page: SportsGamePage, play: SportsPlay, modifier: Modi
                 play.description?.trim()?.takeIf { it != play.title }?.let {
                     Text(it, fontSize = 13.sp, color = SportsMuted, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 }
-                if (play.scoring) Text("Scoring Play", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SportsTeamColors.scoring)
+                if (play.scoring) Text(tr("Scoring Play"), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SportsTeamColors.scoring)
             }
         }
     }

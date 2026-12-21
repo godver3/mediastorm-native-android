@@ -7,13 +7,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.strmr.tv.app.AppSession
+import com.strmr.tv.app.tr
 
 /** A stored session couldn't be checked because the server didn't answer. */
 @Composable
 fun StartupUnavailable(message: String) {
     val server by AppSession.serverUrl.collectAsState()
-    OnboardingScaffold(title = "Couldn't Connect to ${server?.host ?: "the Server"}", subtitle = message) {
-        Button(onClick = { AppSession.retryStartup() }) { Text("Try Again") }
-        OutlinedButton(onClick = { AppSession.changeServer() }) { Text("Change Server") }
+    OnboardingScaffold(title = server?.host?.let { tr("Couldn't Connect to %s", it) } ?: tr("Couldn't Connect to the Server"), subtitle = message) {
+        Button(onClick = { AppSession.retryStartup() }) { Text(tr("Try Again")) }
+        OutlinedButton(onClick = { AppSession.changeServer() }) { Text(tr("Change Server")) }
     }
 }

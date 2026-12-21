@@ -13,6 +13,7 @@ import com.strmr.mobile.ui.components.SheetAction
 import com.strmr.mobile.ui.details.DetailsActionContext
 import com.strmr.mobile.ui.details.DetailsExtraActions
 import com.strmr.tv.api.Episode
+import com.strmr.tv.app.tr
 
 /**
  * Cast on the details page (the iPhone page's Cast to Device…): a Cast button in the top bar, a
@@ -25,16 +26,16 @@ object DetailsCastActions : DetailsExtraActions {
     override fun RowScope.TopBar(context: DetailsActionContext) {
         val casting = CastController.session != null
         IconButton(onClick = { castPrimary(context) }) {
-            Icon(if (casting) Icons.Filled.CastConnected else Icons.Filled.Cast, contentDescription = "Cast")
+            Icon(if (casting) Icons.Filled.CastConnected else Icons.Filled.Cast, contentDescription = tr("Cast"))
         }
     }
 
     override fun moreActions(context: DetailsActionContext): List<SheetAction> =
-        listOf(SheetAction("Cast to Device…", Icons.Filled.Cast) { castPrimary(context) })
+        listOf(SheetAction(tr("Cast to Device…"), Icons.Filled.Cast) { castPrimary(context) })
 
     override fun episodeActions(context: DetailsActionContext, episode: Episode): List<SheetAction> =
         listOf(
-            SheetAction("Cast to Device…", Icons.Filled.Cast) {
+            SheetAction(tr("Cast to Device…"), Icons.Filled.Cast) {
                 CastUi.openPicker { device ->
                     CastController.arm(device) { context.model.play(episode, context.model.resumePoint(episode)) }
                 }

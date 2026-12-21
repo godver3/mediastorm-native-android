@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.sports.race
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -110,7 +111,7 @@ fun SportsRaceScreen(weekendId: String, sessionId: String?) {
                 }
             }
             state.missing != null -> item {
-                SportsNotice("Race weekend unavailable", state.missing.orEmpty(), Modifier.padding(top = 60.dp), onRetry = state::retry)
+                SportsNotice(tr("Race weekend unavailable"), state.missing.orEmpty(), Modifier.padding(top = 60.dp), onRetry = state::retry)
             }
             else -> item {
                 Box(Modifier.fillMaxWidth().padding(top = 80.dp), contentAlignment = Alignment.Center) {
@@ -130,7 +131,7 @@ fun SportsRaceScreen(weekendId: String, sessionId: String?) {
     if (choosingSession && weekend != null) {
         val sessions = weekend.sessions
         PickerDialog(
-            title = "Session", options = sessions.map(SportsRaceFormat::sessionOption),
+            title = tr("Session"), options = sessions.map(SportsRaceFormat::sessionOption),
             selected = sessions.indexOfFirst { it.id == state.session?.id },
             onPick = { state.select(sessions[it].id) }, onDismiss = { choosingSession = false },
         )
@@ -188,7 +189,7 @@ private fun SpoilerSummary(state: SportsRacePageState, weekend: SportsRaceEvent)
                     weekend.start?.let { SportsRaceFormat.date(it) },
                     broadcasts.joinToString(" · ").ifEmpty { null },
                 ).forEach { Text(it, fontSize = 13.sp, color = SportsMuted) }
-                Text("Session timing and results hidden", fontSize = 13.sp)
+                Text(tr("Session timing and results hidden"), fontSize = 13.sp)
             }
         }
         CircuitGuide(state, weekend)

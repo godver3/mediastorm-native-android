@@ -1,5 +1,6 @@
 package com.strmr.tv.sports
 
+import com.strmr.tv.app.tr
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -83,23 +84,23 @@ class SportsQualityChecks(private val scope: CoroutineScope) {
     }
 
     companion object {
-        const val NOT_DETECTED = "Quality not detected · playback may still work"
+        val NOT_DETECTED: String get() = tr("Quality not detected · playback may still work")
 
         /** The row's quality line(s), or the status while checking. */
         fun summary(state: SportsQualityCheck?): List<String> = when (state) {
             null -> emptyList()
-            SportsQualityCheck.Checking -> listOf("Checking stream quality…")
+            SportsQualityCheck.Checking -> listOf(tr("Checking stream quality…"))
             is SportsQualityCheck.Available -> state.lines
             is SportsQualityCheck.Failed -> listOf(state.message)
         }
 
         fun message(e: Exception): String = when ((e as? ApiError)?.statusCode) {
-            404 -> "Stream unavailable · channel not found"
-            409 -> "Provider connection limit reached"
-            429 -> "Quality checker busy · try again shortly"
-            504 -> "Check timed out"
-            502 -> "Stream unavailable or quality not detected"
-            else -> if (e is SocketTimeoutException) "Check timed out" else NOT_DETECTED
+            404 -> tr("Stream unavailable · channel not found")
+            409 -> tr("Provider connection limit reached")
+            429 -> tr("Quality checker busy · try again shortly")
+            504 -> tr("Check timed out")
+            502 -> tr("Stream unavailable or quality not detected")
+            else -> if (e is SocketTimeoutException) tr("Check timed out") else NOT_DETECTED
         }
 
         /** Expo `sportsProbedQualityLines`. */
@@ -107,22 +108,22 @@ class SportsQualityChecks(private val scope: CoroutineScope) {
             val resolution = q.height?.takeIf { it > 0 }?.let { h -> q.width?.let { "$it × $h" } ?: "${h}p" }
             val video = listOfNotNull(
                 resolution,
-                q.frameRate?.takeIf { it > 0 }?.let { "${trim(it)} fps" },
+                q.frameRate?.takeIf { it > 0 }?.let { tr("%s fps", trim(it)) },
                 q.codec?.uppercase(),
-                q.bitrateBps?.takeIf { it > 0 }?.let { "${trim(it / 1e6)} Mbps" },
+                q.bitrateBps?.takeIf { it > 0 }?.let { tr("%s Mbps", trim(it / 1e6)) },
             ).filter { it.isNotEmpty() }.joinToString(" · ")
             val audio = q.audio.map { a ->
                 listOfNotNull(
                     a.codec?.uppercase(),
-                    a.layout?.takeIf { it.isNotEmpty() } ?: a.channels?.let { "$it ch" },
+                    a.layout?.takeIf { it.isNotEmpty() } ?: a.channels?.let { tr("%d ch", it) },
                     a.language,
-                    a.bitrateBps?.takeIf { it > 0 }?.let { "${(it / 1000.0).roundToInt()} kbps" },
+                    a.bitrateBps?.takeIf { it > 0 }?.let { tr("%d kbps", (it / 1000.0).roundToInt()) },
                 ).filter { it.isNotEmpty() }.joinToString(" · ")
             }.filter { it.isNotEmpty() }.distinct().joinToString(" / ")
             return buildList {
-                if (video.isNotEmpty()) add((if (q.adaptive) "Available video · " else "Video · ") + video)
-                if (audio.isNotEmpty()) add("Audio · $audio")
-                if (q.adaptive && isNotEmpty()) add("Adaptive stream · playback quality may vary")
+                if (video.isNotEmpty()) add(if (q.adaptive) tr("Available video · %s", video) else tr("Video · %s", video))
+                if (audio.isNotEmpty()) add(tr("Audio · %s", audio))
+                if (q.adaptive && isNotEmpty()) add(tr("Adaptive stream · playback quality may vary"))
             }
         }
 

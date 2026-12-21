@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.soccer
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import androidx.compose.foundation.layout.Arrangement
@@ -53,8 +54,8 @@ fun SportsLineupsPanel(page: SportsGamePage) {
 @Composable
 fun SportsSoccerGoals(page: SportsGamePage) {
     val goals = page.detail.plays.filter { SportsEventKind.of(it.title) == SportsEventKind.GOAL || it.scoring }
-    SportsPanel("Goals", note = if (goals.isEmpty()) null else "Newest first · Every key event in Commentary") {
-        if (goals.isEmpty()) SportsReadout { Text("No goals in the loaded feed.", fontSize = 14.sp, color = SportsMuted) }
+    SportsPanel(tr("Goals"), note = if (goals.isEmpty()) null else tr("Newest first · Every key event in Commentary")) {
+        if (goals.isEmpty()) SportsReadout { Text(tr("No goals in the loaded feed."), fontSize = 14.sp, color = SportsMuted) }
         goals.forEach { play ->
             val team = page.team(play.teamId)
             SportsReadout {
@@ -62,7 +63,7 @@ fun SportsSoccerGoals(page: SportsGamePage) {
                     SportsSoccerEventIcon(play, team?.let { SportsTeamColors.color(it, page.game) } ?: SportsMuted, 18.dp)
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            listOfNotNull(play.clock, team?.shortName, if (play.shootout) "Shootout" else null).joinToString(" · "),
+                            listOfNotNull(play.clock, team?.shortName, if (play.shootout) tr("Shootout") else null).joinToString(" · "),
                             fontSize = 12.sp, color = SportsAccent, style = SportsDigits,
                         )
                         Text(play.participants.firstOrNull()?.name ?: play.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)

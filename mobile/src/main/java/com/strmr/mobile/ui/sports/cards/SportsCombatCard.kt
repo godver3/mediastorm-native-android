@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports.cards
 
+import com.strmr.tv.app.tr
 import com.strmr.mobile.ui.sports.*
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
@@ -37,7 +38,7 @@ fun SportsCombatCard(game: SportsGame, leagueName: String, spoilers: Boolean, st
         SportsCardHeading(leagueName, game.lifecycle)
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Fighter(game, game.awayTeam, spoilers, Modifier.weight(1f))
-            Text("VS", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = SportsMuted, modifier = Modifier.padding(top = 16.dp))
+            Text(tr("VS"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = SportsMuted, modifier = Modifier.padding(top = 16.dp))
             Fighter(game, game.homeTeam, spoilers, Modifier.weight(1f))
         }
     }
@@ -57,7 +58,7 @@ private fun Fighter(game: SportsGame, athlete: SportsTeam, spoilers: Boolean, mo
             overflow = TextOverflow.Ellipsis,
         )
         if (!spoilers && game.lifecycle == SportsLifecycle.FINAL && athlete.winner == true) {
-            Text("WINNER", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SportsCombatRules.winner)
+            Text(tr("WINNER"), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SportsCombatRules.winner)
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.strmr.mobile.downloads
 
+import com.strmr.tv.app.tr
 import java.util.Locale
 
 /** Byte, speed and time formatting for the Downloads rows (pure, for tests). */
@@ -14,7 +15,7 @@ object DownloadFormat {
             unit++
         }
         return when {
-            unit == 0 -> "${v.toLong()} bytes"
+            unit == 0 -> tr("%d bytes", v.toLong())
             size >= 100 -> String.format(Locale.US, "%.0f %s", size, units[unit])
             else -> String.format(Locale.US, "%.1f %s", size, units[unit])
         }
@@ -32,20 +33,20 @@ object DownloadFormat {
             seconds >= 60 -> "${seconds / 60}m ${seconds % 60}s"
             else -> "${seconds}s"
         }
-        return "$text left"
+        return tr("%s left", text)
     }
 
     /** The line under a running or waiting download's progress bar. */
     fun progressLine(item: DownloadItem): String {
-        val sizes = if (item.expectedBytes > 0) "${bytes(item.bytesWritten)} of ${bytes(item.expectedBytes)}" else bytes(item.bytesWritten)
+        val sizes = if (item.expectedBytes > 0) tr("%s of %s", bytes(item.bytesWritten), bytes(item.expectedBytes)) else bytes(item.bytesWritten)
         return when (item.status) {
             DownloadItem.Status.PENDING -> when (item.waitingReason) {
-                DownloadItem.WaitingReason.WIFI -> "Waiting for Wi-Fi"
-                DownloadItem.WaitingReason.SERVER -> "Waiting for the server"
-                DownloadItem.WaitingReason.RETRY -> "Retrying soon" + (item.errorMessage?.let { " · $it" } ?: "")
-                null -> if (item.bytesWritten > 0) "Queued · $sizes" else "Queued"
+                DownloadItem.WaitingReason.WIFI -> tr("Waiting for Wi-Fi")
+                DownloadItem.WaitingReason.SERVER -> tr("Waiting for the server")
+                DownloadItem.WaitingReason.RETRY -> tr("Retrying soon") + (item.errorMessage?.let { " · $it" } ?: "")
+                null -> if (item.bytesWritten > 0) tr("Queued · %s", sizes) else tr("Queued")
             }
-            DownloadItem.Status.PAUSED -> "Paused · $sizes"
+            DownloadItem.Status.PAUSED -> tr("Paused · %s", sizes)
             else -> listOfNotNull("${Math.round(item.progress * 100)}%", sizes, speed(item.bytesPerSecond), eta(item)).joinToString(" · ")
         }
     }

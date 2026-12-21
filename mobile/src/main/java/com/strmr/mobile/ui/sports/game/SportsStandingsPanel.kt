@@ -2,6 +2,7 @@ package com.strmr.mobile.ui.sports.game
 
 import com.strmr.mobile.ui.sports.*
 import com.strmr.mobile.ui.sports.SportsChip
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.*
@@ -58,10 +59,10 @@ fun SportsStandingsPanel(page: SportsGamePage) {
         }
         groups.getOrNull(index)?.let { group ->
             SportsPanel(
-                group.title.ifEmpty { "Standings" }, Modifier.widthIn(max = 650.dp),
-                note = "Table snapshot supplied with the feed · May be newer than this game",
+                group.title.ifEmpty { tr("Standings") }, Modifier.widthIn(max = 650.dp),
+                note = tr("Table snapshot supplied with the feed · May be newer than this game"),
             ) {
-                StandingRow("#", "Team", if (soccer) listOf("GP", "GD", "PTS") else listOf("CONF", "OVERALL"), soccer, heading = true)
+                StandingRow("#", tr("Team"), if (soccer) listOf(tr("GP"), tr("GD"), tr("PTS")) else listOf(tr("CONF"), tr("OVERALL")), soccer, heading = true)
                 group.rows.forEach { row ->
                     val playing = row.teamId == page.game.homeTeam.id || row.teamId == page.game.awayTeam.id
                     val values = if (soccer) listOf(row.played, row.goalDifference, row.points) else listOf(row.conferenceRecord, row.record)
@@ -70,8 +71,8 @@ fun SportsStandingsPanel(page: SportsGamePage) {
                     }
                 }
                 Text(
-                    if (soccer) "GP: games played · GD: goal difference · PTS: points. A dash means the value was not supplied."
-                    else "CONF: conference record · OVERALL: overall record. A dash means the value was not supplied.",
+                    if (soccer) tr("GP: games played · GD: goal difference · PTS: points. A dash means the value was not supplied.")
+                    else tr("CONF: conference record · OVERALL: overall record. A dash means the value was not supplied."),
                     fontSize = 11.sp, color = SportsMuted, modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 4.dp),
                 )
             }

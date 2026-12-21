@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsGame
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.sports.SportsTeam
@@ -143,7 +144,7 @@ private fun Side(page: SportsGamePage, team: SportsTeam, trailing: Boolean, spoi
         if (!spoilers && page.kind == SportsKind.TENNIS) team.displaySeed?.let { "[$it]" } else null,
     ).joinToString(" ")
     val record = if (spoilers) emptyList() else listOfNotNull(
-        team.record, if (page.isFootballLeague) team.standingSummary?.let { "Current: $it" } else null,
+        team.record, if (page.isFootballLeague) team.standingSummary?.let { tr("Current: %s", it) } else null,
     ).filter { it.isNotEmpty() }
     val align = if (trailing) TextAlign.End else TextAlign.Start
     Row(
@@ -155,7 +156,7 @@ private fun Side(page: SportsGamePage, team: SportsTeam, trailing: Boolean, spoi
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     name, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = if (page.kind == SportsKind.TENNIS) 3 else 2, overflow = TextOverflow.Ellipsis, textAlign = align,
-                    modifier = Modifier.weight(1f, fill = false).semantics { if (ball) contentDescription = "$name, has possession" },
+                    modifier = Modifier.weight(1f, fill = false).semantics { if (ball) contentDescription = tr("%s, has possession", name) },
                 )
                 if (ball) SportsPossessionMark()
             }
@@ -171,7 +172,7 @@ private fun Notes(page: SportsGamePage, spoilers: Boolean) {
     val fight = page.kind == SportsKind.MMA || page.kind == SportsKind.BOXING
     if (!spoilers && !fight) SportsGameFormat.result(page)?.let { Text(it, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
     if (!spoilers && page.isStale()) {
-        Text("Updates delayed · Showing the last available data", fontSize = 12.sp, color = SportsAmber)
+        Text(tr("Updates delayed · Showing the last available data"), fontSize = 12.sp, color = SportsAmber)
     }
     if (page.lifecycle == SportsLifecycle.SCHEDULED) Countdown(page.game)
 }
@@ -189,7 +190,7 @@ private fun Countdown(game: SportsGame) {
             delay(if (Duration.between(value, game.start).toMinutes() < 16) 1_000 else 30_000)
         }
     }
-    SportsGameFormat.pregameCountdown(game, now)?.let { Text("$it · Broadcast availability unconfirmed", fontSize = 15.sp) }
+    SportsGameFormat.pregameCountdown(game, now)?.let { Text(tr("%s · Broadcast availability unconfirmed", it), fontSize = 15.sp) }
 }
 
 /** When (the status says it before the start), where and on which channels. */

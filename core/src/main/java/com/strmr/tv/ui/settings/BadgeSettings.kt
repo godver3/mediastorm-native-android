@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.badgeVisibility
 import com.strmr.tv.app.App
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import com.strmr.tv.home.BadgeVisibility
 
 /**
@@ -18,10 +20,13 @@ import com.strmr.tv.home.BadgeVisibility
  * Progress bars aren't an option: they always show.
  */
 object BadgeSettings {
-    enum class Option(val key: String, val title: String, val detail: String) {
-        WatchState("watchState", "Watch State", "Watched or in progress"),
-        ReleaseStatus("releaseStatus", "Release Status", "Coming soon, unreleased or in theaters"),
-        UnwatchedCount("unwatchedCount", "Unwatched Count", "Series: episodes left to watch"),
+    enum class Option(val key: String, private val englishTitle: String, private val englishDetail: String) {
+        WatchState("watchState", trMark("Watch State"), trMark("Watched or in progress")),
+        ReleaseStatus("releaseStatus", trMark("Release Status"), trMark("Coming soon, unreleased or in theaters")),
+        UnwatchedCount("unwatchedCount", trMark("Unwatched Count"), trMark("Series: episodes left to watch"));
+
+        val title: String get() = tr(englishTitle)
+        val detail: String get() = tr(englishDetail)
     }
 
     private val prefs by lazy { App.context.getSharedPreferences("strmr", Context.MODE_PRIVATE) }

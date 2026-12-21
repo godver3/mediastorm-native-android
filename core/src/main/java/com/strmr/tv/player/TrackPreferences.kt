@@ -7,6 +7,7 @@ import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.common.Tracks
 import com.strmr.tv.api.SelectedTrack
 import com.strmr.tv.api.TrackSelection
+import com.strmr.tv.app.tr
 import java.util.Locale
 
 /** One playable track of a kind, in container order, as the menus and the mapping see it. */
@@ -138,7 +139,7 @@ fun Format.audioDetail(): String {
         "audio/opus" -> "Opus"
         else -> sampleMimeType?.substringAfter('/')?.uppercase() ?: ""
     }
-    val channels = when (channelCount) { 8 -> " 7.1"; 6 -> " 5.1"; 2 -> " Stereo"; 1 -> " Mono"; else -> "" }
+    val channels = when (channelCount) { 8 -> " 7.1"; 6 -> " 5.1"; 2 -> " " + tr("Stereo"); 1 -> " " + tr("Mono"); else -> "" }
     val parts = mutableListOf(codec + channels)
     if (sampleMimeType == "audio/eac3-joc") parts += "Atmos"
     label?.takeIf { it.isNotBlank() }?.let { parts += it }
@@ -148,7 +149,7 @@ fun Format.audioDetail(): String {
 /** Subtitle menu detail: flags, the track's label and the format ("Forced · PGS"). */
 fun Format.subtitleDetail(): String {
     val parts = mutableListOf<String>()
-    if (selectionFlags and C.SELECTION_FLAG_FORCED != 0) parts += "Forced"
+    if (selectionFlags and C.SELECTION_FLAG_FORCED != 0) parts += tr("Forced")
     if (roleFlags and C.ROLE_FLAG_DESCRIBES_MUSIC_AND_SOUND != 0) parts += "SDH"
     label?.takeIf { it.isNotBlank() }?.let { parts += it }
     parts += when (val mime = subtitleMime) {

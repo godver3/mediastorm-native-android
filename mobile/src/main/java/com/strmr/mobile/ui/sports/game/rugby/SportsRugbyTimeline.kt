@@ -2,6 +2,7 @@ package com.strmr.mobile.ui.sports.game.rugby
 
 import com.strmr.mobile.ui.sports.*
 import com.strmr.mobile.ui.sports.SportsChip
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.rugby.*
@@ -55,12 +56,12 @@ object SportsRugbyEvents {
 fun SportsRugbyTimeline(page: SportsGamePage, substitutions: Boolean = false) {
     var expanded by remember { mutableStateOf(false) }
     val plays = SportsRugbyEvents.plays(page, substitutions)
-    SportsPanel(if (substitutions) "Substitutions" else "Scoring & Discipline") {
-        if (plays.isEmpty()) SportsReadout { Text("The provider has not supplied a scoring timeline.", fontSize = 14.sp, color = SportsMuted) }
+    SportsPanel(if (substitutions) tr("Substitutions") else tr("Scoring & Discipline")) {
+        if (plays.isEmpty()) SportsReadout { Text(tr("The provider has not supplied a scoring timeline."), fontSize = 14.sp, color = SportsMuted) }
         (if (expanded) plays else plays.take(6)).forEach { Event(page, it) }
         if (plays.size > 6) {
             SportsChip(selected = false, onClick = { expanded = !expanded }, modifier = Modifier.padding(start = 10.dp, top = 4.dp)) {
-                Text(if (expanded) "Show Fewer Events" else "Show All ${plays.size} Events")
+                Text(if (expanded) tr("Show Fewer Events") else tr("Show All %d Events", plays.size))
             }
         }
     }
@@ -94,16 +95,16 @@ private fun Event(page: SportsGamePage, play: SportsPlay) {
 /** The sides' named players (Expo `SportsRugbyLineups`): per side, "number · name · position · Starter|Replacement". One stop per player. */
 @Composable
 fun SportsRugbyLineups(page: SportsGamePage) {
-    SportsPanel("Lineups") {
+    SportsPanel(tr("Lineups")) {
         page.detail.lineups.forEach { lineup ->
             Text(
-                page.team(lineup.teamId)?.name ?: "Team not supplied", fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                page.team(lineup.teamId)?.name ?: tr("Team not supplied"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = 10.dp, top = 4.dp),
             )
             lineup.players.forEach { player ->
                 SportsReadout {
                     Text(
-                        listOfNotNull(player.number, player.name, player.position, if (player.starter) "Starter" else "Replacement")
+                        listOfNotNull(player.number, player.name, player.position, if (player.starter) tr("Starter") else tr("Replacement"))
                             .filter { it.isNotEmpty() }.joinToString(" · "),
                         fontSize = 14.sp, color = SportsMuted,
                     )

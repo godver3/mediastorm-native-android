@@ -23,6 +23,8 @@ import com.strmr.tv.api.formatRuntime
 import com.strmr.tv.api.libraryMatches
 import com.strmr.tv.api.setSeriesOrdering
 import com.strmr.tv.api.setWatched
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import com.strmr.tv.home.CardBadge
 import com.strmr.tv.home.ReleaseBadge
 import com.strmr.tv.library.LibraryVersion
@@ -143,9 +145,9 @@ class DetailsModel(val target: DetailsTarget) {
         try {
             val bundle = ApiClient.detailsBundle(target, pickedOrdering)
             if (target.isMovie) {
-                title = bundle.movieDetails ?: throw ApiError.NotReady("Details unavailable")
+                title = bundle.movieDetails ?: throw ApiError.NotReady(tr("Details unavailable"))
             } else {
-                val details = bundle.seriesDetails ?: throw ApiError.NotReady("Details unavailable")
+                val details = bundle.seriesDetails ?: throw ApiError.NotReady(tr("Details unavailable"))
                 title = details.title
                 seasons = details.seasons
                 orderings = details.availableOrderings
@@ -264,11 +266,11 @@ class DetailsModel(val target: DetailsTarget) {
         get() {
             if (target.isMovie) {
                 val at = resumePoint(null)
-                return if (at != null) Primary(null, at, "Resume") else Primary(null, null, "Play")
+                return if (at != null) Primary(null, at, tr("Resume")) else Primary(null, null, tr("Play"))
             }
             val ep = primaryEpisode ?: return null
             val at = resumePoint(ep)
-            return if (at != null) Primary(ep, at, "Resume ${ep.code}") else Primary(ep, null, "Play ${ep.code}")
+            return if (at != null) Primary(ep, at, tr("Resume %s", ep.code)) else Primary(ep, null, tr("Play %s", ep.code))
         }
 
     /**
@@ -330,8 +332,8 @@ class DetailsModel(val target: DetailsTarget) {
         get() {
             if (target.isMovie || seasons.none { it.number > 0 }) return emptyList()
             val season = currentSeason
-            val name = season?.let { it.name.ifBlank { if (it.number == 0) "Specials" else "Season ${it.number}" } }
-            return listOfNotNull("Shuffle Show" to null, season?.let { "Shuffle $name" to it })
+            val name = season?.let { it.name.ifBlank { if (it.number == 0) tr("Specials") else tr("Season %d", it.number) } }
+            return listOfNotNull(tr("Shuffle Show") to null, season?.let { tr("Shuffle %s", name) to it })
         }
 
     fun request(episode: Episode?, start: StartPoint?): PlaybackRequest {
@@ -377,7 +379,7 @@ class DetailsModel(val target: DetailsTarget) {
             formatRuntime(title?.runtimeMinutes)?.let { parts += it }
             if (seasons.isNotEmpty()) {
                 val n = seasons.count { it.number > 0 }
-                parts += if (n == 1) "1 Season" else "$n Seasons"
+                parts += trCount(n, "%d Season", "%d Seasons")
             }
             title?.genres?.takeIf { it.isNotEmpty() }?.let { parts += it.take(3).joinToString(", ") }
             return parts.joinToString("  ·  ")

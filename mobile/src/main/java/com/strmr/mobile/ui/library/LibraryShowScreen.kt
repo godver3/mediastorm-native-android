@@ -44,6 +44,7 @@ import com.strmr.tv.api.LibraryGroup
 import com.strmr.tv.api.LibrarySeason
 import com.strmr.tv.api.LibrarySource
 import com.strmr.tv.api.libraryGroup
+import com.strmr.tv.app.tr
 import com.strmr.tv.library.LibraryVersions
 import com.strmr.tv.player.PlaybackCoordinator
 import com.strmr.tv.player.PlaybackRequest
@@ -68,7 +69,7 @@ fun LibraryShowScreen(entry: LibraryEntry) {
         try {
             group = ApiClient.libraryGroup(entry)
         } catch (e: Exception) {
-            loadError = e.message ?: "Couldn't load this show."
+            loadError = e.message ?: tr("Couldn't load this show.")
         }
     }
     val loaded = group
@@ -77,7 +78,7 @@ fun LibraryShowScreen(entry: LibraryEntry) {
     val seasons = loaded?.seasons.orEmpty().sortedBy { it.seasonNumber }.let { all -> all.filter { it.seasonNumber > 0 } + all.filter { it.seasonNumber == 0 } }
     val season = seasons.firstOrNull { it.seasonNumber == selected } ?: seasons.firstOrNull()
 
-    fun name(e: LibraryEpisode) = e.episodeTitle?.ifEmpty { null } ?: "Episode ${e.episodeNumber}"
+    fun name(e: LibraryEpisode) = e.episodeTitle?.ifEmpty { null } ?: tr("Episode %d", e.episodeNumber)
     fun info(s: LibrarySeason, e: LibraryEpisode) =
         PlaybackRequest.EpisodeInfo(s.seasonNumber, e.episodeNumber, name = name(e), imageUrl = e.episodeImage?.url, overview = e.episodeOverview)
 
@@ -95,7 +96,7 @@ fun LibraryShowScreen(entry: LibraryEntry) {
                 val start = LibraryFileStart.prepare(version, all, loaded, info(s, e), following)
                 if (start.resumeAt != null) pending = start else start.play(null)
             } catch (ex: Exception) {
-                PlaybackCoordinator.errorMessage.value = ex.message ?: "Playback failed"
+                PlaybackCoordinator.errorMessage.value = ex.message ?: tr("Playback failed")
             } finally {
                 preparing = null
             }

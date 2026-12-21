@@ -37,6 +37,7 @@ import com.strmr.mobile.ui.onboarding.ProfileAvatar
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.deviceNickname
 import com.strmr.tv.app.AppSession
+import com.strmr.tv.app.tr
 import com.strmr.tv.auth.ServerAddress
 import com.strmr.tv.ui.settings.BadgeSettings
 import com.strmr.tv.ui.settings.SpoilerSettings
@@ -65,7 +66,7 @@ fun SettingsScreen(asPage: Boolean) {
     var editingName by remember { mutableStateOf(false) }
     IdentifyPingPopup()
 
-    SettingsPage("Settings", showBack = asPage, large = !asPage) {
+    SettingsPage(tr("Settings"), showBack = asPage, large = !asPage) {
         profile?.let { p ->
             SettingsSection {
                 Row(
@@ -75,42 +76,44 @@ fun SettingsScreen(asPage: Boolean) {
                     ProfileAvatar(p, 52.dp)
                     Column {
                         Text(p.name, style = MaterialTheme.typography.titleMedium)
-                        val host = if (remote) "Remote access" else server?.let { ServerAddress.display(it) }
+                        val host = if (remote) tr("Remote access") else server?.let { ServerAddress.display(it) }
                         host?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                 }
                 RowDivider()
-                SettingsRow("Switch Profile") { scope.launch { session.switchProfile() } }
+                SettingsRow(tr("Switch Profile")) { scope.launch { session.switchProfile() } }
                 RowDivider()
-                PageRow("Hidden Items", SettingsKeys.HIDDEN, "Hidden from Continue Watching or this profile", Icons.Filled.VisibilityOff)
+                PageRow(tr("Hidden Items"), SettingsKeys.HIDDEN, tr("Hidden from Continue Watching or this profile"), Icons.Filled.VisibilityOff)
             }
         }
-        SettingsSection("This Device") {
-            ValueRow("Device Name", nickname ?: "Not Set", "How this device appears in the server's device list", Icons.Filled.PhoneAndroid) {
+        SettingsSection(tr("This Device")) {
+            ValueRow(tr("Device Name"), nickname ?: tr("Not Set"), tr("How this device appears in the server's device list"), Icons.Filled.PhoneAndroid) {
                 editingName = true
             }
+            RowDivider()
+            LanguageRow()
         }
-        SettingsSection("Preferences", "Stored on this device. Choices left at Default follow the server's settings for this profile.") {
-            PageRow("Playback", SettingsKeys.PLAYBACK, icon = Icons.Filled.PlayCircle)
-            PageRow("Subtitle Style", SettingsKeys.SUBTITLES, icon = Icons.Filled.Subtitles)
-            PageRow("Home Layout", SettingsKeys.HOME, icon = Icons.Filled.Dashboard)
-            PageRow("Cards & Spoilers", SettingsKeys.CARDS, icon = Icons.Filled.Style)
-            PageRow("Menu", SettingsKeys.MENU, "Which sections show", icon = Icons.Filled.Menu)
+        SettingsSection(tr("Preferences"), tr("Stored on this device. Choices left at Default follow the server's settings for this profile.")) {
+            PageRow(tr("Playback"), SettingsKeys.PLAYBACK, icon = Icons.Filled.PlayCircle)
+            PageRow(tr("Subtitle Style"), SettingsKeys.SUBTITLES, icon = Icons.Filled.Subtitles)
+            PageRow(tr("Home Layout"), SettingsKeys.HOME, icon = Icons.Filled.Dashboard)
+            PageRow(tr("Cards & Spoilers"), SettingsKeys.CARDS, icon = Icons.Filled.Style)
+            PageRow(tr("Menu"), SettingsKeys.MENU, tr("Which sections show"), icon = Icons.Filled.Menu)
         }
-        SettingsSection("App") {
-            PageRow("Server", SettingsKeys.SERVER, if (remote) "Remote access (iroh)" else server?.let { ServerAddress.display(it) }, Icons.Filled.Dns)
-            PageRow("Connection", SettingsKeys.CONNECTION, "Home and away networks", Icons.Filled.Wifi)
-            PageRow("Downloads", SettingsKeys.DOWNLOADS, "Wi-Fi only, storage", Icons.Filled.DownloadForOffline)
+        SettingsSection(tr("App")) {
+            PageRow(tr("Server"), SettingsKeys.SERVER, if (remote) tr("Remote access (iroh)") else server?.let { ServerAddress.display(it) }, Icons.Filled.Dns)
+            PageRow(tr("Connection"), SettingsKeys.CONNECTION, tr("Home and away networks"), Icons.Filled.Wifi)
+            PageRow(tr("Downloads"), SettingsKeys.DOWNLOADS, tr("Wi-Fi only, storage"), Icons.Filled.DownloadForOffline)
             val update = AppUpdater.state
             PageRow(
-                "App Updates", SettingsKeys.UPDATES,
-                if (update is AppUpdater.State.Available || update is AppUpdater.State.Ready) "An update is available" else null,
+                tr("App Updates"), SettingsKeys.UPDATES,
+                if (update is AppUpdater.State.Available || update is AppUpdater.State.Ready) tr("An update is available") else null,
                 Icons.Filled.SystemUpdate,
             )
-            PageRow("About", SettingsKeys.ABOUT, icon = Icons.Filled.Info)
+            PageRow(tr("About"), SettingsKeys.ABOUT, icon = Icons.Filled.Info)
         }
-        SettingsSection("Account") {
-            SettingsRow("Sign Out", session.username, Icons.AutoMirrored.Filled.Logout) { confirmingSignOut = true }
+        SettingsSection(tr("Account")) {
+            SettingsRow(tr("Sign Out"), session.username, Icons.AutoMirrored.Filled.Logout) { confirmingSignOut = true }
         }
     }
 
@@ -119,13 +122,13 @@ fun SettingsScreen(asPage: Boolean) {
     if (confirmingSignOut) {
         AlertDialog(
             onDismissRequest = { confirmingSignOut = false },
-            title = { Text("Sign out of ${session.username ?: "this account"}?") },
+            title = { Text(session.username?.let { tr("Sign out of %s?", it) } ?: tr("Sign out of this account?")) },
             confirmButton = {
                 TextButton(onClick = { confirmingSignOut = false; scope.launch { session.signOut() } }) {
-                    Text("Sign Out", color = MaterialTheme.colorScheme.error)
+                    Text(tr("Sign Out"), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmingSignOut = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmingSignOut = false }) { Text(tr("Cancel")) } },
         )
     }
 }

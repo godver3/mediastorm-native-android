@@ -1,5 +1,6 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -38,7 +39,7 @@ fun TranslateMenu(controller: PlayerController, onDone: () -> Unit, modifier: Mo
     key(picked == null, languages.isEmpty()) {
         if (picked == null) {
             val choices = translateSourceChoices(controller, tracks) { source = it }
-            ChoiceMenu("Translate From", choices, "No text subtitles to translate", modifier)
+            ChoiceMenu(tr("Translate From"), choices, tr("No text subtitles to translate"), modifier)
         } else {
             val choices = languages.map { option ->
                 MenuChoice(option.name, selected = false) {
@@ -46,7 +47,7 @@ fun TranslateMenu(controller: PlayerController, onDone: () -> Unit, modifier: Mo
                     onDone()
                 }
             }
-            ChoiceMenu("Translate To", choices, "", modifier)
+            ChoiceMenu(tr("Translate To"), choices, "", modifier)
         }
     }
 }

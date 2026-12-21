@@ -77,7 +77,7 @@ object AppSession {
         api.onSignedOut = {
             scope.launch {
                 LauncherSync.clear("session expired")
-                loginNotice.value = "Your session expired. Sign in again."
+                loginNotice.value = tr("Your session expired. Sign in again.")
                 _phase.value = Phase.Login
             }
         }
@@ -120,7 +120,7 @@ object AppSession {
             try {
                 RemoteSession.reconnectOrThrow()
             } catch (e: Exception) {
-                _phase.value = Phase.Unavailable(e.message ?: "Couldn't reach the server over remote access.")
+                _phase.value = Phase.Unavailable(e.message ?: tr("Couldn't reach the server over remote access."))
                 return
             }
         }
@@ -129,7 +129,7 @@ object AppSession {
         } catch (e: ApiError.SignedOut) {
             return // onSignedOut moved us to Login
         } catch (e: Exception) {
-            _phase.value = Phase.Unavailable(e.message ?: "Couldn't reach the server.")
+            _phase.value = Phase.Unavailable(e.message ?: tr("Couldn't reach the server."))
             return
         }
         val list = profiles.value
@@ -216,7 +216,7 @@ object AppSession {
 
     suspend fun loadProfiles() {
         val list = api.profiles()
-        if (list.isEmpty()) throw ApiError.NotReady("This account has no profiles. Add one in the web UI.")
+        if (list.isEmpty()) throw ApiError.NotReady(tr("This account has no profiles. Add one in the web UI."))
         profiles.value = list
     }
 

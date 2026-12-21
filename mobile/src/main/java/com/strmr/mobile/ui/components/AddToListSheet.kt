@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.strmr.tv.api.DetailsTarget
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.CustomList
 import com.strmr.tv.home.WatchlistItem
 import com.strmr.tv.library.CustomListsStore
@@ -77,7 +78,7 @@ fun AddToListSheet(target: DetailsTarget, onDismiss: () -> Unit) {
                 }
                 error = null
             } catch (e: Exception) {
-                error = e.message ?: "Couldn't update the list."
+                error = e.message ?: tr("Couldn't update the list.")
             } finally {
                 busy = busy - list.id
             }
@@ -86,7 +87,7 @@ fun AddToListSheet(target: DetailsTarget, onDismiss: () -> Unit) {
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState()) {
         Column(Modifier.navigationBarsPadding()) {
-            SheetHeader("Add to List", target.name, null)
+            SheetHeader(tr("Add to List"), target.name, null)
             error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
                      modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
@@ -104,7 +105,7 @@ fun AddToListSheet(target: DetailsTarget, onDismiss: () -> Unit) {
                             leadingContent = {
                                 Icon(
                                     if (member) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
-                                    contentDescription = if (member) "In list" else "Not in list",
+                                    contentDescription = if (member) tr("In list") else tr("Not in list"),
                                     tint = if (member) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             },
@@ -119,7 +120,7 @@ fun AddToListSheet(target: DetailsTarget, onDismiss: () -> Unit) {
                 }
                 item {
                     ListItem(
-                        headlineContent = { Text("New List…") },
+                        headlineContent = { Text(tr("New List…")) },
                         leadingContent = { Icon(Icons.Outlined.Add, contentDescription = null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         modifier = Modifier.clickable { naming = true },
@@ -136,7 +137,7 @@ fun AddToListSheet(target: DetailsTarget, onDismiss: () -> Unit) {
                     CustomListsStore.add(target, list.id)
                     onDismiss()
                 } catch (e: Exception) {
-                    error = e.message ?: "Couldn't create the list."
+                    error = e.message ?: tr("Couldn't create the list.")
                 }
             }
         }
@@ -150,20 +151,20 @@ private fun NewListDialog(target: DetailsTarget, onDismiss: () -> Unit, onCreate
     val problem = if (name.isBlank()) null else CustomListsStore.nameProblem(name)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New List") },
+        title = { Text(tr("New List")) },
         text = {
             Column {
-                Text("The new list will start with ${target.name}.")
+                Text(tr("The new list will start with %s.", target.name))
                 OutlinedTextField(
-                    name, { name = it }, label = { Text("Name") }, singleLine = true,
+                    name, { name = it }, label = { Text(tr("Name")) }, singleLine = true,
                     isError = problem != null, supportingText = problem?.let { { Text(it) } },
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onDismiss(); onCreate(name.trim()) }, enabled = name.isNotBlank() && problem == null) { Text("Create and Add") }
+            TextButton(onClick = { onDismiss(); onCreate(name.trim()) }, enabled = name.isNotBlank() && problem == null) { Text(tr("Create and Add")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }

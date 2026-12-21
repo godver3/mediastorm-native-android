@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game.charts
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.charts.*
@@ -39,10 +40,12 @@ fun SportsLeadHistoryChart(page: SportsGamePage, series: SportsLeadSeries) {
     val away = SportsTeamColors.parse(pair.away) ?: Color.Cyan
     val home = SportsTeamColors.parse(pair.home) ?: Color.Yellow
     val extent = series.extent
-    val spoken = "Lead history. ${game.awayTeam.name} above zero, ${game.homeTeam.name} below zero. " +
-        "Score ${game.awayTeam.score.orEmpty()} to ${game.homeTeam.score.orEmpty()}."
-    val ticks = listOf(-extent, -extent / 2, 0.0, extent / 2, extent).map { it to if (it == 0.0) "Tie" else "${abs(it).toInt()}" }
-    SportsPanel("Lead History", note = "${game.awayTeam.shortName} leads above zero · ${game.homeTeam.shortName} below") {
+    val spoken = tr(
+        "Lead history. %s above zero, %s below zero. " + "Score %s to %s.",
+        game.awayTeam.name, game.homeTeam.name, game.awayTeam.score.orEmpty(), game.homeTeam.score.orEmpty(),
+    )
+    val ticks = listOf(-extent, -extent / 2, 0.0, extent / 2, extent).map { it to if (it == 0.0) tr("Tie") else "${abs(it).toInt()}" }
+    SportsPanel(tr("Lead History"), note = tr("%s leads above zero · %s below", game.awayTeam.shortName, game.homeTeam.shortName)) {
         SportsReadout(Modifier.semantics { contentDescription = spoken }) {
             SportsChart(185.dp, series.duration, -extent, extent, ticks, series.periods) { area, _ ->
                 val curve = series.crossings
@@ -71,7 +74,7 @@ fun SportsLeadHistoryChart(page: SportsGamePage, series: SportsLeadSeries) {
 private fun summary(page: SportsGamePage, series: SportsLeadSeries): String {
     val game = page.game
     val lead = series.latest
-    val margin = if (lead == 0.0) "Tied" else "${if (lead > 0) game.awayTeam.shortName else game.homeTeam.shortName} +${abs(lead).toInt()}"
-    val state = if (page.lifecycle == SportsLifecycle.FINAL) "Final" else "Latest score"
-    return listOf(margin, state, "Curve connects reported scores").joinToString(" · ")
+    val margin = if (lead == 0.0) tr("Tied") else "${if (lead > 0) game.awayTeam.shortName else game.homeTeam.shortName} +${abs(lead).toInt()}"
+    val state = if (page.lifecycle == SportsLifecycle.FINAL) tr("Final") else tr("Latest score")
+    return listOf(margin, state, tr("Curve connects reported scores")).joinToString(" · ")
 }

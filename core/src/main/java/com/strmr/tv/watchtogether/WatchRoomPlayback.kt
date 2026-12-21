@@ -2,6 +2,7 @@ package com.strmr.tv.watchtogether
 
 import com.strmr.tv.api.Episode
 import com.strmr.tv.api.StartPoint
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.details.DetailsModel
 
 /**
@@ -26,10 +27,10 @@ object WatchRoomPlayback {
         if (episode != null && !model.target.isMovie) {
             val found = model.seasons.flatMap { it.episodes }
                 .firstOrNull { it.seasonNumber == episode.seasonNumber && it.episodeNumber == episode.episodeNumber }
-                ?: throw IllegalStateException("${episode.code} isn't available for this title.")
+                ?: throw IllegalStateException(tr("%s isn't available for this title.", episode.code))
             return Prepared(model, found, model.resumePoint(found))
         }
-        primary ?: throw IllegalStateException(model.loadError ?: "Nothing to play for this title.")
+        primary ?: throw IllegalStateException(model.loadError ?: tr("Nothing to play for this title."))
         return Prepared(model, primary.episode, primary.start)
     }
 }

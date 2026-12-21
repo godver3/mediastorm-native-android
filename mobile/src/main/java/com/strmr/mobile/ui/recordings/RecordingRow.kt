@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.strmr.mobile.ui.live.RecordingRed
+import com.strmr.tv.app.tr
 import com.strmr.tv.live.Recording
 import com.strmr.tv.live.RecordingRules
 
@@ -92,7 +93,7 @@ fun RecordingRow(r: Recording, busy: Boolean, onOpen: () -> Unit, onPlay: () -> 
                 when {
                     busy -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                     RecordingRules.canPlay(r) -> IconButton(onClick = onPlay) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = if (RecordingRules.isRecording(r)) "Play In Progress" else "Play")
+                        Icon(Icons.Filled.PlayArrow, contentDescription = if (RecordingRules.isRecording(r)) tr("Play In Progress") else tr("Play"))
                     }
                     else -> Text(RecordingRules.statusLabel(r.status), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold,
                                  color = color, modifier = Modifier.background(color.copy(alpha = 0.18f), RoundedCornerShape(50))

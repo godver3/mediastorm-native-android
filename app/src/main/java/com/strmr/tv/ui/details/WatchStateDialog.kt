@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.details
 
+import com.strmr.tv.app.tr
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
@@ -79,13 +80,13 @@ fun WatchStateDialog(model: DetailsModel, onChanged: suspend () -> Unit, onDismi
             { apply(watched, episodes, watchedScope, close = true) }
     }
 
-    SidePanelDialog("Watch State", model.target.name, onDismiss) {
+    SidePanelDialog(tr("Watch State"), model.target.name, onDismiss) {
         error?.let { item { Text(it, fontSize = 14.sp, color = Color(0xFFFF6B6B)) } }
         model.primaryEpisode?.let { ep ->
             item {
                 val watched = model.isWatched(ep)
                 PanelSection("${ep.code} · ${ep.name}")
-                Row(if (watched) "Mark as unwatched" else "Mark as watched", modifier = Modifier.focusRequester(first)) {
+                Row(if (watched) tr("Mark as unwatched") else tr("Mark as watched"), modifier = Modifier.focusRequester(first)) {
                     apply(!watched, listOf(ep), null, close = true)
                 }
             }
@@ -94,27 +95,27 @@ fun WatchStateDialog(model: DetailsModel, onChanged: suspend () -> Unit, onDismi
             val allAired = ordered.flatMap { aired[it.number].orEmpty() }
             val all = ordered.flatMap { it.episodes }
             val focus = if (model.primaryEpisode == null) Modifier.focusRequester(first) else Modifier
-            PanelSection("All Episodes")
-            Row("Mark all ${allAired.size} as watched", enabled = allAired.isNotEmpty(), modifier = focus) {
+            PanelSection(tr("All Episodes"))
+            Row(tr("Mark all %d as watched", allAired.size), enabled = allAired.isNotEmpty(), modifier = focus) {
                 confirmAll(true, allAired, WatchedScope.SHOW)
             }
             if (latest != null) {
                 val restAired = rest.flatMap { aired[it.number].orEmpty() }
-                Row("All except Season $latest as watched", enabled = restAired.isNotEmpty()) {
+                Row(tr("All except Season %d as watched", latest), enabled = restAired.isNotEmpty()) {
                     confirmAll(true, restAired, null, exceptSeason = latest)
                 }
             }
-            Row("Mark all ${all.size} as unwatched", enabled = all.isNotEmpty()) {
+            Row(tr("Mark all %d as unwatched", all.size), enabled = all.isNotEmpty()) {
                 confirmAll(false, all, WatchedScope.SHOW)
             }
             if (latest != null) {
                 val restAll = rest.flatMap { it.episodes }
-                Row("All except Season $latest as unwatched", enabled = restAll.isNotEmpty()) {
+                Row(tr("All except Season %d as unwatched", latest), enabled = restAll.isNotEmpty()) {
                     confirmAll(false, restAll, null, exceptSeason = latest)
                 }
             }
         }
-        if (ordered.isNotEmpty()) item { PanelSection("Seasons") }
+        if (ordered.isNotEmpty()) item { PanelSection(tr("Seasons")) }
         // Keyed by number: a season's ID can be empty, and a repeated key crashes the dialog.
         for (season in ordered) item(key = season.number) {
             SeasonToggle(season, aired[season.number].orEmpty(), model::isWatched) { w, eps ->
@@ -130,14 +131,14 @@ fun WatchStateDialog(model: DetailsModel, onChanged: suspend () -> Unit, onDismi
         ChoiceDialog(
             title = prompt.title,
             message = prompt.message,
-            choices = listOf(DialogChoice("Cancel") {}, DialogChoice(prompt.confirm, run)),
+            choices = listOf(DialogChoice(tr("Cancel")) {}, DialogChoice(prompt.confirm, run)),
             onDismiss = { pending = null },
             steady = true,
         )
     }
 }
 
-private fun seasonName(season: Season) = if (season.number == 0) "Specials" else "Season ${season.number}"
+private fun seasonName(season: Season) = if (season.number == 0) tr("Specials") else tr("Season %d", season.number)
 
 /** Specials are not a season to Trakt-style providers; they are sent unscoped. */
 private fun seasonScope(season: Season) = if (season.number > 0) WatchedScope.SEASON else null
@@ -157,9 +158,9 @@ private fun SeasonToggle(season: Season, aired: List<Episode>, isWatched: (Episo
         onClick = { if (complete) apply(false, season.episodes) else apply(true, aired) },
         headlineContent = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = if (watchedCount in 1 until season.episodes.size) {
-            { Text("$watchedCount of ${season.episodes.size} watched") }
+            { Text(tr("%d of %d watched", watchedCount, season.episodes.size)) }
         } else null,
-        trailingContent = if (complete) { { Icon(Icons.Filled.Check, contentDescription = "Watched") } } else null,
+        trailingContent = if (complete) { { Icon(Icons.Filled.Check, contentDescription = tr("Watched")) } } else null,
     )
 }
 

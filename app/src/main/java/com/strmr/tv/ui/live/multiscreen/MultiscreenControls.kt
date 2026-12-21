@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.live.multiscreen
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -78,17 +79,17 @@ fun MultiscreenControlBar(model: MultiscreenModel, state: MultiscreenSession.Sta
     ) {
         DockDetails(model, slot, index, state.audioIndex == index && slot?.source != null, Modifier.weight(1f).fillMaxHeight())
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ControlButton(Icons.Filled.Add, "Add screen", Modifier.focusRequester(first)) { model.addScreen() }
-            ControlButton(AppIcons.SwapSource, if (slot?.channel != null) "Change channel" else "Add channel") { model.changeChannel() }
-            if (slot?.channel != null && slot.error != null) ControlButton(Icons.Filled.Refresh, "Retry") { model.retry() }
-            if (slot?.channel != null) ControlButton(AppIcons.Remove, "Remove") { model.remove() }
+            ControlButton(Icons.Filled.Add, tr("Add screen"), Modifier.focusRequester(first)) { model.addScreen() }
+            ControlButton(AppIcons.SwapSource, if (slot?.channel != null) tr("Change channel") else tr("Add channel")) { model.changeChannel() }
+            if (slot?.channel != null && slot.error != null) ControlButton(Icons.Filled.Refresh, tr("Retry")) { model.retry() }
+            if (slot?.channel != null) ControlButton(AppIcons.Remove, tr("Remove")) { model.remove() }
             // Enlarge with every tile equal (only while the focused screen plays), else back to the grid.
             if (model.expanded != null) {
-                ControlButton(AppIcons.Multiscreen, "Equal tiles") { model.toggleEnlarged() }
+                ControlButton(AppIcons.Multiscreen, tr("Equal tiles")) { model.toggleEnlarged() }
             } else if (model.canEnlarge(state)) {
-                ControlButton(AppIcons.Fullscreen, "Enlarge") { model.toggleEnlarged() }
+                ControlButton(AppIcons.Fullscreen, tr("Enlarge")) { model.toggleEnlarged() }
             }
-            ControlButton(Icons.AutoMirrored.Filled.ExitToApp, "Guide") { model.exit() }
+            ControlButton(Icons.AutoMirrored.Filled.ExitToApp, tr("Guide")) { model.exit() }
         }
     }
 }
@@ -100,15 +101,15 @@ private fun DockDetails(model: MultiscreenModel, slot: MultiscreenSlot?, index: 
     val current = schedule.airing()
     val next = schedule?.next?.takeIf { it !== current }
     val info = model.streamInfo[index]?.label.orEmpty()
-    val status = model.exitError ?: slot?.error ?: if (slot?.loading == true) "Tuning…" else null
+    val status = model.exitError ?: slot?.error ?: if (slot?.loading == true) tr("Tuning…") else null
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
         channel?.let { ChannelLogo(it, 64.dp, 40.dp, 10.sp, namesChannel = false) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Screen ${index + 1}", fontSize = 10.sp, color = Color.White.copy(alpha = 0.55f))
-                if (audible) Icon(AppIcons.VolumeUp, contentDescription = "Playing audio", tint = Accent, modifier = Modifier.size(13.dp))
+                Text(tr("Screen %d", index + 1), fontSize = 10.sp, color = Color.White.copy(alpha = 0.55f))
+                if (audible) Icon(AppIcons.VolumeUp, contentDescription = tr("Playing audio"), tint = Accent, modifier = Modifier.size(13.dp))
             }
-            Text(current?.title ?: channel?.name ?: "Add channel", fontSize = 16.sp, fontWeight = FontWeight.Bold,
+            Text(current?.title ?: channel?.name ?: tr("Add channel"), fontSize = 16.sp, fontWeight = FontWeight.Bold,
                  maxLines = 1, overflow = TextOverflow.Ellipsis)
             channel?.let {
                 Text(listOf(it.name, info).filter { s -> s.isNotEmpty() }.joinToString(" · "), fontSize = 11.sp,
@@ -126,7 +127,7 @@ private fun DockDetails(model: MultiscreenModel, slot: MultiscreenSlot?, index: 
                     Text(remaining(program), fontSize = 10.sp, color = Color.White.copy(alpha = 0.65f), maxLines = 1)
                 }
             }
-            next?.let { Text("Next: ${it.title}", fontSize = 10.sp, color = Color.White.copy(alpha = 0.55f), maxLines = 1) }
+            next?.let { Text(tr("Next: %s", it.title), fontSize = 10.sp, color = Color.White.copy(alpha = 0.55f), maxLines = 1) }
         }
     }
 }

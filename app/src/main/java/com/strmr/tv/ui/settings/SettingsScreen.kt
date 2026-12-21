@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ListItem
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.ui.details.DetailsInfo
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.checkHealth
@@ -70,7 +71,7 @@ fun SettingsScreen() {
     fun checkConnection() {
         health = null
         scope.launch {
-            health = try { ApiClient.checkHealth(ApiClient.baseUrl); "Connected" } catch (e: Exception) { e.message ?: "Unreachable" }
+            health = try { ApiClient.checkHealth(ApiClient.baseUrl); tr("Connected") } catch (e: Exception) { e.message ?: tr("Unreachable") }
         }
     }
     LaunchedEffect(Unit) { checkConnection() }
@@ -116,13 +117,13 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
         contentPadding = PaddingValues(top = 8.dp, bottom = 48.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        item { Header("Server") }
+        item { Header(tr("Server")) }
         item {
             ListItem(
                 selected = false, onClick = {},
-                headlineContent = { Text("Address") },
+                headlineContent = { Text(tr("Address")) },
                 trailingContent = {
-                    Text(if (remote) "Remote access (iroh)" else server?.let { ServerAddress.display(it) } ?: "Not connected")
+                    Text(if (remote) tr("Remote access (iroh)") else server?.let { ServerAddress.display(it) } ?: tr("Not connected"))
                 },
             )
         }
@@ -130,8 +131,8 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
             item {
                 ListItem(
                     selected = false, onClick = {},
-                    headlineContent = { Text("Route") },
-                    supportingContent = { Text("Direct is a peer-to-peer link; Relay goes through an iroh relay server") },
+                    headlineContent = { Text(tr("Route")) },
+                    supportingContent = { Text(tr("Direct is a peer-to-peer link; Relay goes through an iroh relay server")) },
                     trailingContent = { Text(route.label) },
                 )
             }
@@ -139,89 +140,90 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
         item {
             ListItem(
                 selected = false, onClick = checkConnection,
-                headlineContent = { Text("Status") },
-                supportingContent = { Text("Select to check the connection") },
-                trailingContent = { Text(health ?: "Checking…") },
+                headlineContent = { Text(tr("Status")) },
+                supportingContent = { Text(tr("Select to check the connection")) },
+                trailingContent = { Text(health ?: tr("Checking…")) },
             )
         }
         speedTestRows()
         item {
             ListItem(
                 selected = false, onClick = { session.changeServer() },
-                headlineContent = { Text("Change Server…") },
+                headlineContent = { Text(tr("Change Server…")) },
             )
         }
-        item { Header("This Device") }
+        item { Header(tr("This Device")) }
         item {
             ListItem(
                 selected = false, onClick = { editingName = true },
-                headlineContent = { Text("Device Name") },
-                supportingContent = { Text("How this device appears in the server's device list and Active Streams") },
-                trailingContent = { Text(nickname ?: "Not Set") },
+                headlineContent = { Text(tr("Device Name")) },
+                supportingContent = { Text(tr("How this device appears in the server's device list and Active Streams")) },
+                trailingContent = { Text(nickname ?: tr("Not Set")) },
             )
         }
-        item { Header("Profile") }
+        item { LanguageRow() }
+        item { Header(tr("Profile")) }
         item {
             ListItem(
                 selected = false, onClick = { scope.launch { session.switchProfile() } },
                 headlineContent = { Text(profile?.name ?: "") },
-                supportingContent = { Text("Switch Profile") },
+                supportingContent = { Text(tr("Switch Profile")) },
                 leadingContent = { profile?.let { ProfileAvatar(it, 32.dp) } },
             )
         }
         item {
             ListItem(
                 selected = false, onClick = { navigator.open(Page.HiddenItems) },
-                headlineContent = { Text("Hidden Items") },
-                supportingContent = { Text("Titles hidden from Continue Watching or from this profile") },
+                headlineContent = { Text(tr("Hidden Items")) },
+                supportingContent = { Text(tr("Titles hidden from Continue Watching or from this profile")) },
             )
         }
-        item { Header("Home") }
+        item { Header(tr("Home")) }
         item {
             ListItem(
                 selected = false, onClick = { navigator.open(Page.HomeLayout) },
-                headlineContent = { Text("Home Layout") },
-                supportingContent = { Text("Top carousel, focused title info, view switcher, card size and position, each row's style") },
+                headlineContent = { Text(tr("Home Layout")) },
+                supportingContent = { Text(tr("Top carousel, focused title info, view switcher, card size and position, each row's style")) },
             )
         }
         item {
             ListItem(
                 selected = false, onClick = { navigator.open(Page.TopMenu) },
-                headlineContent = { Text("Menu") },
-                supportingContent = { Text("Top bar or side menu, and which entries show") },
+                headlineContent = { Text(tr("Menu")) },
+                supportingContent = { Text(tr("Top bar or side menu, and which entries show")) },
             )
         }
         item {
-            OverridePickerRow("Home Title Logo Size", "Titles' logos in Home's hero and carousel", LogoSettings.homeSetting,
+            OverridePickerRow(tr("Home Title Logo Size"), tr("Titles' logos in Home's hero and carousel"), LogoSettings.homeSetting,
                               LogoSettings.Scale.entries, { it.label }, LogoSettings::set)
         }
         item {
-            OverridePickerRow("Details Title Logo Size", "Titles' logos on details pages", LogoSettings.detailsSetting,
+            OverridePickerRow(tr("Details Title Logo Size"), tr("Titles' logos on details pages"), LogoSettings.detailsSetting,
                               LogoSettings.Scale.entries, { it.label }, LogoSettings::setDetails)
         }
-        item { Header("Appearance") }
+        item { Header(tr("Appearance")) }
         item {
-            OverridePickerRow("Background", "Behind every page", AppearanceSettings.setting,
+            OverridePickerRow(tr("Background"), tr("Behind every page"), AppearanceSettings.setting,
                               AppearanceSettings.Background.entries, { it.label }, AppearanceSettings::choose)
         }
         item {
-            OverrideToggleRow("Background Blur", "The last focused title's art, blurred, behind every page", AppearanceSettings.blurSetting)
+            OverrideToggleRow(tr("Background Blur"), tr("The last focused title's art, blurred, behind every page"), AppearanceSettings.blurSetting)
         }
         item {
-            OverrideToggleRow("Show Clock", "The time at the top of Home and in the player", ClockSettings.setting, set = ClockSettings::set)
+            OverrideToggleRow(tr("Show Clock"), tr("The time at the top of Home and in the player"), ClockSettings.setting, set = ClockSettings::set)
         }
-        item { Header("Card Badges") }
+        item { Header(tr("Card Badges")) }
         badgeSettingRows()
-        item { Header("Spoilers") }
+        item { Header(tr("Spoilers")) }
         spoilerSettingRows()
-        item { Header("Details Page") }
+        item { Header(tr("Details Page")) }
         detailsInfoSettingRows()
-        item { Header("Playback") }
+        item { Header(tr("Playback")) }
         item {
             ListItem(
                 selected = false, onClick = { navigator.open(Page.SubtitleStyle) },
-                headlineContent = { Text("Subtitle Style") },
-                supportingContent = { Text("Size, colour, edge, background and position") },
+                headlineContent = { Text(tr("Subtitle Style")) },
+                supportingContent = { Text(tr("Size, colour, edge, background and position")) },
             )
         }
         item {
@@ -231,12 +233,12 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
                 selected = false,
                 // Default (follows the server) → On → Off → Default.
                 onClick = { TrailerSettings.set(when (override) { null -> true; true -> false; false -> null }) },
-                headlineContent = { Text("Auto-play Trailers") },
+                headlineContent = { Text(tr("Auto-play Trailers")) },
                 supportingContent = {
                     Text(when (override) {
-                        null -> "Default" + (server?.let { if (it) " (On)" else " (Off)" } ?: "")
-                        true -> "On"
-                        false -> "Off"
+                        null -> server?.let { tr("Default (%s)", if (it) tr("On") else tr("Off")) } ?: tr("Default")
+                        true -> tr("On")
+                        false -> tr("Off")
                     })
                 },
             )
@@ -248,13 +250,13 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
                 selected = false,
                 // Default (follows the server) → On → Off → Default.
                 onClick = { CreditsDetectionSettings.set(when (override) { null -> true; true -> false; false -> null }) },
-                headlineContent = { Text("Credits Detection") },
+                headlineContent = { Text(tr("Credits Detection")) },
                 supportingContent = {
                     Text(when (override) {
-                        null -> "Default" + (server?.let { if (it) " (On)" else " (Off)" } ?: "")
-                        true -> "On"
-                        false -> "Off"
-                    } + " · finds unknown end credits on screen for Next Episode")
+                        null -> server?.let { tr("Default (%s)", if (it) tr("On") else tr("Off")) } ?: tr("Default")
+                        true -> tr("On")
+                        false -> tr("Off")
+                    } + " · " + tr("finds unknown end credits on screen for Next Episode"))
                 },
             )
         }
@@ -263,8 +265,8 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
             ListItem(
                 selected = false,
                 onClick = { LiveChannelKeysSettings.set(!on) },
-                headlineContent = { Text("Up/Down Changes Channel") },
-                supportingContent = { Text((if (on) "On" else "Off") + " · on live TV, Up / Down with the controls hidden change channel") },
+                headlineContent = { Text(tr("Up/Down Changes Channel")) },
+                supportingContent = { Text((if (on) tr("On") else tr("Off")) + " · " + tr("on live TV, Up / Down with the controls hidden change channel")) },
             )
         }
         item {
@@ -274,13 +276,13 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
                 selected = false,
                 // Default (follows the server) → On → Off → Default.
                 onClick = { MatchFrameRateSettings.set(when (override) { null -> true; true -> false; false -> null }) },
-                headlineContent = { Text("Match Frame Rate") },
+                headlineContent = { Text(tr("Match Frame Rate")) },
                 supportingContent = {
                     Text(when (override) {
-                        null -> "Default" + (server?.let { if (it) " (On)" else " (Off)" } ?: "")
-                        true -> "On"
-                        false -> "Off"
-                    } + " · switches the TV's refresh rate to the video's")
+                        null -> server?.let { tr("Default (%s)", if (it) tr("On") else tr("Off")) } ?: tr("Default")
+                        true -> tr("On")
+                        false -> tr("Off")
+                    } + " · " + tr("switches the TV's refresh rate to the video's"))
                 },
             )
         }
@@ -288,29 +290,29 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
             ListItem(
                 selected = false,
                 onClick = { com.strmr.tv.app.SettingsSync.useServerDefaults() },
-                headlineContent = { Text("Use Server Defaults") },
-                supportingContent = { Text("Clear this device's layout, menu, logo, clock, background and guide choices so they follow your profile") },
+                headlineContent = { Text(tr("Use Server Defaults")) },
+                supportingContent = { Text(tr("Clear this device's layout, menu, logo, clock, background and guide choices so they follow your profile")) },
             )
         }
         trackSettingRows()
         liveHlsResetRow()
-        item { Header("Updates") }
+        item { Header(tr("Updates")) }
         updateRows()
-        item { Header("Account") }
+        item { Header(tr("Account")) }
         item {
             ListItem(
                 selected = false, onClick = { scope.launch { session.signOut() } },
-                headlineContent = { Text("Sign Out") },
+                headlineContent = { Text(tr("Sign Out")) },
                 supportingContent = { Text(session.username ?: "") },
             )
         }
-        item { Header("About") }
+        item { Header(tr("About")) }
         item {
             ListItem(
                 selected = false, onClick = {},
-                headlineContent = { Text("MediaStorm for Android TV") },
+                headlineContent = { Text(tr("MediaStorm for Android TV")) },
                 supportingContent = {
-                    Text("App ${Config.fullVersion}" + (version?.let { " · Server ${it.version}" } ?: ""))
+                    Text(tr("App %s", Config.fullVersion) + (version?.let { " · " + tr("Server %s", it.version) } ?: ""))
                 },
             )
         }
@@ -318,14 +320,14 @@ private fun SettingsList(server: HttpUrl?, remote: Boolean, health: String?, che
             val status = LogUploader.status
             ListItem(
                 selected = false, onClick = { LogUploader.uploadNow() },
-                headlineContent = { Text("Upload Logs") },
+                headlineContent = { Text(tr("Upload Logs")) },
                 supportingContent = {
                     Text(when (status) {
-                        LogUploader.Status.Idle -> "Send this device's log to the server for the admin UI's Logs page"
-                        LogUploader.Status.Uploading -> "Uploading…"
-                        is LogUploader.Status.Uploaded -> "Uploaded at " + status.at.atZone(ZoneId.systemDefault())
-                            .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
-                        is LogUploader.Status.Failed -> "Upload failed: ${status.message}"
+                        LogUploader.Status.Idle -> tr("Send this device's log to the server for the admin UI's Logs page")
+                        LogUploader.Status.Uploading -> tr("Uploading…")
+                        is LogUploader.Status.Uploaded -> tr("Uploaded at %s", status.at.atZone(ZoneId.systemDefault())
+                            .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)))
+                        is LogUploader.Status.Failed -> tr("Upload failed: %s", status.message)
                     })
                 },
             )

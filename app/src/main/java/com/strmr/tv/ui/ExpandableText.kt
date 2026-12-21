@@ -1,5 +1,6 @@
 package com.strmr.tv.ui
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,7 +53,7 @@ fun ExpandableText(
         Column {
             Text(text, fontSize = fontSize, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
                  onTextLayout = { if (it.hasVisualOverflow) cutOff = true })
-            if (cutOff) Text("More", fontSize = fontSize, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.6f))
+            if (cutOff) Text(tr("More"), fontSize = fontSize, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.6f))
         }
     }
     if (!cutOff) {

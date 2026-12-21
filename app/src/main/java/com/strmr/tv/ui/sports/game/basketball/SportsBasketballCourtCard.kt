@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsBasketballShot
 import com.strmr.tv.sports.SportsLifecycle
 import com.strmr.tv.sports.liveBasketballSituation
@@ -76,7 +77,7 @@ fun SportsBasketballCourtCard(page: SportsGamePage) {
     val marks = shots.mapNotNull { shot -> SportsCourtGeometry.position(shot, game)?.let { SportsCourtMark(it, color(shot.teamId), shot.made) } }
     val latest = shots.lastOrNull()
     val label = label(page)
-    SportsPanel("Shot Chart", note = legend(page)) {
+    SportsPanel(tr("Shot Chart"), note = legend(page)) {
         SportsReadout(Modifier.semantics { contentDescription = spoken(page, label) }) {
             var width by remember { mutableIntStateOf(0) }
             Box(Modifier.fillMaxWidth().onSizeChanged { width = it.width }) {
@@ -107,19 +108,19 @@ fun sportsCourtShows(page: SportsGamePage): Boolean {
 
 private fun label(page: SportsGamePage): String {
     val live = page.lifecycle == SportsLifecycle.LIVE
-    if (page.detail.basketballShots.isEmpty()) return if (live) "Live court" else "Game snapshot"
-    return if (live) "Latest shot" else "Last shot"
+    if (page.detail.basketballShots.isEmpty()) return if (live) tr("Live court") else tr("Game snapshot")
+    return if (live) tr("Latest shot") else tr("Last shot")
 }
 
 private fun legend(page: SportsGamePage): String? {
     if (page.detail.basketballShots.isEmpty()) return null
-    return "${page.game.awayTeam.shortName} shoots left, ${page.game.homeTeam.shortName} right · Filled: made · Ring: missed"
+    return tr("%s shoots left, %s right · Filled: made · Ring: missed", page.game.awayTeam.shortName, page.game.homeTeam.shortName)
 }
 
 private fun spoken(page: SportsGamePage, label: String): String {
-    val situation = page.game.liveBasketballSituation?.let { "${page.game.side(it.possession)?.name ?: it.possession} possession. " }.orEmpty()
+    val situation = page.game.liveBasketballSituation?.let { tr("%s possession. ", page.game.side(it.possession)?.name ?: it.possession) }.orEmpty()
     val latest = page.detail.basketballShots.lastOrNull()?.description ?: page.detail.plays.firstOrNull()?.let { it.description ?: it.title }
-    return "$label. $situation${latest ?: "Team shooting totals"}"
+    return "$label. $situation${latest ?: tr("Team shooting totals")}"
 }
 
 /** The latest shot: Expo's dark disk with a basketball, and a white ring that pulses while live. */
@@ -154,11 +155,11 @@ private fun ShotCard(page: SportsGamePage, shot: SportsBasketballShot, color: Co
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(label, fontSize = 10.sp, color = SportsMuted)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(shot.playerName ?: "Shot details", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(shot.playerName ?: tr("Shot details"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     shot.jersey?.let { Text("#$it", fontSize = 11.sp, color = SportsMuted) }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(if (shot.made) "+${shot.points} PTS" else "Missed shot", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = color)
+                    Text(if (shot.made) tr("+%d PTS", shot.points) else tr("Missed shot"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = color)
                     Text(listOf(shot.periodLabel, shot.clock).filter { it.isNotEmpty() }.joinToString(" · "), fontSize = 12.sp, color = SportsMuted)
                 }
                 if (shot.description.isNotEmpty()) {

@@ -25,6 +25,7 @@ import com.strmr.mobile.ui.components.rememberCardOpener
 import com.strmr.mobile.ui.shell.LocalNavigator
 import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.DetailsTarget
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.BrowseList
 import com.strmr.tv.home.HomeAction
 import com.strmr.tv.home.HomeCard
@@ -52,9 +53,9 @@ fun rememberHomeCardOpener(settings: () -> HomeSettings?): (HomeCard) -> Unit {
     error?.let {
         AlertDialog(
             onDismissRequest = { error = null },
-            title = { Text("Couldn't Pick a Title") },
+            title = { Text(tr("Couldn't Pick a Title")) },
             text = { Text(it) },
-            confirmButton = { TextButton(onClick = { error = null }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = { error = null }) { Text(tr("OK")) } },
         )
     }
 
@@ -68,7 +69,7 @@ fun rememberHomeCardOpener(settings: () -> HomeSettings?): (HomeCard) -> Unit {
                         val pick = ApiClient.surprise(settings()?.filter ?: HomeMediaFilter.ALL)
                         navigator.openDetails(DetailsTarget.from(pick))
                     } catch (e: Exception) {
-                        error = e.message ?: "Something went wrong."
+                        error = e.message ?: tr("Something went wrong.")
                     } finally {
                         finding = false
                     }
@@ -98,13 +99,13 @@ private fun AskAIDialog(onAsk: (String) -> Unit, onDismiss: () -> Unit) {
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Ask AI") },
+        title = { Text(tr("Ask AI")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Describe what you're in the mood for.")
+                Text(tr("Describe what you're in the mood for."))
                 OutlinedTextField(
                     prompt, { prompt = it },
-                    placeholder = { Text("A cozy mystery from the 90s") },
+                    placeholder = { Text(tr("A cozy mystery from the 90s")) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { ask() }),
@@ -112,7 +113,7 @@ private fun AskAIDialog(onAsk: (String) -> Unit, onDismiss: () -> Unit) {
                 )
             }
         },
-        confirmButton = { TextButton(onClick = ::ask, enabled = prompt.isNotBlank()) { Text("Ask") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = ::ask, enabled = prompt.isNotBlank()) { Text(tr("Ask")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }

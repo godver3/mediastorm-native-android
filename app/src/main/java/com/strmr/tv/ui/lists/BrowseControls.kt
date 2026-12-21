@@ -1,5 +1,6 @@
 package com.strmr.tv.ui.lists
 
+import com.strmr.tv.app.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,14 +67,14 @@ fun BrowseControls(
         if (parts.size > 1) Control(parts.getOrElse(part) { "" }) { panel = Panel.PART }
         if (list.sorts.isNotEmpty()) {
             val arrow = if (options.sort == BrowseSort.DEFAULT) "" else if (options.ascending) " ↑" else " ↓"
-            Control("Sort: ${options.sort.label}$arrow") { panel = Panel.SORT }
+            Control(tr("Sort: %s", options.sort.label) + arrow) { panel = Panel.SORT }
             if (options.sort == BrowseSort.RATING && list.filters) Control(options.ratingSource.label) { panel = Panel.RATING }
         }
         if (list.filters) {
-            Control(options.kind?.noun ?: "Movies & Shows") { panel = Panel.KIND }
+            Control(options.kind?.noun ?: tr("Movies & Shows")) { panel = Panel.KIND }
             Control(options.watch.label) { panel = Panel.WATCH }
             if (genres.isNotEmpty()) {
-                Control(when (options.genres.size) { 0 -> "Any Genre"; 1 -> options.genres.first(); else -> "${options.genres.size} Genres" }) {
+                Control(when (options.genres.size) { 0 -> tr("Any Genre"); 1 -> options.genres.first(); else -> tr("%d Genres", options.genres.size) }) {
                     panel = Panel.GENRES
                 }
             }
@@ -84,41 +85,41 @@ fun BrowseControls(
             OutlinedButton(onClick = random) {
                 if (picking) CircularProgressIndicator(Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
                 else Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                Text("Random", Modifier.padding(start = 8.dp))
+                Text(tr("Random"), Modifier.padding(start = 8.dp))
             }
         }
         if (onRename != null || onDelete != null) {
-            OutlinedButton(onClick = { panel = Panel.MANAGE }) { Icon(Icons.Filled.MoreVert, contentDescription = "List Actions") }
+            OutlinedButton(onClick = { panel = Panel.MANAGE }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("List Actions")) }
         }
     }
 
     when (panel) {
-        Panel.SORT -> PickerDialog("Sort By", list.sorts.map { it.label }, list.sorts.indexOf(options.sort),
+        Panel.SORT -> PickerDialog(tr("Sort By"), list.sorts.map { it.label }, list.sorts.indexOf(options.sort),
             onPick = { onOptions(options.choose(list.sorts[it])) }, onDismiss = { panel = null })
-        Panel.RATING -> PickerDialog("Rating Source", RatingSource.entries.map { it.label }, options.ratingSource.ordinal,
+        Panel.RATING -> PickerDialog(tr("Rating Source"), RatingSource.entries.map { it.label }, options.ratingSource.ordinal,
             onPick = { onOptions(options.copy(ratingSource = RatingSource.entries[it])) }, onDismiss = { panel = null })
         Panel.KIND -> {
             val kinds = listOf(null) + BrowseKind.entries
-            PickerDialog("Show", kinds.map { it?.noun ?: "Movies & Shows" }, kinds.indexOf(options.kind),
+            PickerDialog(tr("Show"), kinds.map { it?.noun ?: tr("Movies & Shows") }, kinds.indexOf(options.kind),
                 onPick = { onOptions(options.copy(kind = kinds[it])) }, onDismiss = { panel = null })
         }
-        Panel.WATCH -> PickerDialog("Watch Status", WatchFilter.entries.map { it.label }, options.watch.ordinal,
+        Panel.WATCH -> PickerDialog(tr("Watch Status"), WatchFilter.entries.map { it.label }, options.watch.ordinal,
             onPick = { onOptions(options.copy(watch = WatchFilter.entries[it])) }, onDismiss = { panel = null })
         Panel.GENRES -> MultiPickerDialog(
-            "Genres", genres, genres.indices.filter { genres[it] in options.genres }.toSet(),
+            tr("Genres"), genres, genres.indices.filter { genres[it] in options.genres }.toSet(),
             onToggle = { i ->
                 val g = genres[i]
                 onOptions(options.copy(genres = if (g in options.genres) options.genres - g else options.genres + g))
             },
             onDismiss = { panel = null },
         )
-        Panel.PART -> PickerDialog("List", parts, part, onPick = onPart, onDismiss = { panel = null })
+        Panel.PART -> PickerDialog(tr("List"), parts, part, onPick = onPart, onDismiss = { panel = null })
         Panel.MANAGE -> ChoiceDialog(
             title = list.title,
             choices = listOfNotNull(
-                onRename?.let { DialogChoice("Rename…", it) },
-                onDelete?.let { DialogChoice("Delete List…", it) },
-                DialogChoice("Cancel") {},
+                onRename?.let { DialogChoice(tr("Rename…"), it) },
+                onDelete?.let { DialogChoice(tr("Delete List…"), it) },
+                DialogChoice(tr("Cancel")) {},
             ),
             onDismiss = { panel = null },
         )
@@ -136,7 +137,7 @@ private fun Control(label: String, onClick: () -> Unit) {
 @Composable
 fun LetterIndex(letters: List<String>, selected: String?, onSelect: (String?) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
-        item { FilterChip(selected = selected == null, onClick = { onSelect(null) }) { Text("All") } }
+        item { FilterChip(selected = selected == null, onClick = { onSelect(null) }) { Text(tr("All")) } }
         items(letters) { letter ->
             FilterChip(selected = selected == letter, onClick = { onSelect(letter) }) { Text(letter) }
         }

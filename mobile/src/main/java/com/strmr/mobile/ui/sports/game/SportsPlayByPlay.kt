@@ -2,6 +2,7 @@ package com.strmr.mobile.ui.sports.game
 
 import com.strmr.mobile.ui.sports.*
 import com.strmr.mobile.ui.sports.SportsChip
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.*
@@ -79,7 +80,7 @@ fun SportsPlayByPlay(page: SportsGamePage) {
                         selected = choice == feed.activePeriod,
                         onClick = { period = choice; pageIndex = 0 },
                         modifier = if (choice == feed.activePeriod) Modifier.focusRequester(periodFocus) else Modifier,
-                    ) { Text(choice ?: "All Periods") }
+                    ) { Text(choice ?: tr("All Periods")) }
                 }
             }
         }
@@ -93,12 +94,12 @@ fun SportsPlayByPlay(page: SportsGamePage) {
                     selected = false, enabled = !first,
                     modifier = Modifier.focusRequester(newer).focusProperties { canFocus = !first },
                     onClick = { turn(feed.currentPage - 1, if (feed.currentPage - 1 == 0) older else null) },
-                ) { Text("Newer Plays") }
+                ) { Text(tr("Newer Plays")) }
                 SportsChip(
                     selected = false, enabled = !last,
                     modifier = Modifier.focusRequester(older).focusProperties { canFocus = !last },
                     onClick = { turn(feed.currentPage + 1, if (feed.currentPage + 1 == feed.pageCount - 1) newer else null) },
-                ) { Text("Older Plays") }
+                ) { Text(tr("Older Plays")) }
             }
             Text(feed.summary, fontSize = 12.sp, color = SportsMuted)
         }
@@ -112,7 +113,7 @@ fun SportsPlayByPlay(page: SportsGamePage) {
             }
         }
         if (feed.currentPage < feed.pageCount - 1) {
-            SportsChip(selected = false, onClick = { turn(feed.currentPage + 1, firstPlay) }) { Text("Older Plays") }
+            SportsChip(selected = false, onClick = { turn(feed.currentPage + 1, firstPlay) }) { Text(tr("Older Plays")) }
         }
     }
 }

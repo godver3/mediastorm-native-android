@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.strmr.mobile.downloads.DownloadSettings
 import com.strmr.mobile.downloads.Downloads
 import com.strmr.mobile.ui.shell.LocalNavigator
+import com.strmr.tv.app.tr
 
 /**
  * Settings › Downloads (also the Downloads list's gear; the iPhone app's
@@ -42,15 +43,15 @@ fun DownloadSettingsPage(onBack: (() -> Unit)? = null) {
     val items by Downloads.items.collectAsState()
     var confirmAll by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { Downloads.refreshUsage() }
-    DownloadPage("Downloads", onBack = back) { padding ->
+    DownloadPage(tr("Downloads"), onBack = back) { padding ->
         androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-            ToggleRow("Wi-Fi Only", "Downloads wait for Wi-Fi instead of using mobile data. Running downloads pause when Wi-Fi " +
-                "drops and continue when it is back.", DownloadSettings.wifiOnly) { DownloadSettings.wifiOnly = it }
+            ToggleRow(tr("Wi-Fi Only"), tr("Downloads wait for Wi-Fi instead of using mobile data. Running downloads pause when Wi-Fi " +
+                "drops and continue when it is back."), DownloadSettings.wifiOnly) { DownloadSettings.wifiOnly = it }
             ListItem(
-                headlineContent = { Text("Simultaneous Downloads") },
+                headlineContent = { Text(tr("Simultaneous Downloads")) },
                 supportingContent = {
                     androidx.compose.foundation.layout.Column {
-                        Text("More at once can be slower for each; the rest wait in the queue.")
+                        Text(tr("More at once can be slower for each; the rest wait in the queue."))
                         SingleChoiceSegmentedButtonRow(Modifier.padding(top = 8.dp)) {
                             (1..3).forEach { n ->
                                 Accented { SegmentedButton(
@@ -63,16 +64,16 @@ fun DownloadSettingsPage(onBack: (() -> Unit)? = null) {
                     }
                 },
             )
-            ToggleRow("Delete Watched Downloads", "Finished downloads you have watched are removed the next time Downloads " +
-                "opens while the server is reachable.", DownloadSettings.deleteWatched) { DownloadSettings.deleteWatched = it }
-            ToggleRow("Keep Screen Awake", "The screen stays on while Downloads is open and downloads are running (this device only).",
+            ToggleRow(tr("Delete Watched Downloads"), tr("Finished downloads you have watched are removed the next time Downloads " +
+                "opens while the server is reachable."), DownloadSettings.deleteWatched) { DownloadSettings.deleteWatched = it }
+            ToggleRow(tr("Keep Screen Awake"), tr("The screen stays on while Downloads is open and downloads are running (this device only)."),
                 DownloadSettings.keepScreenAwake) { DownloadSettings.keepScreenAwake = it }
-            SectionHeader("Storage")
+            SectionHeader(tr("Storage"))
             DownloadsStorage()
-            ListItem(headlineContent = { Text("Downloads") }, trailingContent = { Text("${items.size}") })
+            ListItem(headlineContent = { Text(tr("Downloads")) }, trailingContent = { Text("${items.size}") })
             ListItem(
                 headlineContent = {
-                    Text("Delete All Downloads", color = if (items.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
+                    Text(tr("Delete All Downloads"), color = if (items.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
                     else MaterialTheme.colorScheme.error)
                 },
                 modifier = Modifier.clickable(enabled = items.isNotEmpty()) { confirmAll = true },
@@ -82,15 +83,15 @@ fun DownloadSettingsPage(onBack: (() -> Unit)? = null) {
     if (confirmAll) {
         AlertDialog(
             onDismissRequest = { confirmAll = false },
-            title = { Text("Delete all downloads?") },
-            text = { Text("Every downloaded file is removed from this device, and running downloads are cancelled.") },
+            title = { Text(tr("Delete all downloads?")) },
+            text = { Text(tr("Every downloaded file is removed from this device, and running downloads are cancelled.")) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmAll = false
                     Downloads.delete(items.map { it.id })
-                }) { Text("Delete ${items.size}") }
+                }) { Text(tr("Delete %d", items.size)) }
             },
-            dismissButton = { TextButton(onClick = { confirmAll = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmAll = false }) { Text(tr("Cancel")) } },
         )
     }
 }

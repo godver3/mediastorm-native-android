@@ -7,6 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.tv.material3.ListItem
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trCount
 import com.strmr.tv.live.LiveHlsPreference
 
 /**
@@ -19,15 +21,14 @@ fun LazyListScope.liveHlsResetRow() {
         ListItem(
             selected = false,
             onClick = { result = resetResult(LiveHlsPreference.resetAll()) },
-            headlineContent = { Text("Try Direct Again") },
-            supportingContent = { Text("Forget live sources switched to HLS, so they try their own stream format on the next tune") },
+            headlineContent = { Text(tr("Try Direct Again")) },
+            supportingContent = { Text(tr("Forget live sources switched to HLS, so they try their own stream format on the next tune")) },
             trailingContent = { result?.let { Text(it) } },
         )
     }
 }
 
 private fun resetResult(count: Int): String = when (count) {
-    0 -> "Nothing to reset"
-    1 -> "Reset 1 source"
-    else -> "Reset $count sources"
+    0 -> tr("Nothing to reset")
+    else -> trCount(count, "Reset %d source", "Reset %d sources")
 }

@@ -1,6 +1,7 @@
 package com.strmr.mobile.ui.sports.game
 
 import com.strmr.mobile.ui.sports.*
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.*
 import com.strmr.tv.ui.sports.*
 import com.strmr.tv.ui.sports.game.*
@@ -58,9 +59,9 @@ fun SportsShootingComparison(page: SportsGamePage) {
     val rows = SportsShooting.rows(page)
     val game = page.game
     val hockey = game.league == "nhl"
-    val spoken = (listOf("Shooting comparison") + rows.map { "${it.label}: ${game.homeTeam.shortName} ${it.home}, ${game.awayTeam.shortName} ${it.away}" })
+    val spoken = (listOf(tr("Shooting comparison")) + rows.map { "${it.label}: ${game.homeTeam.shortName} ${it.home}, ${game.awayTeam.shortName} ${it.away}" })
         .joinToString(". ")
-    SportsPanel(if (hockey) "Shots & Special Teams" else "Shooting Splits") {
+    SportsPanel(if (hockey) tr("Shots & Special Teams") else tr("Shooting Splits")) {
         SportsReadout(Modifier.semantics { contentDescription = spoken }) {
             Row {
                 Text(game.homeTeam.shortName, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -69,7 +70,7 @@ fun SportsShootingComparison(page: SportsGamePage) {
             }
             rows.firstOrNull()?.let { first ->
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Sketch(first, hockey) }
-                Text("Game totals · shot locations not supplied.", fontSize = 12.sp, color = SportsMuted)
+                Text(tr("Game totals · shot locations not supplied."), fontSize = 12.sp, color = SportsMuted)
             }
             rows.forEach { row ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -147,7 +148,7 @@ private fun Sketch(row: SportsComparison, hockey: Boolean) {
             drawArc(line, 104f, 152f, false, at(570f - 72, 13f), Size(144 * s, 144 * s), style = Stroke(s))
             for (x in listOf(35f, 565f)) drawCircle(Color(0xFFFF9500), 7 * s, at(x, 85f), style = Stroke(1.5f * s))
         }
-        val caption = if (hockey) "SHOTS ON GOAL" else "FIELD GOALS"
+        val caption = if (hockey) tr("SHOTS ON GOAL") else tr("FIELD GOALS")
         for ((x, value, color) in listOf(Triple(210f, row.home, SportsAccent), Triple(390f, row.away, ShootingAmber))) {
             centred(measurer, value, TextStyle(color = color, fontSize = (30 * s).toSp(), fontWeight = FontWeight.Bold), at(x, 70f))
             centred(measurer, caption, TextStyle(color = Color(0xFFB0BACC), fontSize = (13 * s).toSp()), at(x, 104f))

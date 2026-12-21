@@ -32,6 +32,7 @@ import com.strmr.tv.api.ApiClient
 import com.strmr.tv.api.adaptivePlaybackEnabled
 import com.strmr.tv.api.checkHealth
 import com.strmr.tv.app.AppSession
+import com.strmr.tv.app.tr
 import kotlinx.coroutines.delay
 import com.strmr.tv.auth.ServerAddress
 import com.strmr.tv.remote.IrohRoute
@@ -71,7 +72,7 @@ fun ServerSettingsPage() {
                 ApiClient.checkHealth(ApiClient.baseUrl)
                 Health.Connected
             } catch (e: Exception) {
-                Health.Unreachable(e.message ?: "Unreachable")
+                Health.Unreachable(e.message ?: tr("Unreachable"))
             }
         }
     }
@@ -86,27 +87,27 @@ fun ServerSettingsPage() {
     }
     LaunchedEffect(Unit) { SpeedTestState.adaptiveEnabled = runCatching { ApiClient.adaptivePlaybackEnabled() }.getOrNull() }
 
-    SettingsPage("Server") {
-        SettingsSection("Connection") {
-            ValueRow("Address", if (remote) "Remote access (iroh)" else server?.let { ServerAddress.display(it) } ?: "Not connected")
+    SettingsPage(tr("Server")) {
+        SettingsSection(tr("Connection")) {
+            ValueRow(tr("Address"), if (remote) tr("Remote access (iroh)") else server?.let { ServerAddress.display(it) } ?: tr("Not connected"))
             val detail = when (val h = health) {
-                Health.Checking -> "Checking…"
-                Health.Connected -> "Connected"
+                Health.Checking -> tr("Checking…")
+                Health.Connected -> tr("Connected")
                 is Health.Unreachable -> h.message
             }
-            SettingsRow("Status", detail, trailing = {
+            SettingsRow(tr("Status"), detail, trailing = {
                 when (val h = health) {
                     Health.Checking -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                    Health.Connected -> Icon(Icons.Filled.CheckCircle, "Connected", tint = Accent)
+                    Health.Connected -> Icon(Icons.Filled.CheckCircle, tr("Connected"), tint = Accent)
                     is Health.Unreachable -> Icon(Icons.Filled.Warning, h.message, tint = MaterialTheme.colorScheme.error)
                 }
             }) { check() }
-            if (remote) ValueRow("Route", route.label)
+            if (remote) ValueRow(tr("Route"), route.label)
         }
         if (remote) {
-            SettingsSection("Remote Access", "Remote access reaches the server through an encrypted peer-to-peer link (iroh) when it isn't on this network.") {
-                ValueRow("Remote Access", "In use")
-                SettingsRow("Reconnect", if (reconnecting) "Reconnecting…" else "Open a fresh link to the server", enabled = !reconnecting) {
+            SettingsSection(tr("Remote Access"), tr("Remote access reaches the server through an encrypted peer-to-peer link (iroh) when it isn't on this network.")) {
+                ValueRow(tr("Remote Access"), tr("In use"))
+                SettingsRow(tr("Reconnect"), if (reconnecting) tr("Reconnecting…") else tr("Open a fresh link to the server"), enabled = !reconnecting) {
                     reconnecting = true
                     scope.launch {
                         session.reconnectRemote()
@@ -119,26 +120,26 @@ fun ServerSettingsPage() {
             }
         }
         SettingsSection(
-            "Speed",
-            "Test Connection Speed downloads test data from the server; with adaptive playback on, searches use the result to pick a release that fits.",
+            tr("Speed"),
+            tr("Test Connection Speed downloads test data from the server; with adaptive playback on, searches use the result to pick a release that fits."),
         ) { SpeedRows() }
         SettingsSection {
             val admin = server?.newBuilder()?.addPathSegment("admin")?.build()
             if (!remote && admin != null) {
-                SettingsRow("Server Web UI", icon = Icons.AutoMirrored.Filled.OpenInNew) {
+                SettingsRow(tr("Server Web UI"), icon = Icons.AutoMirrored.Filled.OpenInNew) {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(admin.toString()))) }
                 }
             }
-            SettingsRow("Change Server…") { confirmChange = true }
+            SettingsRow(tr("Change Server…")) { confirmChange = true }
         }
     }
     if (confirmChange) {
         AlertDialog(
             onDismissRequest = { confirmChange = false },
-            title = { Text("Change server?") },
-            text = { Text("You'll sign in again on the new server.") },
-            confirmButton = { TextButton(onClick = { confirmChange = false; session.changeServer() }) { Text("Change Server") } },
-            dismissButton = { TextButton(onClick = { confirmChange = false }) { Text("Cancel") } },
+            title = { Text(tr("Change server?")) },
+            text = { Text(tr("You'll sign in again on the new server.")) },
+            confirmButton = { TextButton(onClick = { confirmChange = false; session.changeServer() }) { Text(tr("Change Server")) } },
+            dismissButton = { TextButton(onClick = { confirmChange = false }) { Text(tr("Cancel")) } },
         )
     }
 }
@@ -147,12 +148,12 @@ fun ServerSettingsPage() {
 private fun SpeedRows() {
     val status = SpeedTestState.status
     ValueRow(
-        "Test Connection Speed",
-        if (status is SpeedTestState.Status.Done) "${"%.1f".format(status.mbps)} Mbps" else "",
+        tr("Test Connection Speed"),
+        if (status is SpeedTestState.Status.Done) tr("%s Mbps", "%.1f".format(status.mbps)) else "",
         when (status) {
-            SpeedTestState.Status.Idle -> "Measure this device's speed to the server"
-            SpeedTestState.Status.Running -> "Testing…"
-            is SpeedTestState.Status.Done -> "Measured ${time(status.at)} in ${"%.1f".format(status.elapsedMs / 1000.0)} s"
+            SpeedTestState.Status.Idle -> tr("Measure this device's speed to the server")
+            SpeedTestState.Status.Running -> tr("Testing…")
+            is SpeedTestState.Status.Done -> tr("Measured %s in %s s", time(status.at), "%.1f".format(status.elapsedMs / 1000.0))
             is SpeedTestState.Status.Failed -> status.message
         },
     ) { SpeedTestState.run() }
@@ -161,13 +162,13 @@ private fun SpeedRows() {
     val estimate = ThroughputStore.stored()
     val fresh = ThroughputRules.isFresh(estimate, System.currentTimeMillis())
     ValueRow(
-        "Adaptive Playback Estimate",
-        estimate?.let { "${ThroughputRules.headerValue(it.measuredMbps)} Mbps" }.orEmpty(),
+        tr("Adaptive Playback Estimate"),
+        estimate?.let { tr("%s Mbps", ThroughputRules.headerValue(it.measuredMbps)) }.orEmpty(),
         when {
-            enabled == false -> "Adaptive playback is off"
-            estimate == null -> "Not measured yet on this connection"
-            else -> (if (estimate.source == ThroughputSource.MANUAL) "Speed test" else "Automatic test") +
-                " · ${time(Instant.ofEpochSecond(estimate.measuredAt))}" + if (fresh) "" else " · expired, not sent"
+            enabled == false -> tr("Adaptive playback is off")
+            estimate == null -> tr("Not measured yet on this connection")
+            else -> (if (estimate.source == ThroughputSource.MANUAL) tr("Speed test") else tr("Automatic test")) +
+                " · ${time(Instant.ofEpochSecond(estimate.measuredAt))}" + if (fresh) "" else " · " + tr("expired, not sent")
         },
     )
 }

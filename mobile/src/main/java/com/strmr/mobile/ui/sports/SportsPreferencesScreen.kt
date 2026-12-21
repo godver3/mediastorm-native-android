@@ -1,5 +1,6 @@
 package com.strmr.mobile.ui.sports
 
+import com.strmr.tv.app.tr
 import com.strmr.mobile.ui.theme.Accented
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,7 +70,7 @@ fun SportsPreferencesScreen() {
                 message = null
             } catch (e: ApiError) {
                 if (e.statusCode == 409) {
-                    message = "Another device changed these. Reloaded the saved list."
+                    message = tr("Another device changed these. Reloaded the saved list.")
                     reload()
                 } else message = e.message
             } catch (e: Exception) {
@@ -80,13 +81,13 @@ fun SportsPreferencesScreen() {
         }
     }
 
-    PageScaffold("Customize Sports", showBack = true) { padding ->
+    PageScaffold(tr("Customize Sports"), showBack = true) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 32.dp)) {
             message?.let { item { Text(it, color = SportsMuted, modifier = Modifier.padding(16.dp)) } }
             val current = envelope
             when {
                 loading -> item { CircularProgressIndicator(Modifier.padding(24.dp)) }
-                current == null -> item { Text("This server doesn't save sports preferences.", color = SportsMuted, modifier = Modifier.padding(16.dp)) }
+                current == null -> item { Text(tr("This server doesn't save sports preferences."), color = SportsMuted, modifier = Modifier.padding(16.dp)) }
                 else -> {
                     sportsTeamsSection(teams, hub.teamIds, enabled = !saving)
                     bySport.entries.forEach { (sport, leagues) ->

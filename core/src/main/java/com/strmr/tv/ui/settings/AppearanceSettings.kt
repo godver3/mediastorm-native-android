@@ -5,20 +5,24 @@ import androidx.compose.ui.graphics.toArgb
 import com.strmr.tv.app.OverrideCodec
 import com.strmr.tv.app.ServerUI
 import com.strmr.tv.app.deviceOverride
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 
 /**
  * Settings › Appearance › Background: the colour behind every tab and page. This device's choice over the profile's `display.appearance.backgroundColor` (the
  * nearest of these colours); Graphite, the tvOS app's page grey, when neither says.
  */
 object AppearanceSettings {
-    enum class Background(val label: String, val color: Color) {
-        GRAPHITE("Graphite", Color(0xFF1C1C1C)),
-        SLATE("Slate", Color(0xFF1E2228)),
-        MIDNIGHT("Midnight", Color(0xFF0D0F12)),
-        NAVY("Navy", Color(0xFF111A2B)),
-        PLUM("Plum", Color(0xFF1D1422)),
-        FOREST("Forest", Color(0xFF111C16)),
-        BLACK("Black", Color(0xFF000000)),
+    enum class Background(private val english: String, val color: Color) {
+        GRAPHITE(trMark("Graphite"), Color(0xFF1C1C1C)),
+        SLATE(trMark("Slate"), Color(0xFF1E2228)),
+        MIDNIGHT(trMark("Midnight"), Color(0xFF0D0F12)),
+        NAVY(trMark("Navy"), Color(0xFF111A2B)),
+        PLUM(trMark("Plum"), Color(0xFF1D1422)),
+        FOREST(trMark("Forest"), Color(0xFF111C16)),
+        BLACK(trMark("Black"), Color(0xFF000000));
+
+        val label: String get() = tr(english)
     }
 
     val setting = deviceOverride(

@@ -26,6 +26,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.strmr.tv.api.Artwork
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trKey
 import com.strmr.tv.library.HiddenItem
 import com.strmr.tv.library.HiddenItemsSettings
 import com.strmr.tv.library.HiddenItemsSettings.Load
@@ -43,17 +45,17 @@ fun HiddenItemsSettingsPage() {
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { model.load() }
 
-    SettingsPage("Hidden Items") {
+    SettingsPage(tr("Hidden Items")) {
         HiddenSection(
-            "Continue Watching", "Shown again in Continue Watching if you're still watching them.",
+            tr("Continue Watching"), tr("Shown again in Continue Watching if you're still watching them."),
             model.continueLoad, model.continueItems, Section.ContinueWatching, model.busy,
-            empty = "Nothing hidden from Continue Watching", action = "Show",
+            empty = tr("Nothing hidden from Continue Watching"), action = tr("Show"),
             onRetry = { scope.launch { model.loadContinueWatching() } },
         ) { scope.launch { model.showInContinueWatching(it) } }
         HiddenSection(
-            "Hidden from Profile", "Unhidden titles show again across the app.",
+            tr("Hidden from Profile"), tr("Unhidden titles show again across the app."),
             model.profileLoad, model.profileItems, Section.Profile, model.busy,
-            empty = "Nothing hidden from this profile", action = "Unhide",
+            empty = tr("Nothing hidden from this profile"), action = tr("Unhide"),
             onRetry = { scope.launch { model.loadProfile() } },
         ) { scope.launch { model.unhide(it) } }
     }
@@ -79,7 +81,7 @@ private fun HiddenSection(
                 CircularProgressIndicator(Modifier.size(28.dp))
             }
             load is Load.Failed && items.isEmpty() ->
-                SettingsRow("Couldn't load", load.message, trailing = { TextButton(onClick = onRetry) { Text("Retry") } })
+                SettingsRow(tr("Couldn't load"), load.message, trailing = { TextButton(onClick = onRetry) { Text(tr("Retry")) } })
             items.isEmpty() -> SettingsRow(empty)
             else -> items.forEachIndexed { index, item ->
                 val rowKey = HiddenItemsSettings.key(section, item)
@@ -96,7 +98,7 @@ private fun HiddenSection(
 private fun HiddenRow(item: HiddenItem, action: String, working: Boolean, onUndo: () -> Unit) {
     ListItem(
         headlineContent = { Text(item.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        supportingContent = { Text(listOfNotNull(item.year?.toString(), if (item.isMovie) "Movie" else "Show").joinToString(" · ")) },
+        supportingContent = { Text(listOfNotNull(item.year?.toString(), if (item.isMovie) tr("Movie") else trKey("media.show", "Show")).joinToString(" · ")) },
         leadingContent = {
             AsyncImage(
                 model = Artwork.url(item.posterUrl, "w185"), contentDescription = null, contentScale = ContentScale.Crop,

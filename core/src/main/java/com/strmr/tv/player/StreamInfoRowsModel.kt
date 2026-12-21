@@ -1,5 +1,6 @@
 package com.strmr.tv.player
 
+import com.strmr.tv.app.tr
 import androidx.annotation.OptIn
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
@@ -17,11 +18,11 @@ fun streamInfoRows(
     val v = video?.facts()
     val a = audio?.facts()
     return listOfNotNull(
-        session.releaseName?.takeIf { it.isNotBlank() && !session.isLive }?.let { "File" to it },
-        v?.let(StreamInfo::video)?.let { "Video" to it },
-        v?.let { StreamInfo.dynamicRange(it, session.sourceDolbyVision, session.releaseName, session.sourceHdr10) }?.let { "Dynamic range" to it },
-        a?.let(StreamInfo::audio)?.let { "Audio" to it },
-        sourceLabel?.let { "Source" to it },
+        session.releaseName?.takeIf { it.isNotBlank() && !session.isLive }?.let { tr("File") to it },
+        v?.let(StreamInfo::video)?.let { tr("Video") to it },
+        v?.let { StreamInfo.dynamicRange(it, session.sourceDolbyVision, session.releaseName, session.sourceHdr10) }?.let { tr("Dynamic range") to it },
+        a?.let(StreamInfo::audio)?.let { tr("Audio") to it },
+        sourceLabel?.let { tr("Source") to it },
     )
 }
 

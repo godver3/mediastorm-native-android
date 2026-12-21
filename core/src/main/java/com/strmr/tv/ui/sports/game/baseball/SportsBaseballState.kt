@@ -1,5 +1,7 @@
 package com.strmr.tv.ui.sports.game.baseball
 
+import com.strmr.tv.app.trCount
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsBaseballSituation
 import com.strmr.tv.sports.SportsGame
 import com.strmr.tv.sports.SportsLifecycle
@@ -35,7 +37,7 @@ data class SportsBaseballState(
     fun scoreboardLine(stale: Boolean): String? {
         if (!active) return null
         val shown = listOfNotNull(outs, count).ifEmpty { return null }
-        return ((if (stale) listOf("Last reported") else emptyList()) + shown).joinToString(" · ")
+        return ((if (stale) listOf(tr("Last reported")) else emptyList()) + shown).joinToString(" · ")
     }
 
     companion object {
@@ -61,13 +63,13 @@ data class SportsBaseballState(
                 inning = digits.find(phase)?.value?.toIntOrNull()?.takeIf { it != 0 },
                 batting = if (active) (if (side == "top") game.awayTeam else game.homeTeam) else null,
                 pitching = if (active) (if (side == "top") game.homeTeam else game.awayTeam) else null,
-                count = if (active && balls != null && strikes != null) "Count $balls–$strikes" else null,
+                count = if (active && balls != null && strikes != null) tr("Count %d–%d", balls, strikes) else null,
                 outs = if (active) valid(situation?.outs, 2)?.let(::outs) else null,
-                status = transition ?: if (situation?.outs == 3) "Half-inning complete" else "No active at-bat reported",
+                status = transition ?: if (situation?.outs == 3) tr("Half-inning complete") else tr("No active at-bat reported"),
             )
         }
 
-        fun outs(count: Int) = if (count == 1) "1 out" else "$count outs"
+        fun outs(count: Int) = trCount(count, "%d out", "%d outs")
     }
 }
 

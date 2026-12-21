@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import com.strmr.tv.app.tr
 import com.strmr.tv.sports.SportsHockeyShot
 import com.strmr.tv.sports.SportsTeam
 import com.strmr.tv.ui.sports.SportsAccent
@@ -51,8 +52,8 @@ import kotlin.math.abs
 fun SportsHockeyShotMap(page: SportsGamePage) {
     val shots = hockeyRinkShots(page)
     val game = page.game
-    val spoken = "Shot attempts map, ${game.awayTeam.name} cyan, ${game.homeTeam.name} gold, goals outlined"
-    SportsPanel("Shot Attempts", note = "Includes saved, missed and blocked attempts · Provider coordinates; teams change ends") {
+    val spoken = tr("Shot attempts map, %s cyan, %s gold, goals outlined", game.awayTeam.name, game.homeTeam.name)
+    SportsPanel(tr("Shot Attempts"), note = tr("Includes saved, missed and blocked attempts · Provider coordinates; teams change ends")) {
         SportsReadout(Modifier.semantics { contentDescription = spoken }) {
             Rink(page, shots)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -60,7 +61,7 @@ fun SportsHockeyShotMap(page: SportsGamePage) {
                 Key(game.homeTeam, HomeShot, shots.count { it.teamId == game.homeTeam.id })
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(9.dp).clip(CircleShape).background(SportsMuted).border(1.dp, Color.White, CircleShape))
-                    Text("Goal", fontSize = 12.sp)
+                    Text(tr("Goal"), fontSize = 12.sp)
                 }
             }
         }

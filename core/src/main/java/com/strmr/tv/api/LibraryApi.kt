@@ -1,5 +1,6 @@
 package com.strmr.tv.api
 
+import com.strmr.tv.app.tr
 import com.strmr.tv.home.BrowseEntry
 import com.strmr.tv.home.BrowseOptions
 import com.strmr.tv.home.BrowsePage
@@ -77,7 +78,7 @@ suspend fun ApiClient.libraryPlayback(itemId: String): LibraryPlaybackInfo {
 suspend fun ApiClient.libraryGroup(entry: LibraryEntry): LibraryGroup {
     if (entry.group.hasFiles) return entry.group
     val page = libraryGroups(entry.library.id, limit = 200, search = entry.group.title, cards = false)
-    return page.groups.firstOrNull { it.id == entry.group.id } ?: throw ApiError.NotReady("This title is no longer in the library.")
+    return page.groups.firstOrNull { it.id == entry.group.id } ?: throw ApiError.NotReady(tr("This title is no longer in the library."))
 }
 
 /** The server's resume decision for one progress record; null when there is none. */

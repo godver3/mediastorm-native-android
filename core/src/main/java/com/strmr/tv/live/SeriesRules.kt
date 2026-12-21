@@ -1,6 +1,7 @@
 package com.strmr.tv.live
 
 import com.strmr.tv.api.ApiClient
+import com.strmr.tv.app.tr
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -38,7 +39,11 @@ data class SeriesRule(
     }
 
     /** "\"Pattern\" on Channel" / "\"Pattern\" on all channels". */
-    val summary get() = "\"$pattern\" on ${if (allChannels) "all channels" else channelName ?: "this channel"}"
+    val summary: String get() = when {
+        allChannels -> tr("\"%s\" on all channels", pattern)
+        channelName != null -> tr("\"%s\" on %s", pattern, channelName)
+        else -> tr("\"%s\" on this channel", pattern)
+    }
 
     companion object {
         /** Lower-cased letters and digits, every other run one space (the server's `normalizeRecordingTitle`). */

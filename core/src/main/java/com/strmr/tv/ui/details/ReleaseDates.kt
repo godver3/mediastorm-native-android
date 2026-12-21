@@ -2,17 +2,21 @@ package com.strmr.tv.ui.details
 
 import com.strmr.tv.api.Release
 import com.strmr.tv.api.Title
+import com.strmr.tv.app.tr
+import com.strmr.tv.app.trMark
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /** Which window a release date is; the UI picks the icon (as the Expo details page does). */
-enum class ReleaseKind(val label: String) {
-    THEATRICAL("Theatrical release"),
-    DIGITAL("Digital release"),
-    PHYSICAL("Physical release"),
-    TV("TV release"),
-    HOME("Home release"),
+enum class ReleaseKind(private val english: String) {
+    THEATRICAL(trMark("Theatrical release")),
+    DIGITAL(trMark("Digital release")),
+    PHYSICAL(trMark("Physical release")),
+    TV(trMark("TV release")),
+    HOME(trMark("Home release"));
+
+    val label: String get() = tr(english)
 }
 
 /** One release window on a movie's details page: "Mar 5, 2026 · US". */
