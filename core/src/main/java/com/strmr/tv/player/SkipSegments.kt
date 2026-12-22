@@ -20,10 +20,10 @@ import kotlinx.serialization.json.putJsonArray
  * Intro / recap / credits ranges for the playing item from `POST /api/video/segments` (for a
  * recording, its commercial breaks instead), which
  * merges IntroDB, SkipDB and chapter names server-side. Posted once the duration is known.
- * ExoPlayer doesn't surface container chapters, so when an episode comes back without credits
- * the file's chapters are read from the server's probe ([videoChapters]) and posted again, as
- * the Expo player posts the chapters mpv reports. On-device credits detection adds an outro
- * through [detectedCredits] when neither source has one.
+ * ExoPlayer doesn't surface container chapters, so an episode's are then read from the server's
+ * probe ([videoChapters]) and posted again, as the Expo player posts the chapters mpv reports
+ * (see [loadSegments]). On-device credits detection adds an outro through [detectedCredits]
+ * when neither source has one.
  */
 class SkipSegments(private val request: PlaybackRequest, private val streamPath: String?) {
     private var segments: List<SkipSegment> = emptyList()
@@ -70,14 +70,18 @@ class SkipSegments(private val request: PlaybackRequest, private val streamPath:
         }
         job?.cancel()
         job = scope.launch {
-            runCatching { ApiClient.skipSegments(body(duration, emptyList())) }.onSuccess { segments = it }
-            val path = streamPath?.takeIf { request.isEpisode && !hasOutro } ?: return@launch
-            val chapters = runCatching { ApiClient.videoChapters(path) }.getOrNull().orEmpty()
-            if (chapters.isEmpty()) return@launch
-            runCatching { ApiClient.skipSegments(body(duration, chapters)) }.onSuccess {
-                AppLog.i(TAG, "segments with ${chapters.size} chapters: ${it.joinToString { s -> s.type }}")
-                segments = it
-            }
+            val path = streamPath?.takeIf { request.isEpisode }
+            loadSegments(
+                post = { chapters ->
+                    ApiClient.skipSegments(body(duration, chapters)).also {
+                        if (chapters.isNotEmpty()) {
+                            AppLog.i(TAG, "segments with ${chapters.size} chapters: ${it.joinToString { s -> s.type }}")
+                        }
+                    }
+                },
+                chapters = { path?.let { ApiClient.videoChapters(it) }.orEmpty() },
+                show = { segments = it },
+            )
         }
     }
 
@@ -121,6 +125,27 @@ class SkipSegments(private val request: PlaybackRequest, private val streamPath:
 
     private companion object {
         const val TAG = "SkipSegments"
+    }
+}
+
+/**
+ * Shows the providers' segments at once, then the merge with the file's chapters, if it has any.
+ * The chapters are posted even when the providers have the credits: an intro, recap or preview
+ * may exist only as a chapter. A failed second request leaves the first answer in place. So does
+ * one the providers did not answer again, which the server doesn't report: a type only the first
+ * answer had is kept.
+ */
+internal suspend fun loadSegments(
+    post: suspend (List<VideoChapter>) -> List<SkipSegment>,
+    chapters: suspend () -> List<VideoChapter>,
+    show: (List<SkipSegment>) -> Unit,
+) {
+    val first = runCatching { post(emptyList()) }.onSuccess(show).getOrNull().orEmpty()
+    val found = runCatching { chapters() }.getOrNull().orEmpty()
+    if (found.isEmpty()) return
+    runCatching { post(found) }.onSuccess { merged ->
+        val lost = first.filter { known -> merged.none { it.type == known.type } }
+        show(if (lost.isEmpty()) merged else (merged + lost).sortedBy { it.start })
     }
 }
 
