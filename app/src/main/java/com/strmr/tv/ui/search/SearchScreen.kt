@@ -2,6 +2,7 @@ package com.strmr.tv.ui.search
 
 import com.strmr.tv.app.tr
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -67,7 +70,8 @@ import com.strmr.tv.ui.onboarding.FormField
  * Today before typing, then movies, series and people merged by relevance). Without the rail
  * (before typing, and always on kids profiles) the grid has 6 columns; curated kids
  * profiles can't search. The page stays composed under a details page,
- * so the query, results and focus are there on Back.
+ * so the query, results and focus are there on Back. The menu enters it on the field,
+ * unless focus last left it from somewhere else (a poster), which gets it back.
  */
 @Composable
 fun SearchScreen() {
@@ -99,8 +103,9 @@ fun SearchScreen() {
     val loading = if (hasQuery) state.loading else state.topTenLoading
     val notice = state.notice.takeIf { hasQuery && state.resultQuery == normalized && !state.loading }
 
-    // Below the tab bar, clipped there.
-    Column(Modifier.fillMaxSize().padding(top = 76.dp).clipToBounds()) {
+    val fieldFocus = remember { FocusRequester() }
+    // Below the tab bar, clipped there. The restorer needs the focus group right after it.
+    Column(Modifier.fillMaxSize().padding(top = 76.dp).clipToBounds().focusRestorer(fieldFocus).focusGroup()) {
         Row(
             // Vertical room so the focused pill's lift isn't clipped by the column.
             Modifier.padding(horizontal = PageMargin, vertical = 4.dp),
@@ -111,6 +116,7 @@ fun SearchScreen() {
                 TvSearchField(
                     query, { query = SearchRanking.clamp(it) },
                     placeholder = if (aiMode) AiSearchState.PLACEHOLDER else tr("Search movies, shows, genres, people…"),
+                    modifier = Modifier.focusRequester(fieldFocus),
                     onSubmit = { if (aiMode) ai.submit(query) },
                 )
             }

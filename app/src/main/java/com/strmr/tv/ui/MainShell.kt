@@ -142,20 +142,22 @@ fun MainShell() {
         )
     }
     val page: @Composable () -> Unit = {
+        // Search keeps its own focus memory (its field first), which these would override: they apply to the page's outermost group.
+        val ownsFocus = tabs[selected].page == MainTab.SEARCH
         // One focus group per page: the menu enters it on the control last focused there.
         Box(
             Modifier.fillMaxSize().focusRequester(pageFocus)
                 // Up out of Home's top row goes to the view switcher, not the tab above the card.
-                .focusProperties {
+                .then(if (ownsFocus) Modifier else Modifier.focusProperties {
                     onExit = {
                         if (showsSwitcher && requestedFocusDirection == FocusDirection.Up) {
                             cancelFocusChange()
                             runCatching { switcherFocus.requestFocus() }
                         }
                     }
-                }
+                })
                 .onFocusChanged { pageFocused = it.hasFocus }
-                .focusRestorer(),
+                .then(if (ownsFocus) Modifier else Modifier.focusRestorer()),
         ) {
             when (tabs[selected].page) {
                 // While the picker is open or the switcher focused, a new view's rows don't take focus.
